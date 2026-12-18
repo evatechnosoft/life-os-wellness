@@ -3,6 +3,15 @@
 > 2026-09-30 son güncelleme · dal `dev` temiz (`c4e1c06`), untracked yalnız `.claude/plan-backup-2026-09-29.json` + `.claude/worktrees/` · en yeni bölümler EN ALTTA (29 Eyl akşam → 30 Eyl)
 > Sıra: (1) BUG bildirim senkron (aşağıda) → (2) Dean'in 30 Eyl seans/öğün rakamları API'ye → (3) `feature/protokol` (PLAN-PROTOKOL.md) → (4) `feature/wear-ux` ayrı ajan
 
+## 18 Ara — Handan'ın diyet listesi Dean'e uyarlandı (onay bekliyor)
+- **Hedef:** Handan'ın 11.11 listesini (4 gün protein + 3 gün sebze/şok) Dean'e uyarlamak; öncelik yağ kaybı, kas korunur.
+- **Durum (doğrulandı, API 18.12):** son kilo 106,4 kg (14 Eki), son seans 25 Eki, Kas–Ara kaydı yok; goals protein 150, weekly_loss_pct 0.9.
+- **Dosyalar:** listeler `~/.ai/work/handan-diyet/listeler.md`; uyarlama `~/.ai/work/handan-diyet/dean-uyarlama.md` (§"Araştırma sonrası düzeltme" geçerli); araştırma `docs/research/kilo-kaybi-vs-kas-2026.md`.
+- **Kararlar:** hız %0,6–0,7/hf (~0,7 kg; Garthe 2011), protein her gün ≥150 g, protein günü ~1850 / sebze günü ~1650 kcal, 4+3 yalnız uyum için. Hedef %7 → ~98–99 kg.
+- **Antrenman (Dean anlattı, API'de yok):** 2 dönüşümlü üst gövde günü + bisiklet/eğimli yürüyüş/yüzme. **Bacak yok** → her güne 2 bacak hareketi önerildi (leg press+hip thrust / squat+leg curl).
+- **Tekrarlama:** Handan'a ait başka kayıt arama (yoktu); repodaki "liste ②" Dean'in Eylül listesi.
+- **Sonraki tek adım:** Dean'den tartı+bel ve bacak onayı gelince → `PROGRAM-2026-09.md` §4'e tarihli yaz, `PUT /api/goals` (weekly_loss_pct 0.65), `PUT /api/workout-plan` iki salon günü, GET ile kanıt.
+
 ## ⚠ 9 Eki oturumu = EV saha arızası (wellness işi DEĞİL, bu repoda kod değişmedi)
 - **EV'ye devam için asıl devir: `C:\projects\ev\evaisys\.claude\handoffs\latest.md` (commit `6c067ee`, 20 commit push YOK).** Aşağısı tarihçe.
 - Asıl kayıt: `C:\projects\ev\evaisys\docs\dogrudan-baglama-2026-10.md` §0a/§0b, son commit `0d04a0e` (dal `feature/modular-vehicle-node`, 7 commit push YOK). EV devri: `C:\projects\ev\evaisys\.claude\handoffs\latest.md` (bu oturumda güncellenmedi).
