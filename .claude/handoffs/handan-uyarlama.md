@@ -1,4 +1,4 @@
-# Handoff — handan-uyarlama (19 Ara 2026)
+# Handoff — handan-uyarlama (20 Ara 2026)
 
 ## Neredeyiz
 - Handan'ın 11.11 diyet listesi Dean'e uyarlandı: `~/.ai/work/handan-diyet/dean-uyarlama.md` (§"Araştırma sonrası düzeltme" geçerli: ~0,7 kg/hf, protein her gün ≥150 g, protein günü ~1850 / sebze günü ~1650 kcal).
@@ -7,13 +7,21 @@
 - 43 yaş kontrol listesi (ASM ücretsiz olanlar işaretli): `~/.ai/work/saglik/43-yas-kontrol.md`.
 - API (18.12 doğrulandı): son kilo 106,4 (14 Eki), son seans 25 Eki; sonrası kayıt yok.
 
+## 20 Ara eklenenler
+- Handan Hanım Dean'in yakını DEĞİL (Dean bekâr baba); liste yalnız şablon.
+- Salon sayfası (resimli): https://claude.ai/artifact/4SmiXyx6ywYvn7mjGmFYGc — kaynak `~/.ai/work/saglik/build_salon_page.py` → `salon-program.html`. Göğüs/omuz/kol bölümlü, Arnold kalır (oturarak, dönüş baş hizasında), kablo dış rotasyon + face pull, kablo crunch (diz üstü), woodchop. Plank yok (tansiyon).
+- Araştırmalar: `~/.ai/research/tendon-govde-2026-12.md`, `glp1-2026-12.md`, `samsung-apne-bolge-2026-12.md`; kontrol listesi `~/.ai/work/saglik/43-yas-kontrol.md`.
+- Uyku apnesi: STOP-BANG ≥3 (horlama sesli, gündüz 12–13 uyku, erkek); boyun ölçülmedi. Omuz/kol ağrısı istirahatte de → hekim.
+- Samsung apne kilidi: ülke kontrolü SIM şebekesinden (SHM: "mobil şebeke gerekli"). Watch 6 Classic sıfırlandı, S24'e (CSC ILO, SIM yok) eşli; SHM 1.5.3'te yalnız BP+ECG. ADB/CSC ile açılmaz. Watch 8 (SM-L500, TUR) Fold'a (SM-F971B, TUR) bağlı. KAPANDI — tekrar deneme.
+
 ## Dikkat (tekrarlama)
 - Hip thrust / RDL ÖNERME — 12 Eki beli ağrıttı (PROGRAM §5).
 - Dean'in programında bacak VAR (press+extension, abduction+curl).
 - Repodaki "liste ②" Dean'in Eylül listesi, Handan'ınki değil.
 
 ## Bekleyen (Dean'den)
-- Pzt 21.12 sabah aç tartı + bel.
+- Pzt 21.12 sabah aç tartı + bel + boyun çevresi.
+- Aile hekimi: kan tahlili + uyku testi sevki + omuz ağrısı + GLP-1 adaylığı.
 - Yeni kan tahlili (HbA1c, lipid, kreatinin+idrar albümin, ALT/AST) — sonuç 04.09 ile karşılaştırılacak.
 - Uygulamaya plan yazma onayı.
 
