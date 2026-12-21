@@ -3,6 +3,14 @@
 > 2026-09-30 son güncelleme · dal `dev` temiz (`c4e1c06`), untracked yalnız `.claude/plan-backup-2026-09-29.json` + `.claude/worktrees/` · en yeni bölümler EN ALTTA (29 Eyl akşam → 30 Eyl)
 > Sıra: (1) BUG bildirim senkron (aşağıda) → (2) Dean'in 30 Eyl seans/öğün rakamları API'ye → (3) `feature/protokol` (PLAN-PROTOKOL.md) → (4) `feature/wear-ux` ayrı ajan
 
+## 21 Ara 2026 — katalog +3 hareket, 2 günlük hafta (EN GÜNCEL)
+- Hedef: Dean bu hafta Salı + Perşembe salon; plan uygulamada görünsün.
+- DOĞRULANDI: `f71c27c` dev'de (hammer curl, kablo baş üstü uzatma, woodchop → data/exercise-tr.json + yeniden üretim; 453/453 test). ZimaOS'ta `docker compose build api` + up (bu PC'de Docker YOK); canlı /bundle/ index-*.js içinde Standing_Cable_Wood_Chop var. workout-plan GET: 2 lift "Tüm vücut 1" 12, 4 lift "Tüm vücut 2" 12, diğerleri rest "Yürüyüş 30–45 dk".
+- DOĞRULANMADI: telefonda "Yenile" sonrası görünmesi (Dean bakacak).
+- Tuzak: PUT label maxLength 40; python urllib'e User-Agent şart (Cloudflare 403). Yeniden üretim upstream mechanic/force düzeltmelerini de getirdi.
+- Diyet/salon/doktor devri: dal `docs/handan-uyarlama` `.claude/handoffs/handan-uyarlama.md` (4034138).
+- Sıradaki tek iş: Dean'in telefondaki teyidi; sonra goals weekly_loss_pct 0.65.
+
 ## ⚠ 9 Eki oturumu = EV saha arızası (wellness işi DEĞİL, bu repoda kod değişmedi)
 - **EV'ye devam için asıl devir: `C:\projects\ev\evaisys\.claude\handoffs\latest.md` (commit `6c067ee`, 20 commit push YOK).** Aşağısı tarihçe.
 - Asıl kayıt: `C:\projects\ev\evaisys\docs\dogrudan-baglama-2026-10.md` §0a/§0b, son commit `0d04a0e` (dal `feature/modular-vehicle-node`, 7 commit push YOK). EV devri: `C:\projects\ev\evaisys\.claude\handoffs\latest.md` (bu oturumda güncellenmedi).
