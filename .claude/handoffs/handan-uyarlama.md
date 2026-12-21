@@ -27,3 +27,10 @@
 
 ## Tek sonraki adım
 Tartı/bel gelince: `PUT /api/daily/2026-12-21`, `PROGRAM-2026-09.md` §4–5'e tarihli diyet + 3/2 gün listesi, `PUT /api/goals` weekly_loss_pct 0.65, `PUT /api/workout-plan` (Pzt A / Çar B / Cum A′), GET ile kanıt.
+
+## 21 Ara 2026 (Pzt)
+- Ölçüm: 105,75 kg · bel 109 (kemik hizası) · karın 110 (göbek deliği) · boyun 40 — hep sabah ~08:00, aynı yöntem. API daily 2026-12-21 yazılı.
+- Bu hafta 2 gün: Salı + Perşembe (süre sınırı yok, evden çalışıyor). workout-plan PUT: 2 = Tüm vücut 1 (11 hareket), 4 = Tüm vücut 2 (10), diğer günler rest "Yürüyüş 30–45 dk". Katalogda olmayan: hammer curl, kablo baş üstü uzatma, woodchop → label'da.
+- Sayfa: https://claude.ai/artifact/4SmiXyx6ywYvn7mjGmFYGc (v6, 2 gün önde). Doktor listesi: https://claude.ai/artifact/UtuvoqCis97gY86WwWvDsb
+- Not: PUT label maxLength 40; python urllib'e User-Agent şart (Cloudflare 403).
+- Bekleyen: goals weekly_loss_pct 0.65, PROGRAM-2026-09 §4–5 tarihli not, yeni kan tahlili.
