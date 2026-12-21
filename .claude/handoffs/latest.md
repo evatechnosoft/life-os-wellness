@@ -3,6 +3,13 @@
 > 2026-09-30 son güncelleme · dal `dev` temiz (`c4e1c06`), untracked yalnız `.claude/plan-backup-2026-09-29.json` + `.claude/worktrees/` · en yeni bölümler EN ALTTA (29 Eyl akşam → 30 Eyl)
 > Sıra: (1) BUG bildirim senkron (aşağıda) → (2) Dean'in 30 Eyl seans/öğün rakamları API'ye → (3) `feature/protokol` (PLAN-PROTOKOL.md) → (4) `feature/wear-ux` ayrı ajan
 
+## 21 Ara gece — Samsung dışa aktarımı ÇEKİLDİ, içe aktarma YARIN (EN GÜNCEL)
+- Fold 192.168.0.30:5555 (tcpip açıldı, yeniden başlatınca kapanır). Samsung Health → Ayarlar → Download personal data (u2 `scroll.to`), PIN Dean girdi.
+- Dışa aktarım PC'de: `~/.ai/work/samsung-export/20261221/samsunghealth_deancjx_20261221225908/` (210 MB, csv + jsons). Saatler UTC, +03:00 ekle.
+- 20→21 Ara gecesi (doğrulandı, csv): uyku 00:05–05:57 + 06:36–08:35; SpO2 ort 90, min 74 ve 76, <90 süresi ~27 dk (low_duration sn); horlama ~53 dk. Kasım geceleri de benzer (ort 87–88, min 70–73).
+- Wearable aktarımı 26 Eki'den beri durmuş (API /api/wearable son tarih 2026-10-26) — kök neden bakılmadı.
+- YARIN sıra: (1) `npm run import:samsung -- <klasör> --from 2026-10-26` (adım/kilo/tansiyon/seans; önce --dry-run). (2) uyku/horlama/SpO2 için import_samsung.mjs'e metrik ekle (wearable metric şemasını kontrol et) + test. (3) Health Connect aktarımının neden durduğu. (4) Doktor listesine SpO2/horlama satırı ekle (artifact UtuvoqCis97gY86WwWvDsb) — teşhis yok, "uyku testi sevki" gerekçesi.
+
 ## 21 Ara 2026 — katalog +3 hareket, 2 günlük hafta (EN GÜNCEL)
 - Hedef: Dean bu hafta Salı + Perşembe salon; plan uygulamada görünsün.
 - DOĞRULANDI: `f71c27c` dev'de (hammer curl, kablo baş üstü uzatma, woodchop → data/exercise-tr.json + yeniden üretim; 453/453 test). ZimaOS'ta `docker compose build api` + up (bu PC'de Docker YOK); canlı /bundle/ index-*.js içinde Standing_Cable_Wood_Chop var. workout-plan GET: 2 lift "Tüm vücut 1" 12, 4 lift "Tüm vücut 2" 12, diğerleri rest "Yürüyüş 30–45 dk".
