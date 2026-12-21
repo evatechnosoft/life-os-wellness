@@ -763,6 +763,42 @@
         "Nefes alarak barı kontrollü göğse indir, dirsekler gövdeye 45° açıda.",
         "Nefes vererek yukarı it, dirseği kilitlemeden dur. Set bitince bileği çevirip kancaya as; güvenlik durdurucularını göğsün hemen üstüne ayarla."
       ]
+    },
+    "Hammer_Curls": {
+      "name": "Hammer curl (dambıl)",
+      "load": [],
+      "focus": [],
+      "cue": "Avuçlar birbirine bakar; dirsekler gövdede sabit, gövdeyi sallama.",
+      "instructions": [
+        "Dik dur, birer dambılı avuçlar birbirine bakacak şekilde yanlarda tut.",
+        "Üst kolları gövdeye sabitle.",
+        "Nefes vererek dambılları omuz hizasına kaldır.",
+        "Bir an bekle, nefes alarak yavaşça indir."
+      ]
+    },
+    "Cable_Rope_Overhead_Triceps_Extension": {
+      "name": "Kablo baş üstü triceps uzatma (ip)",
+      "load": [],
+      "focus": [],
+      "cue": "Dirsekler başın yanında sabit; omuz ağrırsa tek kol pushdown'a geç.",
+      "instructions": [
+        "Alt ya da orta makaraya ip tak, makaraya sırtını dön.",
+        "İpi baş arkasında tut, dirsekler yukarıyı göstersin, bir ayak önde.",
+        "Nefes vererek yalnız önkolu hareket ettirip kolları başın üstünde düzleştir.",
+        "Nefes alarak yavaşça başın arkasına geri bırak."
+      ]
+    },
+    "Standing_Cable_Wood_Chop": {
+      "name": "Kablo sağa-sola çekiş (woodchop)",
+      "load": [],
+      "focus": [],
+      "cue": "Dönüş göğüs kafesinden; bel sabit, kollar düz, hızlı savurma yok.",
+      "instructions": [
+        "Makarayı omuz üstü yüksekliğe al, makaraya yan dur.",
+        "Tutamağı iki elle tut, kollar hafif bükük, ayaklar omuz genişliğinde.",
+        "Nefes vererek tutamağı çapraz olarak karşı dizin önüne çek, gövde döner, kalça sabit.",
+        "Kontrollü geri bırak; setin sonunda diğer yana geç."
+      ]
     }
   }
 }
