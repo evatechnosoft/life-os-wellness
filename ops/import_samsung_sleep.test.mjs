@@ -43,10 +43,12 @@ function sleepFixture() {
   return dir
 }
 
-test('sleepNights: 20->21.12 gecesi - iki oturum tek gece, horlama 51 dk', () => {
+test('sleepNights: 20->21.12 gecesi - iki oturum tek gece, horlama 53 dk', () => {
   const n = Object.fromEntries(sleepNights(sleepFixture()))['2026-12-21']
   // UTC 20'sindeki ve 21'indeki horlama ayni geceye duser (eski hata: ikiye bolunuyordu).
-  assert.equal(n.snore_min, 51)
+  // Beklenen = export CSV'sindeki (sleep_snoring, 22.12) 30 epizodun ham toplami:
+  // 3180 sn = 53 dk. Onceki 51 Dean'in hafizasindan yazilmisti, ekrandan okunmamisti.
+  assert.equal(n.snore_min, 53)
   assert.equal(n.sleep_min, 325 + 95, 'sekerleme geceye eklenmez')
   assert.equal(n.bedtime_min, 5)              // 00:05
   assert.equal(n.waketime_min, 8 * 60 + 11)   // 08:11
@@ -72,6 +74,7 @@ test('sleepNights: 21->22.12 gecesi - uyku 00:19-07:55, SpO2 85/70, %90 alti 36 
 // Samsung uygulamasi bu gece 41 dk horlama gosteriyor, ama 22.12 disa aktariminda
 // o gecenin horlama satiri yok (son satir 21.12 04:28 UTC). Yeni bir disa aktarim
 // gelince bu test 41 ile degistirilmeli; o zamana kadar kirmizi birakilir.
+// Not: 41 Dean'in hafizasindan yaklasik bir deger; yeni export gelince ham toplamla degistirilir.
 test('sleepNights: 21->22.12 horlama 41 dk (Samsung ekrani)', { todo: 'disa aktarimda o gecenin horlama satiri yok' }, () => {
   const n = Object.fromEntries(sleepNights(sleepFixture()))['2026-12-22']
   assert.equal(n.snore_min, 41)
