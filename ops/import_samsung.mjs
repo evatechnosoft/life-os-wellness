@@ -115,7 +115,7 @@ export function sleepNights(dir) {
         start, end, shift: offsetMs(r[`${S}time_offset`]),
         minutes: Number(r.sleep_duration) || Math.round((end - start) / 60000),
         score: r.sleep_score ? Number(r.sleep_score) : null,
-        snoreMin: null, spo2: [],
+        snoreMs: null, spo2: [],
       }
     })
     // shortcut: oglenden sonra biten oturum sekerleme sayilir ve atlanir; gece vardiyasi olursa sleep_type'a bak.
@@ -124,8 +124,8 @@ export function sleepNights(dir) {
   for (const r of readTable(dir, 'com.samsung.shealth.sleep_snoring', true)) {
     const t = utcMs(r.start_time ?? '')
     const s = sessions.find((x) => t >= x.start && t <= x.end)
-    // Samsung ekrani her epizodu dakikaya yuvarlayip topluyor (20->21.12: ham 53 dk, ekran 51).
-    if (s) s.snoreMin = (s.snoreMin ?? 0) + Math.round(Number(r.duration) / 60000)
+    // Ham sure (ms) toplanir, dakikaya gece sonunda tek kez yuvarlanir.
+    if (s) s.snoreMs = (s.snoreMs ?? 0) + (Number(r.duration) || 0)
   }
 
   for (const r of readTable(dir, 'com.samsung.shealth.tracker.oxygen_saturation', true)) {
@@ -155,8 +155,8 @@ export function sleepNights(dir) {
     }
     if (main.score !== null) m.sleep_score = main.score
     // Horlama kaydi yoksa 0 yazilmaz: kayit acik degildi ya da henuz senkronlanmadi.
-    const snored = ss.filter((s) => s.snoreMin !== null)
-    if (snored.length) m.snore_min = sum(snored.map((s) => s.snoreMin))
+    const snored = ss.filter((s) => s.snoreMs !== null)
+    if (snored.length) m.snore_min = Math.round(sum(snored.map((s) => s.snoreMs)) / 60000)
     const ox = ss.flatMap((s) => s.spo2)
     if (ox.length) {
       m.spo2_pct = Math.round(sum(ox.map((o) => o.avg * o.ms)) / sum(ox.map((o) => o.ms)) * 10) / 10
