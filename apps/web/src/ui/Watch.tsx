@@ -20,7 +20,7 @@ import {
 } from '../lib/health'
 import { Card } from './Field'
 
-const LABELS: Record<string, { label: string; unit: string }> = {
+const LABELS: Record<string, { label: string; unit: string; clock?: boolean }> = {
   steps: { label: 'Adım', unit: '' },
   active_kcal: { label: 'Aktif kalori', unit: 'kcal' },
   total_kcal: { label: 'Toplam kalori', unit: 'kcal' },
@@ -41,6 +41,10 @@ const LABELS: Record<string, { label: string; unit: string }> = {
   session_count: { label: 'Saatteki seans', unit: '' },
   segment_count: { label: 'Segment (tekrar dökümü)', unit: '' },
   sleep_min: { label: 'Uyku', unit: 'dk' },
+  sleep_score: { label: 'Uyku skoru', unit: '' },
+  bedtime_min: { label: 'Yatış', unit: '', clock: true },
+  waketime_min: { label: 'Kalkış', unit: '', clock: true },
+  spo2_below90_min: { label: 'Oksijen %90 altı', unit: 'dk' },
   sleep_monitored_min: { label: 'Dinlenen süre', unit: 'dk' },
   snore_min: { label: 'Horlama', unit: 'dk' },
   snore_episodes: { label: 'Horlama epizodu', unit: '' },
@@ -54,6 +58,9 @@ const LABELS: Record<string, { label: string; unit: string }> = {
   phone_in_vehicle_min: { label: 'Telefon: araçta', unit: 'dk' },
   phone_still_min: { label: 'Telefon: hareketsiz', unit: 'dk' },
 }
+
+// Yatis/kalkis yerel gun dakikasi olarak gelir (19 = 00:19).
+const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.round(min % 60)).padStart(2, '0')}`
 
 /**
  * Telefonun hareket tanimasi. Ayri bir izin (ACTIVITY_RECOGNITION) ve ayri bir
@@ -162,7 +169,7 @@ export function Watch({ date }: { date: string }) {
                 <li key={r.id} className="flex justify-between text-sm">
                   <span className="text-ink-dim">{LABELS[r.metric]?.label ?? r.metric}</span>
                   <span className="tabular-nums">
-                    {Math.round(r.value).toLocaleString('tr-TR')} {LABELS[r.metric]?.unit ?? ''}
+                    {LABELS[r.metric]?.clock ? clock(r.value) : Math.round(r.value).toLocaleString('tr-TR')} {LABELS[r.metric]?.unit ?? ''}
                   </span>
                 </li>
               ))}

@@ -7,7 +7,8 @@
 //   npm run import:samsung -- <yol> --from 2026-09-12   -> o tarihten oncesini atar
 //   npm run import:samsung -- <yol> --no-workouts       -> seanslari yazmaz (yalniz adim/tansiyon)
 //
-// Ne alinir: gunluk adim, kilo, tansiyon ve anlamli egzersiz seanslari.
+// Ne alinir: gunluk adim, kilo, tansiyon, gece uykusu/horlama/SpO2 (sleepNights)
+// ve anlamli egzersiz seanslari.
 // Saat hareket adini (omuz/kol) arsive yazmiyor - yalniz seans tipi var; hareket
 // listesi Samsung'dan gelmez, seans "bu neydi?" karti olarak onaya duser.
 //
@@ -23,8 +24,9 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE = 'samsung_csv'
 
-/** .env'i okur (ops/import_health.mjs ile ayni desen). */
+/** .env'i okur (ops/import_health.mjs ile ayni desen). `node --env-file=<yol>` ile verilen deger once gelir (worktree'de .env yok). */
 function readEnv(name) {
+  if (process.env[name]) return process.env[name]
   const line = readFileSync(join(root, '.env'), 'utf8')
     .split('\n')
     .find((l) => l.startsWith(`${name}=`))
@@ -86,11 +88,83 @@ function readTable(dir, name, optional = false) {
  * Samsung zaman damgalari UTC, ofset ayri kolonda ("UTC+0300"). Yerel gunu
  * ofseti ekleyerek turetiriz; ham toISOString ile gun turetmek gunu geri atar.
  */
-export function localDay(timestamp, offset) {
-  const utc = Date.parse(`${timestamp.replace(' ', 'T')}Z`)
+const utcMs = (timestamp) => Date.parse(`${timestamp.replace(' ', 'T')}Z`)
+function offsetMs(offset) {
   const m = /^UTC([+-])(\d{2})(\d{2})$/.exec(offset ?? '')
-  const shift = m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60000 : 0
-  return new Date(utc + shift).toISOString().slice(0, 10)
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60000 : 0
+}
+export function localDay(timestamp, offset) {
+  return new Date(utcMs(timestamp) + offsetMs(offset)).toISOString().slice(0, 10)
+}
+
+/**
+ * Gece uykusu, horlama ve SpO2. Gece = UYANILAN yerel gun; bolunmus uyku (iki
+ * oturum) ayni geceye toplanir. Horlama ve SpO2 kaydi UTC takvim gunune gore
+ * degil, ait oldugu uyku oturumunun araligina gore eslenir - eskiden 00:00 UTC
+ * (03:00 yerel) oncesi/sonrasi farkli gunlere dusup geceler karisiyordu.
+ * Saat yerel dakika olarak yazilir: bedtime_min 19 = 00:19, 1410 = 23:30.
+ */
+export function sleepNights(dir) {
+  const S = 'com.samsung.health.sleep.'
+  const O = 'com.samsung.health.oxygen_saturation.'
+  const sessions = readTable(dir, 'com.samsung.shealth.sleep', true)
+    .map((r) => {
+      const start = utcMs(r[`${S}start_time`] ?? '')
+      const end = utcMs(r[`${S}end_time`] ?? '')
+      return {
+        start, end, shift: offsetMs(r[`${S}time_offset`]),
+        minutes: Number(r.sleep_duration) || Math.round((end - start) / 60000),
+        score: r.sleep_score ? Number(r.sleep_score) : null,
+        snoreMin: null, spo2: [],
+      }
+    })
+    // shortcut: oglenden sonra biten oturum sekerleme sayilir ve atlanir; gece vardiyasi olursa sleep_type'a bak.
+    .filter((s) => Number.isFinite(s.start) && Number.isFinite(s.end) && new Date(s.end + s.shift).getUTCHours() < 12)
+
+  for (const r of readTable(dir, 'com.samsung.shealth.sleep_snoring', true)) {
+    const t = utcMs(r.start_time ?? '')
+    const s = sessions.find((x) => t >= x.start && t <= x.end)
+    // Samsung ekrani her epizodu dakikaya yuvarlayip topluyor (20->21.12: ham 53 dk, ekran 51).
+    if (s) s.snoreMin = (s.snoreMin ?? 0) + Math.round(Number(r.duration) / 60000)
+  }
+
+  for (const r of readTable(dir, 'com.samsung.shealth.tracker.oxygen_saturation', true)) {
+    const a = utcMs(r[`${O}start_time`] ?? '')
+    const b = utcMs(r[`${O}end_time`] ?? '')
+    const avg = Number(r[`${O}spo2`])
+    const s = sessions.find((x) => a < x.end && b > x.start)
+    // low_duration = %90 alti sure, saniye.
+    if (s && avg > 0) s.spo2.push({ ms: b - a, avg, min: Number(r[`${O}min`]), low: Number(r[`${O}low_duration`]) || 0 })
+  }
+
+  const byNight = new Map()
+  for (const s of sessions.sort((x, y) => x.start - y.start)) {
+    const date = new Date(s.end + s.shift).toISOString().slice(0, 10)
+    byNight.set(date, [...(byNight.get(date) ?? []), s])
+  }
+  const clock = (localMs) => Math.floor((localMs % 86_400_000) / 60000)
+  const sum = (xs) => xs.reduce((a, b) => a + b, 0)
+  return [...byNight].map(([date, ss]) => {
+    const first = ss[0]
+    const last = ss.reduce((a, b) => (b.end > a.end ? b : a))
+    const main = ss.reduce((a, b) => (b.minutes > a.minutes ? b : a))
+    const m = {
+      sleep_min: sum(ss.map((s) => s.minutes)),
+      bedtime_min: clock(first.start + first.shift),
+      waketime_min: clock(last.end + last.shift),
+    }
+    if (main.score !== null) m.sleep_score = main.score
+    // Horlama kaydi yoksa 0 yazilmaz: kayit acik degildi ya da henuz senkronlanmadi.
+    const snored = ss.filter((s) => s.snoreMin !== null)
+    if (snored.length) m.snore_min = sum(snored.map((s) => s.snoreMin))
+    const ox = ss.flatMap((s) => s.spo2)
+    if (ox.length) {
+      m.spo2_pct = Math.round(sum(ox.map((o) => o.avg * o.ms)) / sum(ox.map((o) => o.ms)) * 10) / 10
+      m.spo2_low_pct = Math.min(...ox.map((o) => o.min))
+      m.spo2_below90_min = Math.round(sum(ox.map((o) => o.low)) / 60)
+    }
+    return [date, m]
+  })
 }
 
 /**
@@ -194,6 +268,10 @@ export function collect(dir, from = null) {
     push(date, 'bp_diastolic', dia)
     put(date, 'bp_systolic', sys)
     put(date, 'bp_diastolic', dia)
+  }
+
+  for (const [date, metrics] of sleepNights(dir)) {
+    for (const [metric, value] of Object.entries(metrics)) push(date, metric, value)
   }
 
   // Egzersiz seanslari. id = Samsung'un datauuid'si: tekrar calistirma cogaltmaz.
