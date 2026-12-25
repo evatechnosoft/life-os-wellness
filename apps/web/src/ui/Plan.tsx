@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toLocalDate } from '../lib/date'
 import { alternatives, find, search } from '../lib/exercises'
 import { addExercise, moveExercise, removeExercise, replaceExercise, stepSets } from '../lib/planEdit'
+import { activeProgram, applyProgram, PROGRAMS, type Program } from '../lib/programs'
 import { WEEKDAYS } from '../lib/split'
 import { DAY_TYPE_LABEL, saveDay, useWorkoutPlan, type DayType, type PlanExercise } from '../lib/workoutPlan'
 import { Exercise } from './Exercise'
@@ -24,6 +25,12 @@ export function Plan() {
   const [editing, setEditing] = useState<{ weekday: number; index: number; at?: number } | null>(null)
   const [query, setQuery] = useState('')
   const today = new Date(toLocalDate() + 'T00:00:00').getDay()
+
+  const program = activeProgram(plan)
+  const switchTo = (p: Program) => {
+    if (p === program) return
+    if (window.confirm(`Hafta "${p.name}" programıyla değişsin mi? Bu haftada yaptığın düzenlemeler silinir.`)) void applyProgram(p)
+  }
 
   const pick = (weekday: number, day_type: DayType) => {
     setSaving(weekday)
@@ -68,6 +75,20 @@ export function Plan() {
         <h2 className="text-xl font-semibold">Hafta</h2>
         <p className="text-sm text-ink-dim">Her güne bir tip. Sohbet de aynı planı görür.</p>
       </header>
+
+      <div className="flex items-center justify-between rounded-card bg-glass px-4 py-3">
+        <span className="text-sm">Salon programı</span>
+        <div className="flex gap-1" role="group" aria-label="Salon programı">
+          {PROGRAMS.map((p) => (
+            <button key={p.id} type="button" aria-pressed={p === program} onClick={() => switchTo(p)}
+              className={`min-h-11 rounded-pill px-4 text-sm transition-colors ${
+                p === program ? 'bg-a1 text-solid' : 'text-ink-dim active:bg-glass-strong'
+              }`}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {ORDER.map((weekday) => {
         const day = plan[weekday]
