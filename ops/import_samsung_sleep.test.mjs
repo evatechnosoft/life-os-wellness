@@ -71,6 +71,22 @@ test('sleepNights: 21->22.12 gecesi - uyku 00:19-07:55, SpO2 85/70, %90 alti 36 
   assert.equal(n.spo2_below90_min, 36)
 })
 
+// 24->25.12: Samsung ekrani birlesik puani (74) gosterir, uzun parcaninkini (55) degil.
+test('sleepNights: bolunmus gecede puan sleep_combined kaydindan gelir', () => {
+  const dir = sleepFixture()
+  const S = 'com.samsung.health.sleep.'
+  writeFileSync(join(dir, 'com.samsung.shealth.sleep.1.csv'), [
+    'meta,1,2',
+    `combined_id,sleep_score,sleep_duration,${S}start_time,${S}end_time,${S}time_offset`,
+    'c1,54,165,2026-12-24 19:51:00.000,2026-12-24 22:36:00.000,UTC+0300',
+    'c1,55,360,2026-12-24 22:57:00.000,2026-12-25 04:57:30.000,UTC+0300',
+  ].join('\n') + '\n')
+  writeFileSync(join(dir, 'com.samsung.shealth.sleep_combined.1.csv'), 'meta,1\ndatauuid,sleep_score\nc1,74\n')
+  const n = Object.fromEntries(sleepNights(dir))['2026-12-25']
+  assert.equal(n.sleep_score, 74)
+  assert.equal(n.sleep_min, 165 + 360)
+})
+
 // Samsung uygulamasi bu gece 41 dk horlama gosteriyor, ama 22.12 disa aktariminda
 // o gecenin horlama satiri yok (son satir 21.12 04:28 UTC). Yeni bir disa aktarim
 // gelince bu test 41 ile degistirilmeli; o zamana kadar kirmizi birakilir.

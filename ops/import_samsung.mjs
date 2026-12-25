@@ -107,14 +107,17 @@ export function localDay(timestamp, offset) {
 export function sleepNights(dir) {
   const S = 'com.samsung.health.sleep.'
   const O = 'com.samsung.health.oxygen_saturation.'
+  // Bolunmus gecede Samsung ekrani parcanin degil birlesik kaydin puanini gosterir.
+  const combined = new Map(readTable(dir, 'com.samsung.shealth.sleep_combined', true).map((r) => [r.datauuid, r.sleep_score]))
   const sessions = readTable(dir, 'com.samsung.shealth.sleep', true)
     .map((r) => {
       const start = utcMs(r[`${S}start_time`] ?? '')
       const end = utcMs(r[`${S}end_time`] ?? '')
+      const score = combined.get(r.combined_id) || r.sleep_score
       return {
         start, end, shift: offsetMs(r[`${S}time_offset`]),
         minutes: Number(r.sleep_duration) || Math.round((end - start) / 60000),
-        score: r.sleep_score ? Number(r.sleep_score) : null,
+        score: score ? Number(score) : null,
         snoreMs: null, spo2: [],
       }
     })
