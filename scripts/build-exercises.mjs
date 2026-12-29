@@ -10,6 +10,9 @@ export const IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exerci
 /** Upstream kaydindan tasinan alanlar. category/force `alternatives()` icin tasiniyor. */
 export function shape(raw, tr) {
   const meta = tr.exercises[raw.id]
+  // Upstream'de kalca bukucu yok; esleme dosyasi kas listesini ezebilir.
+  const primary = meta.primary ?? raw.primaryMuscles
+  const secondary = meta.secondary ?? raw.secondaryMuscles
   return {
     id: raw.id,
     name: meta.name,
@@ -25,10 +28,10 @@ export function shape(raw, tr) {
     category: raw.category === 'powerlifting' ? 'strength' : raw.category,
     // push/pull/static. Upstream yer yer yanlis (pec deck 'pull'); esleme dosyasi ezer.
     force: meta.force ?? raw.force,
-    primary: raw.primaryMuscles,
-    secondary: raw.secondaryMuscles,
-    primary_tr: raw.primaryMuscles.map((m) => tr.muscles[m] ?? m),
-    secondary_tr: raw.secondaryMuscles.map((m) => tr.muscles[m] ?? m),
+    primary,
+    secondary,
+    primary_tr: primary.map((m) => tr.muscles[m] ?? m),
+    secondary_tr: secondary.map((m) => tr.muscles[m] ?? m),
     // Turkce adimlar esleme dosyasindan; eksikse upstream Ingilizcesi.
     instructions: meta.instructions ?? raw.instructions,
     // Elle eklenen iki alan - upstream'de karsiligi yok:

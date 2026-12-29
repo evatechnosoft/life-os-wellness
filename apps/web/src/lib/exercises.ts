@@ -94,6 +94,7 @@ const REGION: Record<string, string> = {
   glutes: 'kalca',
   abductors: 'kalca',
   adductors: 'kalca',
+  'hip flexors': 'kalca',
   calves: 'baldir',
   neck: 'boyun',
 }

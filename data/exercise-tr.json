@@ -17,7 +17,8 @@
     "abdominals": "karın",
     "abductors": "kalça dış",
     "adductors": "kalça iç",
-    "neck": "boyun"
+    "neck": "boyun",
+    "hip flexors": "kalça bükücü"
   },
   "equipment": {
     "machine": "makine",
@@ -533,6 +534,9 @@
     },
     "Dead_Bug": {
       "name": "Dead bug (yerde, anti-ekstansiyon)",
+      "secondary": [
+        "hip flexors"
+      ],
       "load": [
         "lower back"
       ],
@@ -624,6 +628,12 @@
     },
     "Kneeling_Hip_Flexor": {
       "name": "Diz çökerek kalça önü germe (hip flexor)",
+      "primary": [
+        "hip flexors"
+      ],
+      "secondary": [
+        "quadriceps"
+      ],
       "load": [
         "lower back"
       ],
@@ -637,6 +647,10 @@
     },
     "Standing_Hip_Circles": {
       "name": "Ayakta kalça çemberi",
+      "secondary": [
+        "adductors",
+        "hip flexors"
+      ],
       "load": [
         "lower back"
       ],

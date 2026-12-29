@@ -5,6 +5,7 @@ import { db } from '../lib/db'
 import { volumeTips } from '../lib/coach'
 import { tipText } from '../lib/coachText'
 import { adherencePct, dayAverage, kcalDayAverage, kcalDays, sleepSummary, movingAverage, setsByMuscle, streak, weightDelta } from '../lib/metrics'
+import { BACK } from '../lib/muscleFrame'
 import { hasTraining, missedMuscles, muscleHeat } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { useSplit } from '../lib/split'
@@ -99,8 +100,8 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
               <button type="button" key={d} aria-label={`${shortDate(d)} gününü aç`} onClick={() => onPickDay?.(d)}
                 className="flex flex-col items-center gap-1">
                 <span className="text-[11px] text-ink-dim">{abbr}</span>
-                <MuscleFigure heat={heat} view="front" className={figure} />
-                <MuscleFigure heat={heat} view="back" className={figure} />
+                <MuscleFigure heat={heat} frame={0} className={figure} />
+                <MuscleFigure heat={heat} frame={BACK} className={figure} />
                 <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[11px] tabular-nums ${fill}`}>
                   {dom}
                 </span>

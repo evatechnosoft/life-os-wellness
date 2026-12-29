@@ -4,14 +4,13 @@ import { useState } from 'react'
 import { lastDates, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
-import { hasTraining, missedMuscles, muscleHeat, muscleNames, muscleTitle, setProgress } from '../lib/muscleHeat'
-import { muscleAt } from '../lib/muscleMap'
+import { hasTraining, muscleHeat, muscleNames, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
 import { muscleTodo } from '../lib/muscleTodo'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, useDayPlan, useWorkoutPlan } from '../lib/workoutPlan'
 import { GraffitiTag } from './GraffitiTag'
-import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
+import { MuscleKey, SpinFigure } from './MuscleFigure'
 import { MusclePopup } from './MusclePopup'
 
 /** Grafiti temasinda figurun arkasindaki yazi: gunun isi. */
@@ -43,12 +42,11 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
 
 /**
  * Gunun ust serildi: yalniz okunur "glance". Ortada kas figuru - set girildikce yanar,
- * dinlenme gununde son 7 gunu gosterir; kasa dokununca o kasin hareketleri acilir.
+ * dinlenme gununde son 7 gunu gosterir. Parmakla doner; kasa dokununca o kasin hareketleri acilir.
  * Yanlarda kilo, protein, uyku, adim.
  * Giris alani yok (alt sayfada).
  */
 export function DayHeader({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
-  const [view, setView] = useState<View>('front')
   /** Dokunulan yer; `id` her dokunusta yeni, eski pencerenin gec gelen kapanisi yenisini kapatmasin. */
   const [tap, setTap] = useState<{ id: number; muscle: string | null; x: number; y: number } | null>(null)
   const goals = useGoals()
@@ -68,9 +66,8 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   const exercises = plan?.day_type === 'lift' ? (plan.exercises ?? []) : []
   const trained = hasTraining(workouts)
   const showDay = trained || exercises.length > 0
-  const heat = showDay ? muscleHeat(workouts, exercises) : muscleHeat(weekWorkouts, [], goals.sets_per_group)
+  const heat = showDay ? muscleHeat(workouts, exercises) : weekHeat(weekWorkouts, goals.sets_per_group)
   const { done, total } = setProgress(workouts, exercises)
-  const missed = missedMuscles(weekWorkouts)
 
   const protein = log?.protein_g ?? 0
   const planned = groupsFor(split, date)
@@ -115,29 +112,14 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
             {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
           </div>
 
-          <div className="flex flex-col items-center">
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={`Kas figürü, ${view === 'front' ? 'ön' : 'arka'} yüz. Hareket listesini aç`}
-              onClick={(e) => {
-                const box = e.currentTarget.getBoundingClientRect()
-                // Klavyeden acilinca (detail 0) koordinat yok: gunun tamami, figurun ortasinda.
-                const keyboard = e.detail === 0
-                const x = keyboard ? box.x + box.width / 2 : e.clientX
-                const y = keyboard ? box.y + box.height / 2 : e.clientY
-                const muscle = keyboard ? null : muscleAt(view, (x - box.x) / box.width, (y - box.y) / box.height)
-                setTap({ id: (tap?.id ?? 0) + 1, muscle, x, y })
-              }}
-            >
-              <MuscleFigure heat={heat} view={view} className="h-[320px]" />
-            </button>
-            <button type="button" onClick={() => setView(view === 'front' ? 'back' : 'front')}
-              className="min-h-11 px-3 text-[12px] text-ink-dim">
-              {showDay ? '' : 'Son 7 gün · '}
-              {view === 'front' ? 'arkayı gör' : 'önü gör'}
-            </button>
-          </div>
+          <SpinFigure
+            heat={heat}
+            picked={tap?.muscle ?? null}
+            label="Kas figürü. Hareket listesini aç"
+            note={showDay ? undefined : 'Son 7 gün'}
+            className="h-[320px]"
+            onTap={(muscle, x, y) => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))}
+          />
 
           <div className="space-y-5 text-right">
             {total > 0 && <Stat label="Set" value={`${done}/${total}`} pct={(done / total) * 100} />}
@@ -148,12 +130,9 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
         </div>
 
         <div className="relative mt-1 space-y-1.5">
-          <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, (k) => k.role === 'work' && k.done > 0)} />
-          <MuscleKey tone="wait" label="Çalışacak" names={muscleNames(heat, (k) => k.role === 'work' && k.done === 0)} />
-          <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, (k) => k.role === 'assist')} />
-          {!showDay && hasTraining(weekWorkouts) && missed.length > 0 && (
-            <p className="text-[12px] text-ink-dim">Son 7 günde sırası gelen: {missed.join(', ')}</p>
-          )}
+          <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, 'work')} />
+          <MuscleKey tone="due" label={showDay ? 'Çalışacak' : 'Sırası gelen'} names={muscleNames(heat, 'due')} />
+          <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, 'assist')} />
         </div>
       </section>
 

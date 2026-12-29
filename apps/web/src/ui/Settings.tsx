@@ -30,6 +30,7 @@ import {
 } from '../lib/watch'
 import { isNative, scheduleBackgroundSync, syncHealth } from '../lib/health'
 import { Card, NumberField } from './Field'
+import { MuscleColorPicker } from './MuscleColorPicker'
 import { ProfileCard } from './Profile'
 
 interface SegmentedOption<T extends string> {
@@ -487,6 +488,10 @@ export function Settings() {
             onChange={(next) => { applyTheme(next); setTheme(next) }}
           />
         </div>
+
+        <Card id="ayar-kas-renkleri" title="Kas renkleri" collapsible>
+          <MuscleColorPicker />
+        </Card>
 
         <ProfileCard />
 

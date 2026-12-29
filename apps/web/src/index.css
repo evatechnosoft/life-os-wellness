@@ -41,9 +41,12 @@
   --color-work: #4ade80;
   --color-load: #f87171;
 
-  /* Kas figuru: calisan / yalniz etkilenen. Turuncu-mavi, renk korlugunde de ayrilir. */
-  --color-muscle: #f4641f;
-  --color-muscle-assist: #2f9be0;
+  /* Kas figuru. Acilis degeri; secilen rengi `lib/muscleColors.ts` yazar. */
+  --color-muscle-work: #ff2d3f;
+  --color-muscle-assist: #ff8a00;
+  --color-muscle-due: #2bff4e;
+  --color-muscle-pick: #1ea7ff;
+  --color-muscle-load: #b45cff;
 
   --radius-card: 18px;
   --radius-field: 12px;
@@ -166,29 +169,6 @@ dialog[open] > div {
 }
 
 /* Kas isigi: set girilince yumusak yanar. */
-.muscle-lit {
-  transition: opacity 0.6s var(--ease-out);
-  animation: muscle-on 0.6s var(--ease-out);
-}
-
-/* Katmanlar turuncu islendi; etkilenen kas ayni goruntuyu maviye cevirir. */
-.muscle-assist {
-  filter: hue-rotate(185deg) saturate(1.1);
-}
-
-@keyframes muscle-on {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .muscle-lit {
-    animation: none;
-    transition: none;
-  }
-}
-
 /* --- Graffiti: sprey isigi, Bangers basliklar, figurun arkasinda gunun yazisi --- */
 .graffiti-tag {
   display: none;
