@@ -4,15 +4,15 @@ import { useState } from 'react'
 import { lastDates, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
-import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from '../lib/muscleHeat'
+import { hasTraining, missedMuscles, muscleHeat, muscleNames, muscleTitle, setProgress } from '../lib/muscleHeat'
+import { muscleAt } from '../lib/muscleMap'
+import { muscleTodo } from '../lib/muscleTodo'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
-import { DAY_TYPE_LABEL, useDayPlan } from '../lib/workoutPlan'
+import { DAY_TYPE_LABEL, useDayPlan, useWorkoutPlan } from '../lib/workoutPlan'
 import { GraffitiTag } from './GraffitiTag'
 import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
-
-/** Grafiti temasinda figurun arkasindaki yazi: gunun isi. */
-const TAG = { lift: 'GÜÇ', swim: 'YÜZ', rest: 'YÜRÜ' } as const
+import { MusclePopup } from './MusclePopup'
 
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -40,15 +40,19 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
 
 /**
  * Gunun ust serildi: yalniz okunur "glance". Ortada kas figuru - set girildikce yanar,
- * dinlenme gununde son 7 gunu gosterir. Yanlarda kilo, protein, uyku, adim.
+ * dinlenme gununde son 7 gunu gosterir; kasa dokununca o kasin hareketleri acilir.
+ * Yanlarda kilo, protein, uyku, adim.
  * Giris alani yok (alt sayfada).
  */
-export function DayHeader({ date }: { date: string }) {
+export function DayHeader({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
   const [view, setView] = useState<View>('front')
+  /** Dokunulan yer; `id` her dokunusta yeni, eski pencerenin gec gelen kapanisi yenisini kapatmasin. */
+  const [tap, setTap] = useState<{ id: number; muscle: string | null; x: number; y: number } | null>(null)
   const goals = useGoals()
   const split = useSplit()
   const splitNotes = useSplitNotes()
   const plan = useDayPlan(date)
+  const weekPlan = useWorkoutPlan()
   const log = useLiveQuery(() => db.daily_log.get(date), [date])
   const week = lastDates(7, new Date(`${date}T12:00:00`))
   const weekWorkouts =
@@ -87,7 +91,7 @@ export function DayHeader({ date }: { date: string }) {
   return (
     <div className="space-y-3">
       <section className="hero glass-card px-4 pb-3 pt-3">
-        <GraffitiTag word={TAG[trained ? 'lift' : (plan?.day_type ?? 'rest')]} />
+        <GraffitiTag />
         <div className="relative flex items-baseline justify-between gap-3">
           <h2 className="min-w-0 truncate text-[15px] font-semibold">
             <span className="text-ink-dim">{date === toLocalDate() ? 'Bugün' : 'Seçili gün'} · </span>
@@ -108,18 +112,29 @@ export function DayHeader({ date }: { date: string }) {
             {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setView(view === 'front' ? 'back' : 'front')}
-            aria-label={`Kas figürü, ${view === 'front' ? 'ön' : 'arka'} yüz. Çevirmek için dokun`}
-            className="flex flex-col items-center"
-          >
-            <MuscleFigure heat={heat} view={view} className="h-[320px]" />
-            <span className="mt-1 text-[11px] text-ink-dim">
+          <div className="flex flex-col items-center">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`Kas figürü, ${view === 'front' ? 'ön' : 'arka'} yüz. Hareket listesini aç`}
+              onClick={(e) => {
+                const box = e.currentTarget.getBoundingClientRect()
+                // Klavyeden acilinca (detail 0) koordinat yok: gunun tamami, figurun ortasinda.
+                const keyboard = e.detail === 0
+                const x = keyboard ? box.x + box.width / 2 : e.clientX
+                const y = keyboard ? box.y + box.height / 2 : e.clientY
+                const muscle = keyboard ? null : muscleAt(view, (x - box.x) / box.width, (y - box.y) / box.height)
+                setTap({ id: (tap?.id ?? 0) + 1, muscle, x, y })
+              }}
+            >
+              <MuscleFigure heat={heat} view={view} className="h-[320px]" />
+            </button>
+            <button type="button" onClick={() => setView(view === 'front' ? 'back' : 'front')}
+              className="min-h-11 px-3 text-[12px] text-ink-dim">
               {showDay ? '' : 'Son 7 gün · '}
               {view === 'front' ? 'arkayı gör' : 'önü gör'}
-            </span>
-          </button>
+            </button>
+          </div>
 
           <div className="space-y-5 text-right">
             {total > 0 && <Stat label="Set" value={`${done}/${total}`} pct={(done / total) * 100} />}
@@ -129,7 +144,7 @@ export function DayHeader({ date }: { date: string }) {
           </div>
         </div>
 
-        <div className="relative mt-3 space-y-1.5">
+        <div className="relative mt-1 space-y-1.5">
           <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, (k) => k.role === 'work' && k.done > 0)} />
           <MuscleKey tone="wait" label="Çalışacak" names={muscleNames(heat, (k) => k.role === 'work' && k.done === 0)} />
           <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, (k) => k.role === 'assist')} />
@@ -138,6 +153,17 @@ export function DayHeader({ date }: { date: string }) {
           )}
         </div>
       </section>
+
+      {tap && (
+        <MusclePopup
+          key={tap.id}
+          title={tap.muscle ? muscleTitle(tap.muscle) : 'Bütün hareketler'}
+          list={muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)}
+          at={tap}
+          onPick={onExercise}
+          onClose={() => setTap((now) => (now?.id === tap.id ? null : now))}
+        />
+      )}
 
       {note && <p className="glass-card px-4 py-2 text-[12px] text-ink-dim">{note}</p>}
     </div>

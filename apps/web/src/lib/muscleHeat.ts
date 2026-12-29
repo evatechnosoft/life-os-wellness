@@ -15,7 +15,7 @@ export interface MuscleState {
 export type Heat = Record<string, MuscleState>
 
 /** Plan yoksa bir kasin o gun "tam" sayildigi set. */
-const FULL_SETS = 3
+export const FULL_SETS = 3
 
 /** Ekrandaki sira: yukaridan asagi. */
 const NAMES: Record<string, string> = {
@@ -114,6 +114,12 @@ export function muscleNames(heat: Heat, pick: (state: MuscleState) => boolean): 
   return Object.keys(NAMES).filter((m) => heat[m] && pick(heat[m])).map((m) => NAMES[m]!)
 }
 
+/** Kasin Turkce adi, basligin ilk harfi buyuk. */
+export function muscleTitle(muscle: string): string {
+  const name = NAMES[muscle] ?? muscle
+  return name.charAt(0).toLocaleUpperCase('tr') + name.slice(1)
+}
+
 export function hasTraining(workouts: Workout[]): boolean {
   return Object.keys(doneLoad(workouts).work).length > 0
 }
@@ -124,13 +130,19 @@ export function missedMuscles(workouts: Workout[]): string[] {
   return TRACKED.filter((m) => !work[m]).map((m) => NAMES[m]!)
 }
 
-/** Gunun set ilerlemesi. Plan disi hareketin seti plani doldurmaz. */
-export function setProgress(workouts: Workout[], plan: PlanExercise[]): { done: number; total: number } {
+/** Hareket -> yapilan set. */
+export function setCounts(workouts: Workout[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const w of workouts) {
     if (w.needs_review) continue
     for (const s of w.sets ?? []) counts.set(s.exercise_id, (counts.get(s.exercise_id) ?? 0) + 1)
   }
+  return counts
+}
+
+/** Gunun set ilerlemesi. Plan disi hareketin seti plani doldurmaz. */
+export function setProgress(workouts: Workout[], plan: PlanExercise[]): { done: number; total: number } {
+  const counts = setCounts(workouts)
   let done = 0
   let total = 0
   for (const p of plan) {
