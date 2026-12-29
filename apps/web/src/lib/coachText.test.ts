@@ -141,7 +141,7 @@ describe('todayText', () => {
 
   test('programsiz gun bos cumle vermez', () => {
     expect(todayText({ kind: 'today', groups: [], logged: false, severity: 'info' })).toBe(
-      'Bugün programda bölge yok',
+      'Bugün salon yok',
     )
   })
 })

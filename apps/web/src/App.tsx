@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 
-import { daysBetween, lastDates, shiftDate, toLocalDate } from './lib/date'
+import { useBack } from './lib/back'
+import { dayName, daysBetween, lastDates, shiftDate, shortDate, toLocalDate } from './lib/date'
 import { db } from './lib/db'
 import { syncActivity } from './lib/activity'
 import { isNative, scheduleBackgroundSync, syncHealth } from './lib/health'
@@ -86,6 +87,10 @@ export function App() {
     const wanted = new URLSearchParams(window.location.search).get('page')
     return PAGES.some((p) => p.id === wanted) ? (wanted as PageId) : null
   })
+  // Sira onemli: en son kaydolan once kapanir (gun < sekme < sayfa < menu/alt sayfa).
+  useBack(pinned !== null, () => setPinned(null))
+  useBack(tab !== 'today', () => setTab('today'))
+  useBack(page !== null, () => setPage(null))
   const pending = useLiveQuery(() => db.outbox.count(), []) ?? 0
   const lastWatchSync = useLiveQuery(async () => {
     const rows = await db.wearable.filter((r) => r.source === 'health_connect').toArray()
@@ -203,7 +208,10 @@ export function App() {
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Önceki gün" onClick={() => goTo(shiftDate(date, -1))}
               className="flex size-9 items-center justify-center rounded-field text-ink-dim active:bg-glass">‹</button>
-            <h1 className="text-2xl font-semibold tracking-tight tabular-nums">{date}</h1>
+            <h1 className="min-w-20 text-center">
+              <span className="day-title block text-xl leading-tight font-semibold tracking-tight">{shortDate(date)}</span>
+              <span className="block text-[11px] leading-tight text-ink-dim">{dayName(date)}</span>
+            </h1>
             <button type="button" aria-label="Sonraki gün" disabled={date >= today} onClick={() => goTo(shiftDate(date, 1))}
               className="flex size-9 items-center justify-center rounded-field text-ink-dim active:bg-glass disabled:opacity-30">›</button>
           </div>
@@ -222,7 +230,7 @@ export function App() {
 
       {pinned && (
         <div className="mx-4 mb-2 flex items-center justify-between rounded-field bg-a3/15 px-4 py-2 text-sm">
-          <span>Geçmiş gün · kayıtlar {pinned} tarihine yazılır</span>
+          <span>Geçmiş gün · kayıtlar {shortDate(pinned)} gününe yazılır</span>
           <button type="button" onClick={() => setPinned(null)} className="font-medium text-a3">Bugüne dön</button>
         </div>
       )}
@@ -281,7 +289,7 @@ export function App() {
                 <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                   <path d={t.d} />
                 </svg>
-                <span className={`mt-0.5 text-[9px] leading-none ${active ? 'text-ink' : ''}`}>{t.label}</span>
+                <span className={`mt-0.5 text-[9px] leading-none ${active ? 'font-medium' : ''}`}>{t.label}</span>
               </button>
             )
           })}
@@ -290,7 +298,7 @@ export function App() {
           type="button"
           aria-label="Hızlı ekle"
           onClick={() => setQuickAdd(true)}
-          className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-a1 text-2xl leading-none text-solid shadow-[0_10px_24px_rgba(45,212,191,0.35)] active:scale-95"
+          className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-a1 text-2xl leading-none text-solid shadow-[0_10px_24px_color-mix(in_srgb,var(--color-a1)_35%,transparent)] active:scale-95"
         >
           +
         </button>

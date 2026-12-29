@@ -5,6 +5,7 @@ import { lastDates, toLocalDate } from '../lib/date'
 import { db, type Workout } from '../lib/db'
 import { isNative } from '../lib/health'
 import { estimateKcal, frequentPortions } from '../lib/metrics'
+import { numText, RANGE } from '../lib/num'
 import { pendingReminders, skipReminder, useReminderSettings, useSkippedToday } from '../lib/reminders'
 import { useGoals } from '../lib/settings'
 import { addProtein, addWorkout, deleteWorkout, saveDaily, upsertWorkout } from '../lib/store'
@@ -19,7 +20,7 @@ import { SessionLog } from './SessionLog'
 import { Sleep } from './Sleep'
 import { Watch } from './Watch'
 import { SwipeRow } from './SwipeRow'
-import { draftToWorkout, emptyDraft, TYPES, WorkoutFields, workoutToDraft, type WorkoutDraft } from './WorkoutForm'
+import { draftToWorkout, emptyDraft, isEmptyDraft, TYPES, WorkoutFields, workoutToDraft, type WorkoutDraft } from './WorkoutForm'
 
 
 /** Gunluk sebze/baklagil porsiyon hedefi (PLAN-DIET S4). */
@@ -125,7 +126,7 @@ export function Today({ date }: { date: string }) {
               key={g}
               type="button"
               onClick={() => void addProtein(date, g)}
-              className="flex-1 rounded-field bg-a1/90 py-3 text-sm font-medium active:bg-a1"
+              className="flex-1 rounded-field bg-a1/90 py-3 text-sm font-medium text-solid active:bg-a1"
             >
               +{g}
             </button>
@@ -177,19 +178,21 @@ export function Today({ date }: { date: string }) {
         title="Ölçüm"
         collapsible
         defaultOpen={log?.weight_kg == null}
-        summary={`${log?.weight_kg ?? '—'} kg · bel ${log?.waist_cm ?? '—'} · tansiyon ${log?.bp_systolic ?? '—'}/${log?.bp_diastolic ?? '—'}`}
+        summary={`${numText(log?.weight_kg) || '—'} kg · bel ${numText(log?.waist_cm) || '—'} · tansiyon ${log?.bp_systolic ?? '—'}/${log?.bp_diastolic ?? '—'}`}
       >
         <NumberField
           label="Kilo"
           unit="kg"
           step={0.1}
+          range={RANGE.weight_kg}
           value={log?.weight_kg}
           onCommit={(v) => void saveDaily(date, { weight_kg: v })}
         />
         <NumberField
-          label="Bel (haftada bir)"
+          label="Bel"
           unit="cm"
           step={0.5}
+          range={RANGE.waist_cm}
           value={log?.waist_cm}
           onCommit={(v) => void saveDaily(date, { waist_cm: v })}
         />
@@ -214,7 +217,8 @@ export function Today({ date }: { date: string }) {
         <button
           type="button"
           onClick={() => void submitWorkout()}
-          className="mt-3 w-full rounded-field bg-glass-strong py-3 text-sm active:bg-glass-strong"
+          disabled={isEmptyDraft(draft)}
+          className="mt-3 w-full rounded-field bg-glass-strong py-3 text-sm disabled:opacity-40"
         >
           {editing ? 'Güncelle' : 'Ekle'}
         </button>
@@ -234,7 +238,7 @@ export function Today({ date }: { date: string }) {
                     {TYPES.find((t) => t.id === w.type)?.label}
                     {w.sets_total ? ` · ${w.sets_total} set` : ''}
                     {w.reps_total ? ` · ${w.reps_total} tekrar` : ''}
-                    {w.weight_kg ? ` · ${w.weight_kg} kg` : ''}
+                    {w.weight_kg ? ` · ${numText(w.weight_kg)} kg` : ''}
                     {w.duration_min ? ` · ${w.duration_min} dk` : ''}
                     {w.muscle_groups.length > 0 ? ` · ${w.muscle_groups.join(', ')}` : ''}
                     {kcal != null ? ` · ~${kcal} kcal` : ''}

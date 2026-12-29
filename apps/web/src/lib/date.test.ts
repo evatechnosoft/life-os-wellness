@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { daysBetween, lastDates, shiftDate, toLocalDate } from './date'
+import { dayName, daysBetween, lastDates, shiftDate, shortDate, toLocalDate } from './date'
 
 describe('toLocalDate', () => {
   test('uses the local calendar day, not UTC', () => {
@@ -56,4 +56,8 @@ describe('shiftDate', () => {
   test('zero keeps the day', () => {
     expect(shiftDate('2026-10-03', 0)).toBe('2026-10-03')
   })
+})
+
+test('baslikta gun Turkce yazilir', () => {
+  expect(`${shortDate('2026-12-29')} ${dayName('2026-12-29')}`).toBe('29 Ara Salı')
 })

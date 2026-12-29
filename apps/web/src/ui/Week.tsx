@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 
-import { lastDates, toLocalDate } from '../lib/date'
+import { lastDates, shortDate, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { volumeTips } from '../lib/coach'
 import { tipText } from '../lib/coachText'
-import { adherencePct, dayAverage, kcalDayAverage, sleepSummary, movingAverage, setsByMuscle, streak, weightDelta } from '../lib/metrics'
+import { adherencePct, dayAverage, kcalDayAverage, kcalDays, sleepSummary, movingAverage, setsByMuscle, streak, weightDelta } from '../lib/metrics'
 import { hasTraining, missedMuscles, muscleHeat } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { useSplit } from '../lib/split'
@@ -96,7 +96,7 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
             const heat = muscleHeat(workouts.filter((w) => w.date === d))
             const figure = `w-full ${Object.keys(heat).length === 0 ? 'opacity-45' : ''}`
             return (
-              <button type="button" key={d} aria-label={`${d} gününü aç`} onClick={() => onPickDay?.(d)}
+              <button type="button" key={d} aria-label={`${shortDate(d)} gününü aç`} onClick={() => onPickDay?.(d)}
                 className="flex flex-col items-center gap-1">
                 <span className="text-[11px] text-ink-dim">{abbr}</span>
                 <MuscleFigure heat={heat} view="front" className={figure} />
@@ -140,7 +140,8 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
           <span className={`text-lg font-bold tabular-nums ${kcalOver ? 'text-a3' : ''}`}>
             {kcalAvg == null ? '—' : kcalAvg.toLocaleString('tr-TR')}
           </span>
-          {kcalMax != null && <span className="text-[11px] text-ink-faint">sınır {kcalMax.toLocaleString('tr-TR')}</span>}
+          {kcalAvg != null && <span className="text-[11px] text-ink-faint">{kcalDays(kcalMeals).length}/7 gün öğün yazıldı</span>}
+          {kcalMax != null && <span className="ml-auto text-[11px] text-ink-faint">sınır {kcalMax.toLocaleString('tr-TR')}</span>}
         </div>
         {kcalOver && (
           <p className="mt-1 text-[11px] text-a3">

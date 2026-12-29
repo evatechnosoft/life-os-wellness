@@ -12,18 +12,11 @@ import {
   signed,
   type BodyPoint,
 } from '../lib/body'
-import { toLocalDate } from '../lib/date'
+import { shortDate, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { deleteWearable, recordMetrics, saveDaily } from '../lib/store'
 import { Card } from './Field'
 import { Sparkline } from './Sparkline'
-
-const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-/** "26 Eyl" from YYYY-MM-DD, no Date parsing (UTC shift). */
-const shortDate = (date: string): string => {
-  const [, month, day] = date.split('-').map(Number)
-  return `${day} ${MONTHS[month! - 1]}`
-}
 
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const fmt = (n: number | null): string => (n == null ? '—' : nf1.format(n))
@@ -202,7 +195,7 @@ export function BodyReport() {
       ) : (
         <>
           {entryBlock}
-          <p className="text-sm text-ink">{bodyText(s)}</p>
+          <p className="mt-3 text-sm text-ink">{bodyText(s)}</p>
           <p className="mt-0.5 text-[11px] tabular-nums text-ink-faint">
             Son tartı {shortDate(s.latest.date)}
             {s.latest.weight != null && ` · ${fmt(s.latest.weight)} kg`}
@@ -225,7 +218,7 @@ export function BodyReport() {
           </div>
 
           <h3 className="mt-4 text-[10px] uppercase tracking-wide text-ink-faint">Yağ · kg</h3>
-          <Sparkline points={line('fat_kg')} label="Yağ kütlesi eğrisi" color="#6366f1" />
+          <Sparkline points={line('fat_kg')} label="Yağ kütlesi eğrisi" color="var(--color-a2)" />
           <h3 className="mt-3 text-[10px] uppercase tracking-wide text-ink-faint">Yağsız kütle · kg</h3>
           <Sparkline points={line('lean_kg')} label="Yağsız kütle eğrisi" />
 

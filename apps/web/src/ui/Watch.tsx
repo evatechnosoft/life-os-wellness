@@ -153,7 +153,7 @@ export function Watch({ date }: { date: string }) {
             Adım, kalori, kilo, antrenman ve nabız izni gerekiyor. Kan oksijeni, HRV,
             uyku, beslenme ve tansiyon ayrı bir onay ekranında sorulur.
           </p>
-          <button type="button" onClick={() => void act(requestHealthPermissions)} disabled={busy} className="mt-3 w-full rounded-field bg-a1/90 py-3 text-sm font-medium active:bg-a1 disabled:opacity-50">
+          <button type="button" onClick={() => void act(requestHealthPermissions)} disabled={busy} className="mt-3 w-full rounded-field bg-a1/90 py-3 text-sm font-medium text-solid active:bg-a1 disabled:opacity-50">
             İzin ver
           </button>
         </div>

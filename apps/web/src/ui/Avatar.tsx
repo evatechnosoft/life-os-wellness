@@ -13,10 +13,10 @@ export function Avatar({ listening = false, size = 56 }: { listening?: boolean; 
       className={listening ? 'animate-pulse' : undefined}
     >
       <defs>
-        <linearGradient id="eva-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2dd4bf" />
-          <stop offset="55%" stopColor="#6366f1" />
-          <stop offset="100%" stopColor="#ec4899" />
+        <linearGradient id="eva-ring" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="61" y2="61">
+          <stop offset="0%" stopColor="var(--color-a1)" />
+          <stop offset="55%" stopColor="var(--color-a2)" />
+          <stop offset="100%" stopColor="var(--color-a3)" />
         </linearGradient>
       </defs>
 

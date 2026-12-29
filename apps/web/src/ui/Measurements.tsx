@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { toLocalDate } from '../lib/date'
 import { db, type Measurement } from '../lib/db'
 import { dayValue, summary } from '../lib/measurements'
+import { numText, parseNum, RANGE, rangeError } from '../lib/num'
 import { deleteMeasurement, saveMeasurement } from '../lib/store'
+import { NumInput } from './Field'
 import { SwipeRow } from './SwipeRow'
 
 /**
@@ -33,10 +35,7 @@ export function Measurements({ date }: { date: string }) {
   // Swipe-right edit: the same four fields, written back under the row's id and time.
   const [editing, setEditing] = useState<Measurement | null>(null)
 
-  const num = (text: string): number | null => {
-    const n = Number(text.replace(',', '.'))
-    return text.trim() !== '' && Number.isFinite(n) ? n : null
-  }
+  const [error, setError] = useState<string | null>(null)
 
   const add = async () => {
     const row = {
@@ -45,13 +44,20 @@ export function Measurements({ date }: { date: string }) {
       // Saat alani bos birakilirsa: duzenlemede satirin saati, bugun simdi, gecmis
       // gunde 08:00. Bugun icin sormamak 60 sn kuralini korur.
       time: time || editing?.time || (date === toLocalDate() ? new Date().toTimeString().slice(0, 5) : '08:00'),
-      bp_systolic: num(sys),
-      bp_diastolic: num(dia),
-      pulse: num(pulse),
-      weight_kg: num(weight),
+      bp_systolic: parseNum(sys),
+      bp_diastolic: parseNum(dia),
+      pulse: parseNum(pulse),
+      weight_kg: parseNum(weight),
       note: null,
     }
     if (row.bp_systolic == null && row.bp_diastolic == null && row.pulse == null && row.weight_kg == null) return
+    const bad =
+      rangeError('Büyük tansiyon', row.bp_systolic, RANGE.bp_systolic) ??
+      rangeError('Küçük tansiyon', row.bp_diastolic, RANGE.bp_diastolic) ??
+      rangeError('Nabız', row.pulse, RANGE.pulse) ??
+      rangeError('Kilo', row.weight_kg, RANGE.weight_kg)
+    setError(bad)
+    if (bad) return
     setBusy(true)
     try {
       await saveMeasurement(row)
@@ -68,23 +74,20 @@ export function Measurements({ date }: { date: string }) {
 
   const edit = (r: Measurement) => {
     setEditing(r)
-    const text = (n: number | null) => (n == null ? '' : String(n))
-    setSys(text(r.bp_systolic))
-    setDia(text(r.bp_diastolic))
-    setPulse(text(r.pulse))
-    setWeight(text(r.weight_kg))
+    setSys(numText(r.bp_systolic))
+    setDia(numText(r.bp_diastolic))
+    setPulse(numText(r.pulse))
+    setWeight(numText(r.weight_kg))
     setTime(r.time)
   }
 
-  const field = (label: string, v: string, on: (s: string) => void, step = '1') => (
+  const field = (label: string, v: string, on: (s: string) => void, decimal = false) => (
     <label className="flex-1">
       <span className="block text-xs text-ink-faint">{label}</span>
-      <input
-        type="number"
-        inputMode="decimal"
-        step={step}
+      <NumInput
+        decimal={decimal}
         value={v}
-        onChange={(e) => on(e.target.value)}
+        onValue={on}
         className="mt-1 min-h-11 w-full rounded-field bg-glass-inset px-2 py-2 text-center text-sm outline-none focus:ring-2 focus:ring-a1"
       />
     </label>
@@ -98,7 +101,7 @@ export function Measurements({ date }: { date: string }) {
         {field('büyük', sys, setSys)}
         {field('küçük', dia, setDia)}
         {field('nabız', pulse, setPulse)}
-        {field('kilo', weight, setWeight, '0.1')}
+        {field('kilo', weight, setWeight, true)}
         <label className="w-20">
           <span className="block text-xs text-ink-faint">saat</span>
           <input
@@ -113,11 +116,13 @@ export function Measurements({ date }: { date: string }) {
       <button
         type="button"
         onClick={() => void add()}
-        disabled={busy}
-        className="mt-3 w-full rounded-field bg-glass-strong py-3 text-sm disabled:opacity-50"
+        disabled={busy || [sys, dia, pulse, weight].every((v) => v === '')}
+        className="mt-3 w-full rounded-field bg-glass-strong py-3 text-sm disabled:opacity-40"
       >
         {busy ? 'Kaydediliyor…' : editing ? `${editing.time} ölçümünü güncelle` : 'Ölçümü ekle'}
       </button>
+
+      {error && <p role="alert" className="mt-2 text-xs text-load">{error}</p>}
 
       {sorted.length > 0 && (
         <ul className="mt-3 space-y-1 text-xs text-ink-dim">
@@ -128,7 +133,7 @@ export function Measurements({ date }: { date: string }) {
                   <b className="text-ink">{r.time}</b>{' '}
                   {r.bp_systolic != null && `${r.bp_systolic}/${r.bp_diastolic ?? '—'}`}
                   {r.pulse != null && ` · ${r.pulse} bpm`}
-                  {r.weight_kg != null && ` · ${r.weight_kg} kg`}
+                  {r.weight_kg != null && ` · ${numText(r.weight_kg)} kg`}
                   {r.time <= '11:00' && <span className="ml-2 text-ink-faint">sabah</span>}
                 </span>
               </div>

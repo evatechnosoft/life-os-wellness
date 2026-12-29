@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { db, type Workout } from '../lib/db'
 import { alternatives, find, variants } from '../lib/exercises'
+import { numText } from '../lib/num'
 import { swapRest } from '../lib/planEdit'
 import { buildWorkout, bump, fromServer, prefill, swapRows, type LogRow } from '../lib/sessionLog'
 import { upsertWorkout } from '../lib/store'
@@ -111,7 +112,7 @@ export function SessionLog({ date, today }: { date: string; today: Workout[] }) 
                     {row.warmup ? `R${row.set_no}` : row.set_no}
                   </span>
                   <Step label="ağırlık azalt" onClick={() => update(i, bump(row, 'weight_kg', -1), row.done_at !== null)}>−</Step>
-                  <span className="w-14 text-center">{row.weight_kg ?? '–'} kg</span>
+                  <span className="w-14 text-center">{numText(row.weight_kg) || '–'} kg</span>
                   <Step label="ağırlık artır" onClick={() => update(i, bump(row, 'weight_kg', 1), row.done_at !== null)}>+</Step>
                   <Step label="tekrar azalt" onClick={() => update(i, bump(row, 'reps', -1), row.done_at !== null)}>−</Step>
                   <span className="w-8 text-center">{row.reps ?? '–'}</span>

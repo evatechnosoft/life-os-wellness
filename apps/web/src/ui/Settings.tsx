@@ -16,6 +16,7 @@ import { saveReminderSettings, useReminderSettings } from '../lib/reminders'
 import { saveGoals, useGoals } from '../lib/settings'
 import { saveSplit, saveSplitNote, useSplit, useSplitNotes, WEEKDAYS } from '../lib/split'
 import { syncOutbox } from '../lib/store'
+import { applyTheme, getTheme, type Theme } from '../lib/theme'
 import { requestTokenFileAccess, restoreToken, saveTokenFile } from '../lib/tokenFile'
 import {
   appVersion,
@@ -363,7 +364,7 @@ function SplitNoteEditor() {
               setWeekday(d)
               setDraft(null)
             }}
-            className={`flex-1 rounded-[8px] py-1 text-[11px] ${d === weekday ? 'bg-a1/90' : 'bg-glass-inset'}`}
+            className={`flex-1 rounded-[8px] py-1 text-[11px] ${d === weekday ? 'bg-a1/90 text-solid' : 'bg-glass-inset'}`}
           >
             {DAY_ABBR[d]}
           </button>
@@ -442,6 +443,7 @@ export function Settings() {
     return () => window.removeEventListener('focus', check)
   }, [])
   const [status, setStatus] = useState('')
+  const [theme, setTheme] = useState<Theme>(getTheme)
 
   const exportJson = async () => {
     const [daily_log, workout, retro, notes, wearable, meal, chat] = await Promise.all([
@@ -477,6 +479,15 @@ export function Settings() {
   return (
     <div>
       <Card id="ayar-gunluk" title="Günlük ayarlar" summary={dailySummary} collapsible defaultOpen>
+        <div className="flex min-h-11 items-center justify-between gap-3 py-2">
+          <span className="text-sm text-ink-dim">Görünüm</span>
+          <Segmented
+            value={theme}
+            options={[{ value: 'graffiti', label: 'Graffiti' }, { value: 'plain', label: 'Sade' }]}
+            onChange={(next) => { applyTheme(next); setTheme(next) }}
+          />
+        </div>
+
         <ProfileCard />
 
         <Card title="Hedefler">

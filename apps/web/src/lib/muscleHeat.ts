@@ -38,6 +38,9 @@ const NAMES: Record<string, string> = {
   calves: 'baldır',
 }
 
+export const MUSCLES = ['göğüs', 'sırt', 'bacak', 'omuz', 'kol', 'karın'] as const
+export type Muscle = (typeof MUSCLES)[number]
+
 /** Seti olmayan eski kayitlar yalniz kas grubu tasir (saat Ingilizce, uygulama Turkce yazar). */
 const GROUP_MUSCLES: Record<string, string[]> = {
   legs: ['quadriceps', 'hamstrings', 'glutes'],
@@ -99,6 +102,11 @@ export function muscleHeat(workouts: Workout[], plan: PlanExercise[] = [], full 
 export function exerciseHeat(ex: Exercise): Heat {
   const state = (role: Role) => (m: string) => [m, { role, done: 1 }] as const
   return Object.fromEntries([...ex.secondary.map(state('assist')), ...ex.primary.map(state('work'))])
+}
+
+/** Secilen bolgelerin kaslari, tam parlak. */
+export function groupHeat(groups: string[]): Heat {
+  return Object.fromEntries(groups.flatMap((g) => GROUP_MUSCLES[g] ?? []).map((m) => [m, { role: 'work', done: 1 }]))
 }
 
 /** Kaslarin Turkce adlari, yukaridan asagi. */

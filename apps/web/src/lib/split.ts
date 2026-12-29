@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 
 import { api } from './api'
 import { db } from './db'
+import { groupsTr } from './groups'
 import { hasServer, queueSplit, queueSplitNote } from './store'
 
 /** Haftalik ajanda: gun numarasi (0 = pazar, JS getDay() ile ayni) -> kas gruplari. */
@@ -45,7 +46,7 @@ export async function pullSplit(): Promise<void> {
   const split: Split = {}
   const notes: SplitNotes = {}
   for (const row of rows) {
-    if (row.muscle_groups.length > 0) split[row.weekday] = row.muscle_groups
+    if (row.muscle_groups.length > 0) split[row.weekday] = groupsTr(row.muscle_groups)
     if (row.note) notes[row.weekday] = row.note
   }
   await db.settings.put({ key: 'split', value: split })

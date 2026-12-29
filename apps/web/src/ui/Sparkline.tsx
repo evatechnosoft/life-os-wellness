@@ -5,15 +5,17 @@ const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFr
 const PAD = { left: 4, right: 34, top: 10, bottom: 8 }
 
 /** Tek serilik egri, son deger etiketli. Inline SVG: grafik icin paket eklemeye deger bir is degil. */
-export function Sparkline({ points, label, color = '#2dd4bf' }: { points: (number | null)[]; label: string; color?: string }) {
+/** `minSpan`: eksenin en az gosterdigi fark. Yoksa 0,1 kg'lik oynama ucurum gibi ciziliyor. */
+export function Sparkline({ points, label, minSpan = 1, color = 'var(--color-a1)' }: { points: (number | null)[]; label: string; minSpan?: number; color?: string }) {
   // Ayni ekranda birden cok egri: gradyan id'si cakismasin.
   const gradient = useId()
   const known = points.filter((p): p is number => p != null)
   if (known.length < 2) return <p className="text-xs text-ink-faint">Yeterli veri yok.</p>
 
-  const min = Math.min(...known)
-  const max = Math.max(...known)
-  const span = max - min || 1
+  const low = Math.min(...known)
+  const spread = Math.max(...known) - low
+  const span = Math.max(spread, minSpan)
+  const min = low - (span - spread) / 2
   const width = 200 - PAD.left - PAD.right
   const height = 60 - PAD.top - PAD.bottom
   const base = 60 - PAD.bottom
@@ -42,9 +44,11 @@ export function Sparkline({ points, label, color = '#2dd4bf' }: { points: (numbe
       <path d={line} stroke={color} strokeWidth="2" fill="none" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={x(last.i)} cy={y(last.v)} r="6" fill="none" stroke={color} strokeOpacity=".4" />
       <circle cx={x(last.i)} cy={y(last.v)} r="3.5" fill={color} />
-      <text x={PAD.left} y={PAD.top - 3} fontSize="7" fill="rgba(244,246,251,.38)">
-        {nf1.format(peak.v)}
-      </text>
+      {peak.v > last.v && (
+        <text x={x(peak.i)} y={y(peak.v) - 4} fontSize="7" fill="var(--color-ink-faint)">
+          {nf1.format(peak.v)}
+        </text>
+      )}
       <text x={x(last.i) + 8} y={y(last.v) + 2.5} fontSize="7" fill={color}>
         {nf1.format(last.v)}
       </text>

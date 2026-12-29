@@ -38,7 +38,7 @@ export function gapText(gap: SlotGap, foods: FoodSuggestion[] = []): string {
 
 /** Bugunun bolgesi - oneri olmasa da kartin ust satirinda hep durur. */
 export function todayText(tip: TodayTip): string {
-  const head = tip.groups.length > 0 ? `Bugün ${tip.groups.join(', ')}` : 'Bugün programda bölge yok'
+  const head = tip.groups.length > 0 ? `Bugün ${tip.groups.join(', ')}` : 'Bugün salon yok'
   return tip.logged ? `${head} · kayıt girildi` : head
 }
 

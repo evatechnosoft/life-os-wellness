@@ -15,23 +15,22 @@ export const PROGRAMS: Program[] = [
     id: 'ikiGun',
     name: '2 gün',
     lifts: {
-      2: {
+      1: {
         label: 'Tüm vücut 1',
-        groups: ['gogus', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
+        groups: ['göğüs', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
         exercises: [
-          ex('Leg_Press', 3, 2), ex('Seated_Leg_Curl', 2), ex('Leg_Extensions', 2), ex('Machine_Bench_Press', 3, 1),
-          ex('Wide-Grip_Lat_Pulldown', 3, 1), ex('Leverage_Iso_Row', 3), ex('Leverage_Shoulder_Press', 2, 1),
-          ex('Side_Lateral_Raise', 2), ex('Triceps_Pushdown', 2), ex('Hammer_Curls', 2), ex('Dead_Bug', 2), ex('Plank', 2),
+          ex('Leg_Press', 2, 1), ex('Seated_Leg_Curl', 2), ex('Machine_Bench_Press', 2, 1), ex('Wide-Grip_Lat_Pulldown', 2, 1),
+          ex('Leverage_Iso_Row', 2), ex('Leverage_Shoulder_Press', 2, 1), ex('Side_Lateral_Raise', 2), ex('Triceps_Pushdown', 2),
+          ex('Hammer_Curls', 2), ex('Dead_Bug', 2),
         ],
       },
-      5: {
+      3: {
         label: 'Tüm vücut 2',
-        groups: ['gogus', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
+        groups: ['göğüs', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
         exercises: [
-          ex('Leg_Press', 3, 2), ex('Seated_Leg_Curl', 2), ex('Thigh_Abductor', 2), ex('Leverage_Incline_Chest_Press', 3, 1),
-          ex('Butterfly', 2), ex('Close-Grip_Front_Lat_Pulldown', 3, 1), ex('Face_Pull', 2), ex('Arnold_Dumbbell_Press', 2, 1),
-          ex('Machine_Preacher_Curls', 2), ex('Cable_Rope_Overhead_Triceps_Extension', 2), ex('Cable_Crunch', 2),
-          ex('Standing_Cable_Wood_Chop', 2),
+          ex('Leg_Extensions', 2, 1), ex('Thigh_Abductor', 2), ex('Leverage_Incline_Chest_Press', 2, 1), ex('Butterfly', 2),
+          ex('Close-Grip_Front_Lat_Pulldown', 2, 1), ex('Reverse_Flyes', 2), ex('Arnold_Dumbbell_Press', 2, 1),
+          ex('Machine_Preacher_Curls', 2), ex('Cable_Rope_Overhead_Triceps_Extension', 2), ex('Ab_Crunch_Machine', 2),
         ],
       },
     },
@@ -42,7 +41,7 @@ export const PROGRAMS: Program[] = [
     lifts: {
       1: {
         label: 'A – göğüs orta, sırt geniş',
-        groups: ['gogus', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
+        groups: ['göğüs', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
         exercises: [
           ex('Leg_Press', 3, 2), ex('Seated_Leg_Curl', 2), ex('Machine_Bench_Press', 3, 1), ex('Wide-Grip_Lat_Pulldown', 3, 1),
           ex('Leverage_Shoulder_Press', 2, 1), ex('Triceps_Pushdown', 2), ex('Dead_Bug', 2),
@@ -50,7 +49,7 @@ export const PROGRAMS: Program[] = [
       },
       3: {
         label: 'B – göğüs üst, sırt kalınlık',
-        groups: ['gogus', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
+        groups: ['göğüs', 'sırt', 'bacak', 'omuz', 'kol', 'karın'],
         exercises: [
           ex('Leg_Extensions', 2, 1), ex('Thigh_Abductor', 2), ex('Leverage_Incline_Chest_Press', 3, 1),
           ex('Leverage_Iso_Row', 3, 1), ex('Reverse_Flyes', 2), ex('Side_Lateral_Raise', 2), ex('Hammer_Curls', 2),
@@ -59,7 +58,7 @@ export const PROGRAMS: Program[] = [
       },
       5: {
         label: 'C – göğüs iç/alt, sırt dar',
-        groups: ['gogus', 'sırt', 'bacak', 'omuz', 'kol'],
+        groups: ['göğüs', 'sırt', 'bacak', 'omuz', 'kol'],
         exercises: [
           ex('Leg_Press', 3, 2), ex('Seated_Leg_Curl', 2), ex('Butterfly', 2), ex('Cable_Crossover', 2),
           ex('Close-Grip_Front_Lat_Pulldown', 3, 1), ex('Arnold_Dumbbell_Press', 2, 1), ex('Machine_Preacher_Curls', 2),

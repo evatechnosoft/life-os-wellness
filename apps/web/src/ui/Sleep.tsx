@@ -99,7 +99,7 @@ export function Sleep({ date }: { date: string }) {
         onClick={() => void toggle()}
         disabled={busy}
         className={`mt-3 w-full rounded-field py-3 text-sm font-medium disabled:opacity-50 ${
-          status?.running ? 'bg-glass-strong' : 'bg-a1/90 active:bg-a1'
+          status?.running ? 'bg-glass-strong' : 'bg-a1/90 text-solid active:bg-a1'
         }`}
       >
         {busy ? '…' : status?.running ? 'Durdur ve özetle' : 'Gece ölçümünü başlat'}

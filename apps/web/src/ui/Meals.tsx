@@ -5,10 +5,11 @@ import { lastDates } from '../lib/date'
 import { db, type Meal } from '../lib/db'
 import { capturePhoto, deleteMeal, estimateFromPhoto, saveMeal, updateMeal, type Estimate } from '../lib/meals'
 import { movingAverage } from '../lib/metrics'
+import { numText, parseNum } from '../lib/num'
 import { mealSlot, SLOT_TR, slotGaps, suggestMenus, type MenuSet } from '../lib/nutrition'
 import { useGoals } from '../lib/settings'
 import { saveDaily } from '../lib/store'
-import { Card } from './Field'
+import { Card, NumInput } from './Field'
 import { ProductPicker } from './ProductPicker'
 import { SwipeRow } from './SwipeRow'
 
@@ -79,8 +80,8 @@ export function Meals({ date }: { date: string }) {
   const edit = (m: Meal) => {
     reset()
     setEditing(m)
-    setProtein(m.protein_g == null ? '' : String(m.protein_g))
-    setKcal(m.kcal == null ? '' : String(m.kcal))
+    setProtein(numText(m.protein_g))
+    setKcal(numText(m.kcal))
     setNote(m.note ?? '')
     setHunger(m.hunger ?? null)
     setTime(m.time)
@@ -131,8 +132,8 @@ export function Meals({ date }: { date: string }) {
     try {
       if (editing) {
         await updateMeal(editing, {
-          protein_g: protein === '' ? null : Number(protein),
-          kcal: kcal === '' ? null : Number(kcal),
+          protein_g: parseNum(protein),
+          kcal: parseNum(kcal),
           note: note || null,
           hunger,
           time: time || editing.time,
@@ -141,8 +142,8 @@ export function Meals({ date }: { date: string }) {
         return
       }
       await saveMeal({
-        protein_g: protein === '' ? null : Number(protein),
-        kcal: kcal === '' ? null : Number(kcal),
+        protein_g: parseNum(protein),
+        kcal: parseNum(kcal),
         note: note || null,
         photo: photo ?? undefined,
         estimated: estimate !== null,
@@ -206,7 +207,7 @@ export function Meals({ date }: { date: string }) {
               type="button"
               onClick={() => void saveSet(shownSet)}
               disabled={busy !== null}
-              className="flex-1 rounded-field bg-a1/90 py-2.5 text-sm font-medium active:bg-a1 disabled:opacity-50"
+              className="flex-1 rounded-field bg-a1/90 py-2.5 text-sm font-medium text-solid active:bg-a1 disabled:opacity-50"
             >
               Bunu yedim
             </button>
@@ -256,20 +257,16 @@ export function Meals({ date }: { date: string }) {
           )}
 
           <div className="mt-3 flex gap-2">
-            <input
-              type="number"
-              inputMode="numeric"
+            <NumInput
               placeholder="protein g"
               value={protein}
-              onChange={(e) => setProtein(e.target.value)}
+              onValue={setProtein}
               className="w-28 rounded-field bg-glass-inset px-3 py-2 text-center tabular-nums outline-none focus:ring-2 focus:ring-a1"
             />
-            <input
-              type="number"
-              inputMode="numeric"
+            <NumInput
               placeholder="kcal"
               value={kcal}
-              onChange={(e) => setKcal(e.target.value)}
+              onValue={setKcal}
               className="w-28 rounded-field bg-glass-inset px-3 py-2 text-center tabular-nums outline-none focus:ring-2 focus:ring-a1"
             />
           </div>
@@ -312,7 +309,7 @@ export function Meals({ date }: { date: string }) {
               type="button"
               onClick={() => void commit()}
               disabled={busy !== null}
-              className="flex-1 rounded-field bg-a1/90 py-2.5 text-sm font-medium active:bg-a1 disabled:opacity-50"
+              className="flex-1 rounded-field bg-a1/90 py-2.5 text-sm font-medium text-solid active:bg-a1 disabled:opacity-50"
             >
               Kaydet
             </button>
