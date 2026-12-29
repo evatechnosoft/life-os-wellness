@@ -14,6 +14,9 @@ import { GraffitiTag } from './GraffitiTag'
 import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
 import { MusclePopup } from './MusclePopup'
 
+/** Grafiti temasinda figurun arkasindaki yazi: gunun isi. */
+const TAG = { lift: 'GÜÇ', swim: 'YÜZ', rest: 'YÜRÜ' } as const
+
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
@@ -91,7 +94,7 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   return (
     <div className="space-y-3">
       <section className="hero glass-card px-4 pb-3 pt-3">
-        <GraffitiTag />
+        <GraffitiTag word={TAG[trained ? 'lift' : (plan?.day_type ?? 'rest')]} />
         <div className="relative flex items-baseline justify-between gap-3">
           <h2 className="min-w-0 truncate text-[15px] font-semibold">
             <span className="text-ink-dim">{date === toLocalDate() ? 'Bugün' : 'Seçili gün'} · </span>
