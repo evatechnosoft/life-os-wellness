@@ -5,12 +5,12 @@ import { db } from '../lib/db'
 import { volumeTips } from '../lib/coach'
 import { tipText } from '../lib/coachText'
 import { adherencePct, dayAverage, kcalDayAverage, sleepSummary, movingAverage, setsByMuscle, streak, weightDelta } from '../lib/metrics'
-import { missedMuscles, muscleHeat, muscleLoad } from '../lib/muscleHeat'
+import { hasTraining, missedMuscles, muscleHeat } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { useSplit } from '../lib/split'
 import { BodyReport } from './Body'
 import { Card } from './Field'
-import { MuscleFigure } from './MuscleFigure'
+import { MuscleFigure, MuscleKey } from './MuscleFigure'
 import { Sparkline } from './Sparkline'
 
 /** Indexed by JS getDay(): 0 = Sunday. */
@@ -72,7 +72,7 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
   const hitDays = dates.filter((d) => (byDate.get(d)?.protein_g ?? 0) >= goals.protein_g).length
   const sets = setsByMuscle(workouts)
   const missed = missedMuscles(workouts)
-  const anyLift = Object.keys(muscleLoad(workouts)).length > 0
+  const anyLift = hasTraining(workouts)
   const steps = logs.reduce((sum, l) => sum + (l.steps ?? 0), 0)
   // Ust sinir coach.ts ile ayni: hedef ile 20 setin buyugu.
   const cap = Math.max(goals.sets_per_group, 20)
@@ -107,6 +107,10 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
               </button>
             )
           })}
+        </div>
+        <div className="mt-3 flex gap-4 px-2">
+          <MuscleKey tone="work" label="Çalışan" />
+          <MuscleKey tone="assist" label="Etkilenen" />
         </div>
         <p className="mt-2 px-2 text-[12px] text-ink-dim">
           {!anyLift

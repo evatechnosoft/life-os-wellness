@@ -2,17 +2,41 @@ import type { Workout } from './db'
 import { find } from './exercises'
 import type { PlanExercise } from './workoutPlan'
 
-/** Kas adi (katalogdaki upstream ad) -> 0..1 parlaklik. Listede olmayan kas sonuktur. */
-export type Heat = Record<string, number>
+/** `work`: hareketin ana kasi. `assist`: yalniz yardim eden kas - calismis sayilmaz, ayri renkte durur. */
+export type Role = 'work' | 'assist'
 
-/** Yardimci kas yarim set sayilir; ana kas kadar yorulmuyor ama bos da degil. */
-const ASSIST = 0.5
+export interface MuscleState {
+  role: Role
+  /** 0..1: o rolde yapilan set / beklenen set. 0 = planda var, sirasi gelmedi. */
+  done: number
+}
+
+/** Kas adi (katalogdaki upstream ad) -> durumu. Listede olmayan kas sonuktur. */
+export type Heat = Record<string, MuscleState>
+
 /** Plan yoksa bir kasin o gun "tam" sayildigi set. */
 const FULL_SETS = 3
-/** Dokunulan kas en az bu kadar yanar: tek set de gorunsun. */
-const FLOOR = 0.5
-/** Planda olup henuz calismamis kas: sonuk iz, "bugun burasi var" der. */
-const HINT = 0.14
+
+/** Ekrandaki sira: yukaridan asagi. */
+const NAMES: Record<string, string> = {
+  neck: 'boyun',
+  traps: 'trapez',
+  shoulders: 'omuz',
+  chest: 'göğüs',
+  lats: 'kanat',
+  'middle back': 'orta sırt',
+  'lower back': 'bel',
+  biceps: 'ön kol',
+  triceps: 'arka kol',
+  forearms: 'bilek',
+  abdominals: 'karın',
+  glutes: 'kalça',
+  abductors: 'dış kalça',
+  adductors: 'iç bacak',
+  quadriceps: 'ön bacak',
+  hamstrings: 'arka bacak',
+  calves: 'baldır',
+}
 
 /** Seti olmayan eski kayitlar yalniz kas grubu tasir (saat Ingilizce, uygulama Turkce yazar). */
 const GROUP_MUSCLES: Record<string, string[]> = {
@@ -30,55 +54,60 @@ const GROUP_MUSCLES: Record<string, string[]> = {
   karın: ['abdominals'],
 }
 
-/** Buyuk kaslar: bir hafta hic calismadiysa soylemeye deger. */
-const TRACKED: [string, string][] = [
-  ['chest', 'göğüs'],
-  ['lats', 'sırt'],
-  ['shoulders', 'omuz'],
-  ['biceps', 'ön kol'],
-  ['triceps', 'arka kol'],
-  ['abdominals', 'karın'],
-  ['quadriceps', 'ön bacak'],
-  ['hamstrings', 'arka bacak'],
-  ['glutes', 'kalça'],
-]
+/** Haftada bir dogrudan calismasi beklenen buyuk kaslar. */
+const TRACKED = ['shoulders', 'chest', 'lats', 'biceps', 'triceps', 'abdominals', 'quadriceps', 'hamstrings']
 
-function addLoad(load: Heat, exerciseId: string, sets: number): void {
+type Load = Record<Role, Record<string, number>>
+
+function addLoad(load: Load, exerciseId: string, sets: number): void {
   const ex = find(exerciseId)
   if (ex === null) return
-  for (const m of ex.primary) load[m] = (load[m] ?? 0) + sets
-  for (const m of ex.secondary) load[m] = (load[m] ?? 0) + sets * ASSIST
+  for (const m of ex.primary) load.work[m] = (load.work[m] ?? 0) + sets
+  for (const m of ex.secondary) load.assist[m] = (load.assist[m] ?? 0) + sets
 }
 
-/** Yapilan setlerin kas yuku. Onay bekleyen saat seansi sayilmaz. */
-export function muscleLoad(workouts: Workout[]): Heat {
-  const load: Heat = {}
+/** Yapilan setler, role gore ayri. Onay bekleyen saat seansi sayilmaz. */
+function doneLoad(workouts: Workout[]): Load {
+  const load: Load = { work: {}, assist: {} }
   for (const w of workouts) {
     if (w.needs_review || w.type === 'rest') continue
     if (w.sets?.length) for (const s of w.sets) addLoad(load, s.exercise_id, 1)
-    else for (const g of w.muscle_groups) for (const m of GROUP_MUSCLES[g] ?? []) load[m] = (load[m] ?? 0) + FULL_SETS
+    else for (const g of w.muscle_groups) for (const m of GROUP_MUSCLES[g] ?? []) load.work[m] = (load.work[m] ?? 0) + FULL_SETS
   }
   return load
 }
 
 /**
- * Plan verilirse kas, o gunun planli yuku bitince tam yanar; siradaki kaslar iz birakir.
+ * Gunun kas haritasi: yapilan + planlanan. Ana kas olmak yardimciligi ezer; planda ana kas olup
+ * simdilik yalniz yardim etmis kas "sirada" kalir, calismis gorunmez.
  * `full`: plansiz tam yuk - tek gun icin 3 set, haftalik gorunumde haftalik hedef.
  */
 export function muscleHeat(workouts: Workout[], plan: PlanExercise[] = [], full = FULL_SETS): Heat {
-  const target: Heat = {}
+  const target: Load = { work: {}, assist: {} }
   for (const p of plan) addLoad(target, p.id, p.sets ?? FULL_SETS)
-  const heat: Heat = Object.fromEntries(Object.keys(target).map((m) => [m, HINT]))
-  for (const [m, load] of Object.entries(muscleLoad(workouts))) {
-    heat[m] = Math.min(1, Math.max(FLOOR, load / (target[m] ?? full)))
+  const load = doneLoad(workouts)
+  const heat: Heat = {}
+  for (const role of ['assist', 'work'] as const) {
+    for (const m of Object.keys({ ...target[role], ...load[role] })) {
+      heat[m] = { role, done: Math.min(1, (load[role][m] ?? 0) / (target[role][m] ?? full)) }
+    }
   }
   return heat
 }
 
-/** Yuku bir seti bulmayan buyuk kaslar (Turkce ad). Yardimci calisma da sayilir. */
+/** Kaslarin Turkce adlari, yukaridan asagi. */
+export function muscleNames(heat: Heat, pick: (state: MuscleState) => boolean): string[] {
+  return Object.keys(NAMES).filter((m) => heat[m] && pick(heat[m])).map((m) => NAMES[m]!)
+}
+
+export function hasTraining(workouts: Workout[]): boolean {
+  return Object.keys(doneLoad(workouts).work).length > 0
+}
+
+/** Ana kas olarak hic calismamis buyuk kaslar (Turkce ad). */
 export function missedMuscles(workouts: Workout[]): string[] {
-  const load = muscleLoad(workouts)
-  return TRACKED.filter(([id]) => (load[id] ?? 0) < 1).map(([, label]) => label)
+  const { work } = doneLoad(workouts)
+  return TRACKED.filter((m) => !work[m]).map((m) => NAMES[m]!)
 }
 
 /** Gunun set ilerlemesi. Plan disi hareketin seti plani doldurmaz. */

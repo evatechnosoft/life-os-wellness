@@ -4,11 +4,11 @@ import { useState } from 'react'
 import { lastDates, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
-import { missedMuscles, muscleHeat, muscleLoad, setProgress } from '../lib/muscleHeat'
+import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, planFor, useWorkoutPlan } from '../lib/workoutPlan'
-import { MuscleFigure, type View } from './MuscleFigure'
+import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
 
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -55,7 +55,7 @@ export function DayHeader({ date }: { date: string }) {
 
   const workouts = weekWorkouts.filter((w) => w.date === date)
   const exercises = plan?.day_type === 'lift' ? (plan.exercises ?? []) : []
-  const trained = Object.keys(muscleLoad(workouts)).length > 0
+  const trained = hasTraining(workouts)
   const showDay = trained || exercises.length > 0
   const heat = showDay ? muscleHeat(workouts, exercises) : muscleHeat(weekWorkouts, [], goals.sets_per_group)
   const { done, total } = setProgress(workouts, exercises)
@@ -124,9 +124,14 @@ export function DayHeader({ date }: { date: string }) {
           </div>
         </div>
 
-        {!showDay && missed.length > 0 && missed.length < 9 && (
-          <p className="mt-2 text-[12px] text-ink-dim">Son 7 günde sırası gelen: {missed.join(', ')}</p>
-        )}
+        <div className="mt-3 space-y-1.5">
+          <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, (k) => k.role === 'work' && k.done > 0)} />
+          <MuscleKey tone="wait" label="Çalışacak" names={muscleNames(heat, (k) => k.role === 'work' && k.done === 0)} />
+          <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, (k) => k.role === 'assist')} />
+          {!showDay && hasTraining(weekWorkouts) && missed.length > 0 && (
+            <p className="text-[12px] text-ink-dim">Son 7 günde sırası gelen: {missed.join(', ')}</p>
+          )}
+        </div>
       </section>
 
       {note && <p className="glass-card px-4 py-2 text-[12px] text-ink-dim">{note}</p>}

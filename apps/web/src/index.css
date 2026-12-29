@@ -28,6 +28,10 @@
   --color-assist: #fbbf24;
   --color-load: #f87171;
 
+  /* Kas figuru: calisan / yalniz etkilenen. Turuncu-mavi, renk korlugunde de ayrilir. */
+  --color-muscle: #f4641f;
+  --color-muscle-assist: #2f9be0;
+
   --radius-card: 18px;
   --radius-field: 12px;
   --radius-pill: 100px;
@@ -133,6 +137,11 @@ dialog[open] > div {
 .muscle-lit {
   transition: opacity 0.6s var(--ease-out);
   animation: muscle-on 0.6s var(--ease-out);
+}
+
+/* Katmanlar turuncu islendi; etkilenen kas ayni goruntuyu maviye cevirir. */
+.muscle-assist {
+  filter: hue-rotate(185deg) saturate(1.1);
 }
 
 @keyframes muscle-on {
