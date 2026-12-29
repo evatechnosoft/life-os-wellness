@@ -100,7 +100,7 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
           <span className={`shrink-0 text-[13px] tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
         </div>
 
-        <div className="relative mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="figure-stage -mx-4 mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
           <div className="space-y-5">
             <Stat
               label="7 gün ort."
