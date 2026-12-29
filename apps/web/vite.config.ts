@@ -39,7 +39,7 @@ export default defineConfig({
       },
       // Ayni alan adinda sunucunun kendi sayfalari var; SW bunlari uygulama kabuguna
       // ceviriyordu (/plan/tabak eski uygulama menusunu acti).
-      workbox: { navigateFallbackDenylist: [/^\/(api|plan|ota|bundle)(\/|$)/] },
+      workbox: { globPatterns: ['**/*.{js,css,html,webp}'], navigateFallbackDenylist: [/^\/(api|plan|ota|bundle)(\/|$)/] },
       devOptions: { enabled: true },
     }),
   ],
