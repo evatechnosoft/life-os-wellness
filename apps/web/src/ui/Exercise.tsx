@@ -215,7 +215,7 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
 
       <div className="mt-4 flex flex-col gap-3">
         <Frames ex={ex} regions={regions} />
-        <div className="flex items-start gap-3">
+        <div className="figure-stage -mx-5 flex items-start gap-3 px-5">
           <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-64" />
           <div className="flex-1 space-y-2 pt-6">
             <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />

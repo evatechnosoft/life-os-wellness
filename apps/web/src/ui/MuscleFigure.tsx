@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { type FigureFrame, figureFrame, prefetchFigure } from '../lib/figureImages'
+import { FIT, MAX_ZOOM, pan, pinch, type Zoom } from '../lib/figureZoom'
 import { NEON, type MuscleColors, useMuscleColors } from '../lib/muscleColors'
 import { BACK, FRAMES, muscleAt, type Paint, paintLit } from '../lib/muscleFrame'
 import { type Heat, type MuscleState, type Tone, toneOf } from '../lib/muscleHeat'
@@ -21,10 +22,10 @@ function paintFor(heat: Heat, colors: MuscleColors, picked: string | null): Pain
   return paint
 }
 
-function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint): void {
+function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint, zoomed: boolean): void {
   const { width, height } = frame
   // Kapali bolumde en 0 okunur; o zaman yarim boy yeter.
-  const w = Math.min(width, Math.round(canvas.clientWidth * window.devicePixelRatio) || width / 2)
+  const w = zoomed ? width : Math.min(width, Math.round(canvas.clientWidth * window.devicePixelRatio) || width / 2)
   const h = Math.round((w * height) / width)
   const lit = new OffscreenCanvas(width, height)
   lit.getContext('2d')!.putImageData(new ImageData(paintLit(frame, paint), width, height), 0, 0)
@@ -45,11 +46,13 @@ function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint): void
 }
 
 /** Kas figuru, tek acidan. Boyu kapsayici verir; anlatimi cagiran yazar. */
-export function MuscleFigure({ heat, frame, picked = null, className = '' }: {
+export function MuscleFigure({ heat, frame, picked = null, zoomed = false, className = '' }: {
   heat: Heat
   /** 0 = on, `BACK` = arka. */
   frame: number
   picked?: string | null
+  /** Buyutulmus figur goruntunun tam boyundan cizilir. */
+  zoomed?: boolean
   className?: string
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -65,11 +68,11 @@ export function MuscleFigure({ heat, frame, picked = null, className = '' }: {
         // Hizli cevirmede gec cozulen eski aci, yenisinin ustune cizilmesin.
         if (canvas.current === null || turn < drawn.current) return
         drawn.current = turn
-        draw(canvas.current, f, paintFor(JSON.parse(heatKey) as Heat, colors, picked))
+        draw(canvas.current, f, paintFor(JSON.parse(heatKey) as Heat, colors, picked), zoomed)
       },
       () => {}, // goruntu gelmedi: figur bos kalir, yazili anahtar yerinde
     )
-  }, [frame, heatKey, colors, picked])
+  }, [frame, heatKey, colors, picked, zoomed])
 
   return <canvas ref={canvas} aria-hidden className={`aspect-[420/1000] ${className}`} />
 }
@@ -79,7 +82,17 @@ const DRAG_FROM = 6
 const HINT_KEY = 'wellness.figure_turned'
 const wrap = (frame: number): number => ((frame % FRAMES) + FRAMES) % FRAMES
 
-/** Parmakla cevrilen figur. Dokunma `onTap`e gider: kas adi, bosluk ya da klavye ise null. */
+interface Finger { x: number; y: number }
+/** Bir hareketin basi: parmaklar, o andaki aci ve buyutme. Parmak sayisi degisince yeniden baslar. */
+interface Gesture { fingers: Finger[]; frame: number; zoom: Zoom; middle: number }
+
+const midY = (f: Finger[]): number => f.reduce((sum, p) => sum + p.y, 0) / f.length
+const spread = ([a, b]: Finger[]): number => Math.max(1, Math.hypot(a!.x - b!.x, a!.y - b!.y))
+
+/**
+ * Tek parmakla donen, cimdikle buyuyen figur. Dokunma `onTap`e gider: kas adi, bosluk ya da klavye ise null.
+ * `.figure-stage` icinde durur: buyuyen figur onun ortasina gelir ve orada kirpilir.
+ */
 export function SpinFigure({ heat, start = 0, picked, label, note, className, onTap }: {
   heat: Heat
   start?: number
@@ -91,22 +104,67 @@ export function SpinFigure({ heat, start = 0, picked, label, note, className, on
   onTap?: (muscle: string | null, x: number, y: number) => void
 }) {
   const [frame, setFrame] = useState(start)
+  const [zoom, setZoom] = useState(FIT)
+  const [held, setHeld] = useState(false)
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) === null)
-  const drag = useRef<{ x: number; frame: number; moved: boolean } | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const fingers = useRef(new Map<number, Finger>())
+  const gesture = useRef<Gesture | null>(null)
+  const moved = useRef(false)
   const timer = useRef(0)
   const front = Math.min(frame, FRAMES - frame) <= FRAMES / 4
+  const zoomed = zoom.scale > 1
 
   useEffect(() => {
     // Acilisin kendi isleri once bitsin.
     const wait = window.setTimeout(prefetchFigure, 1200)
-    return () => { window.clearTimeout(wait); window.clearInterval(timer.current) }
+    // Iki parmak figurdeyken sayfa kaymaz; React'in dinleyicisi pasif, engelleyemez.
+    const el = button.current!
+    const hold = (e: TouchEvent) => { if (e.touches.length > 1) e.preventDefault() }
+    el.addEventListener('touchstart', hold, { passive: false })
+    el.addEventListener('touchmove', hold, { passive: false })
+    return () => {
+      window.clearTimeout(wait)
+      window.clearInterval(timer.current)
+      el.removeEventListener('touchstart', hold)
+      el.removeEventListener('touchmove', hold)
+    }
   }, [])
 
-  const turned = () => {
-    if (!hint) return
-    localStorage.setItem(HINT_KEY, '1')
-    setHint(false)
+  const begin = () => {
+    const now = [...fingers.current.values()]
+    const { y, height } = box.current!.getBoundingClientRect()
+    gesture.current = now.length === 0 ? null : { fingers: now, frame, zoom, middle: y + height / 2 }
+    setHeld(now.length > 0)
   }
+
+  const move = (e: React.PointerEvent) => {
+    const g = gesture.current
+    if (g === null || !fingers.current.has(e.pointerId)) return
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const now = [...fingers.current.values()]
+    const height = box.current!.clientHeight
+    const dx = now[0]!.x - g.fingers[0]!.x
+    const dy = now[0]!.y - g.fingers[0]!.y
+    if (!moved.current) {
+      if (now.length === 1 && Math.abs(dx) < DRAG_FROM && !(zoomed && Math.abs(dy) >= DRAG_FROM)) return
+      moved.current = true
+      if (hint) { localStorage.setItem(HINT_KEY, '1'); setHint(false) }
+    }
+    if (now.length > 1) {
+      setZoom(pinch(g.zoom, spread(now) / spread(g.fingers), midY(g.fingers) - g.middle, midY(now) - g.middle, height))
+      return
+    }
+    setFrame(wrap(g.frame - Math.round(dx / (PX_PER_FRAME * g.zoom.scale))))
+    setZoom(pan({ scale: g.zoom.scale, y: g.zoom.y + dy }, height))
+  }
+
+  const release = (e: React.PointerEvent) => {
+    if (fingers.current.delete(e.pointerId)) begin()
+  }
+
+  const step = (factor: number) => setZoom((z) => pinch(z, factor, 0, 0, box.current!.clientHeight))
 
   const flip = () => {
     window.clearInterval(timer.current)
@@ -120,50 +178,63 @@ export function SpinFigure({ heat, start = 0, picked, label, note, className, on
     }, 28)
   }
 
+  /** Buyudukce sahnenin ortasina kayar; hareket kartinda figur solda durur. */
+  const shift = (): number => {
+    const stage = box.current?.closest('.figure-stage')?.getBoundingClientRect()
+    if (!zoomed || stage === undefined) return 0
+    const own = box.current!.getBoundingClientRect()
+    return (stage.x + stage.width / 2 - own.x - own.width / 2) * Math.min(1, (zoom.scale - 1) / 0.5)
+  }
+
+  const control = `min-h-11 min-w-11 ${zoomed ? 'text-ink' : 'text-ink-dim'}`
   return (
-    <div className="flex flex-col items-center">
-      <button
-        type="button"
-        aria-haspopup={onTap && 'dialog'}
-        aria-label={`${label}, ${front ? 'ön' : 'arka'} yüz. Sağ ve sol ok ile döner`}
-        className="touch-pan-y select-none"
-        onPointerDown={(e) => {
-          window.clearInterval(timer.current)
-          drag.current = { x: e.clientX, frame, moved: false }
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current
-          if (d === null || e.buttons === 0) return
-          const dx = e.clientX - d.x
-          if (!d.moved && Math.abs(dx) < DRAG_FROM) return
-          if (!d.moved) { d.moved = true; e.currentTarget.setPointerCapture(e.pointerId); turned() }
-          setFrame(wrap(d.frame - Math.round(dx / PX_PER_FRAME)))
-        }}
-        onPointerCancel={() => { drag.current = null }}
-        // Cevirirken parmak asagi kayarsa sayfa yenilemesi baslamasin.
-        onTouchMove={(e) => { if (drag.current?.moved) e.stopPropagation() }}
-        onKeyDown={(e) => {
-          const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key]
-          if (step !== undefined) { e.preventDefault(); setFrame((now) => wrap(now + step)) }
-        }}
-        onClick={(e) => {
-          const moved = drag.current?.moved
-          drag.current = null
-          if (moved || onTap === undefined) return
-          const box = e.currentTarget.getBoundingClientRect()
-          // Klavyeden acilinca (detail 0) koordinat yok: bolge secilmez, figurun ortasinda acilir.
-          if (e.detail === 0) return onTap(null, box.x + box.width / 2, box.y + box.height / 2)
-          const { clientX: x, clientY: y } = e
-          void figureFrame(frame).then((f) => onTap(muscleAt(f, (x - box.x) / box.width, (y - box.y) / box.height), x, y))
-        }}
-      >
-        <MuscleFigure heat={heat} frame={frame} picked={picked} className={className} />
-      </button>
-      {hint && <span className="mt-1 text-[12px] text-ink-dim">Parmağınla çevir</span>}
-      <button type="button" onClick={flip} className="min-h-11 px-3 text-[12px] text-ink-dim">
-        {note && `${note} · `}
-        {front ? 'arkayı gör' : 'önü gör'}
-      </button>
+    <div data-zoomed={zoomed || undefined} className={`flex flex-col items-center ${zoomed ? 'relative z-10' : ''}`}>
+      <div ref={box}>
+        <button
+          ref={button}
+          type="button"
+          aria-haspopup={onTap && 'dialog'}
+          aria-label={`${label}, ${front ? 'ön' : 'arka'} yüz. Sağ ve sol ok ile döner`}
+          className={`block select-none ${zoomed ? 'touch-none' : 'touch-pan-y'} ${held ? '' : 'transition-transform duration-200'}`}
+          style={{ transform: `translate(${shift()}px, ${zoom.y}px) scale(${zoom.scale})` }}
+          onPointerDown={(e) => {
+            window.clearInterval(timer.current)
+            e.currentTarget.setPointerCapture(e.pointerId)
+            if (fingers.current.size === 0) moved.current = false
+            fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+            begin()
+          }}
+          onPointerMove={move}
+          onPointerUp={release}
+          onPointerCancel={release}
+          // Cevirirken parmak asagi kayarsa sayfa yenilemesi baslamasin.
+          onTouchMove={(e) => { if (moved.current || e.touches.length > 1) e.stopPropagation() }}
+          onKeyDown={(e) => {
+            const turn = { ArrowLeft: 1, ArrowRight: -1 }[e.key]
+            if (turn !== undefined) { e.preventDefault(); setFrame((now) => wrap(now + turn)) }
+          }}
+          onClick={(e) => {
+            if (onTap === undefined) return
+            const own = e.currentTarget.getBoundingClientRect()
+            // Klavyeden acilinca (detail 0) koordinat yok: bolge secilmez, figurun ortasinda acilir.
+            if (e.detail === 0) return onTap(null, own.x + own.width / 2, own.y + own.height / 2)
+            if (moved.current) return
+            const { clientX: x, clientY: y } = e
+            void figureFrame(frame).then((f) => onTap(muscleAt(f, (x - own.x) / own.width, (y - own.y) / own.height), x, y))
+          }}
+        >
+          <MuscleFigure heat={heat} frame={frame} picked={picked} zoomed={zoomed} className={className} />
+        </button>
+      </div>
+      {hint && <span className={`mt-1 text-[12px] text-ink-dim ${zoomed ? 'invisible' : ''}`}>Çevir, iki parmakla büyüt</span>}
+      <div className={`relative z-10 flex items-center rounded-full ${zoomed ? 'bg-black/65' : ''}`}>
+        <button type="button" aria-label="Figürü küçült" disabled={!zoomed} onClick={() => step(1 / 1.5)} className={`${control} text-lg disabled:opacity-35`}>−</button>
+        <button type="button" onClick={flip} className={`${control} px-1 text-[12px]`}>
+          {note && `${note} · `}
+          {front ? 'arkayı gör' : 'önü gör'}
+        </button>
+        <button type="button" aria-label="Figürü büyüt" disabled={zoom.scale >= MAX_ZOOM} onClick={() => step(1.5)} className={`${control} text-lg disabled:opacity-35`}>+</button>
+      </div>
     </div>
   )
 }
