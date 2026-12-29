@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
 import { alternatives, type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
+import { BACK } from '../lib/muscleFrame'
 import { exerciseHeat } from '../lib/muscleHeat'
-import { MuscleFigure } from './MuscleFigure'
+import { MuscleKey, SpinFigure } from './MuscleFigure'
 
 /**
  * Gecis ve bekleme. Uzun gecis + kisa bekleme, iki karede bile akici okunuyor;
@@ -70,10 +71,13 @@ const REGION_LABEL: Record<string, string> = {
   boyun: 'boyun',
 }
 
+/** Arkadan gorunen kaslar: figur o yuzle acilir. */
+const BEHIND = new Set(['lats', 'middle back', 'lower back', 'traps', 'triceps', 'glutes', 'hamstrings', 'calves'])
+
 const TINT: Record<'work' | 'assist' | 'load', string> = {
-  work: 'var(--color-muscle)',
+  work: 'var(--color-muscle-work)',
   assist: 'var(--color-muscle-assist)',
-  load: 'var(--color-load)',
+  load: 'var(--color-muscle-load)',
 }
 
 /**
@@ -199,13 +203,6 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
   const heat = exerciseHeat(ex)
   const alts = alternatives(ex.id, { equipment: ['machine', 'dumbbell', 'cable', 'body only'] }).slice(0, 4)
 
-  const chips = (regionList: string[], tone: string) =>
-    regionList.map((r) => (
-      <span key={`${tone}-${r}`} className={`rounded-pill border px-2.5 py-1 text-xs ${tone}`}>
-        {REGION_LABEL[r] ?? r}
-      </span>
-    ))
-
   return (
     <article className="glass-card mt-3 p-5">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -219,14 +216,11 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
       <div className="mt-4 flex flex-col gap-3">
         <Frames ex={ex} regions={regions} />
         <div className="flex items-start gap-3">
-          <div className="flex shrink-0 gap-1">
-            <MuscleFigure heat={heat} view="front" className="h-44" />
-            <MuscleFigure heat={heat} view="back" className="h-44" />
-          </div>
-          <div className="flex flex-1 flex-wrap gap-1.5">
-            {chips(ex.primary_tr, 'border-muscle/60 text-ink')}
-            {chips(ex.secondary_tr, 'border-muscle-assist/60 text-ink')}
-            {chips(regions.load, 'border-load/45 text-load')}
+          <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-64" />
+          <div className="flex-1 space-y-2 pt-6">
+            <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
+            <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
+            <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
           </div>
         </div>
       </div>

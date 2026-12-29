@@ -6,10 +6,16 @@ import type { PlanExercise } from './workoutPlan'
 export type Role = 'work' | 'assist'
 
 export interface MuscleState {
-  role: Role
+  /** `load`: calismaz ama yuk biner, korunacak yer (yalniz hareket kartinda). */
+  role: Role | 'load'
   /** 0..1: o rolde yapilan set / beklenen set. 0 = planda var, sirasi gelmedi. */
   done: number
 }
+
+/** Figurde ve anahtarda ayri renk alan durumlar; `due` = calismasi gereken. */
+export type Tone = Role | 'due' | 'load'
+
+export const toneOf = ({ role, done }: MuscleState): Tone => (role === 'work' && done === 0 ? 'due' : role)
 
 /** Kas adi (katalogdaki upstream ad) -> durumu. Listede olmayan kas sonuktur. */
 export type Heat = Record<string, MuscleState>
@@ -33,6 +39,7 @@ const NAMES: Record<string, string> = {
   glutes: 'kalça',
   abductors: 'dış kalça',
   adductors: 'iç bacak',
+  'hip flexors': 'kalça bükücü',
   quadriceps: 'ön bacak',
   hamstrings: 'arka bacak',
   calves: 'baldır',
@@ -98,10 +105,21 @@ export function muscleHeat(workouts: Workout[], plan: PlanExercise[] = [], full 
   return heat
 }
 
-/** Tek hareketin kaslari: ana kas ve etkilenenler, tam parlak. */
+/** Salonsuz gunun figuru: haftanin yuku + sirasi gelen buyuk kaslar. */
+export function weekHeat(workouts: Workout[], full: number): Heat {
+  const heat = muscleHeat(workouts, [], full)
+  if (hasTraining(workouts)) for (const m of missed(workouts)) heat[m] = { role: 'work', done: 0 }
+  return heat
+}
+
+/** Tek hareketin kaslari: ana kas, etkilenenler ve yuk binen yer, tam parlak. */
 export function exerciseHeat(ex: Exercise): Heat {
-  const state = (role: Role) => (m: string) => [m, { role, done: 1 }] as const
-  return Object.fromEntries([...ex.secondary.map(state('assist')), ...ex.primary.map(state('work'))])
+  const state = (role: MuscleState['role']) => (m: string) => [m, { role, done: 1 }] as const
+  return Object.fromEntries([
+    ...ex.load.filter((m) => m in NAMES).map(state('load')),
+    ...ex.secondary.map(state('assist')),
+    ...ex.primary.map(state('work')),
+  ])
 }
 
 /** Secilen bolgelerin kaslari, tam parlak. */
@@ -109,9 +127,9 @@ export function groupHeat(groups: string[]): Heat {
   return Object.fromEntries(groups.flatMap((g) => GROUP_MUSCLES[g] ?? []).map((m) => [m, { role: 'work', done: 1 }]))
 }
 
-/** Kaslarin Turkce adlari, yukaridan asagi. */
-export function muscleNames(heat: Heat, pick: (state: MuscleState) => boolean): string[] {
-  return Object.keys(NAMES).filter((m) => heat[m] && pick(heat[m])).map((m) => NAMES[m]!)
+/** O renkteki kaslarin Turkce adlari, yukaridan asagi. */
+export function muscleNames(heat: Heat, tone: Tone): string[] {
+  return Object.keys(NAMES).filter((m) => heat[m] && toneOf(heat[m]) === tone).map((m) => NAMES[m]!)
 }
 
 /** Kasin Turkce adi, basligin ilk harfi buyuk. */
@@ -124,10 +142,14 @@ export function hasTraining(workouts: Workout[]): boolean {
   return Object.keys(doneLoad(workouts).work).length > 0
 }
 
+function missed(workouts: Workout[]): string[] {
+  const { work } = doneLoad(workouts)
+  return TRACKED.filter((m) => !work[m])
+}
+
 /** Ana kas olarak hic calismamis buyuk kaslar (Turkce ad). */
 export function missedMuscles(workouts: Workout[]): string[] {
-  const { work } = doneLoad(workouts)
-  return TRACKED.filter((m) => !work[m]).map((m) => NAMES[m]!)
+  return missed(workouts).map((m) => NAMES[m]!)
 }
 
 /** Hareket -> yapilan set. */

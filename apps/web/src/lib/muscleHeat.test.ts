@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import type { ExerciseSet, Workout } from './db'
-import { EXERCISES } from './exercises'
-import { exerciseHeat, hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from './muscleHeat'
+import { EXERCISES, find } from './exercises'
+import { exerciseHeat, hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress, toneOf, weekHeat } from './muscleHeat'
 
 const CURL = EXERCISES.find((e) => e.primary.join() === 'biceps' && e.secondary.length === 0)!.id
 const PRESS = EXERCISES.find((e) => e.primary.join() === 'chest' && e.secondary.includes('triceps') && !e.secondary.includes('biceps'))!.id
@@ -56,7 +56,7 @@ describe('muscleHeat', () => {
 
 test('muscleNames lists the picked muscles from top to bottom', () => {
   const heat = muscleHeat([session({ sets: [...sets(CURL, 1), ...sets(PRESS, 1)] })])
-  expect(muscleNames(heat, (m) => m.role === 'work')).toEqual(['göğüs', 'ön kol'])
+  expect(muscleNames(heat, 'work')).toEqual(['göğüs', 'ön kol'])
 })
 
 test('a muscle that only helped still counts as missed', () => {
@@ -75,4 +75,31 @@ test('a single exercise shows its main muscle and what it affects', () => {
   const heat = exerciseHeat(EXERCISES.find((e) => e.id === PRESS)!)
   expect(heat.chest!.role).toBe('work')
   expect(heat.triceps!.role).toBe('assist')
+})
+
+test('a muscle that should work and has not is due, one set makes it worked', () => {
+  const plan = [{ id: CURL, sets: 2 }]
+  expect(toneOf(muscleHeat([], plan).biceps!)).toBe('due')
+  expect(toneOf(muscleHeat([session({ sets: sets(CURL, 1) })], plan).biceps!)).toBe('work')
+  expect(toneOf(muscleHeat([], [{ id: PRESS, sets: 2 }]).triceps!)).toBe('assist')
+})
+
+test('the rest day figure marks the big muscles whose turn has come, unless nothing was trained', () => {
+  const heat = weekHeat([session({ sets: sets(PRESS, 2) })], 10)
+  expect(toneOf(heat.chest!)).toBe('work')
+  // Yalniz yardim etti: sirasi hala gelmis sayilir.
+  expect(toneOf(heat.triceps!)).toBe('due')
+  expect(toneOf(heat.hamstrings!)).toBe('due')
+  expect(weekHeat([], 10)).toEqual({})
+})
+
+test('a single exercise marks where the load falls, without hiding a working muscle', () => {
+  expect(exerciseHeat(find('Plank')!)['lower back']!.role).toBe('load')
+  // Pallof'ta omuz hem yardimci hem yuk noktasi: yardimci kalir.
+  expect(exerciseHeat(find('Pallof_Press')!).shoulders!.role).toBe('assist')
+})
+
+test('the hip flexors have exercises of their own', () => {
+  expect(exerciseHeat(find('Kneeling_Hip_Flexor')!)['hip flexors']!.role).toBe('work')
+  expect(exerciseHeat(find('Dead_Bug')!)['hip flexors']!.role).toBe('assist')
 })

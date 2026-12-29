@@ -559,11 +559,15 @@
       "primary": [
         "abdominals"
       ],
-      "secondary": [],
+      "secondary": [
+        "hip flexors"
+      ],
       "primary_tr": [
         "karın"
       ],
-      "secondary_tr": [],
+      "secondary_tr": [
+        "kalça bükücü"
+      ],
       "instructions": [
         "Sırtüstü yat, kolları tavana doğru uzat.",
         "Kalça ve dizleri 90 dereceye bük; baldırlar yere paralel.",
@@ -1065,13 +1069,13 @@
       "category": "stretching",
       "force": "static",
       "primary": [
-        "quadriceps"
+        "hip flexors"
       ],
       "secondary": [
         "quadriceps"
       ],
       "primary_tr": [
-        "ön bacak"
+        "kalça bükücü"
       ],
       "secondary_tr": [
         "ön bacak"
@@ -2222,13 +2226,15 @@
         "abductors"
       ],
       "secondary": [
-        "adductors"
+        "adductors",
+        "hip flexors"
       ],
       "primary_tr": [
         "kalça dış"
       ],
       "secondary_tr": [
-        "kalça iç"
+        "kalça iç",
+        "kalça bükücü"
       ],
       "instructions": [
         "Bir yere tutunarak tek ayak üstünde dur.",
