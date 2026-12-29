@@ -33,7 +33,7 @@ const SECTIONS = [
   { id: 'antrenman', label: 'Antrenman' },
 ] as const
 
-export function Today({ date }: { date: string }) {
+export function Today({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
   const log = useLiveQuery(() => db.daily_log.get(date), [date])
   const workouts = useLiveQuery(() => db.workout.where('date').equals(date).toArray(), [date]) ?? []
   // Son iki haftanin ogunleri: hizli dugmeler gercek aliskanliktan turiyor.
@@ -82,7 +82,7 @@ export function Today({ date }: { date: string }) {
 
   return (
     <div className="space-y-3">
-      <DayHeader date={date} />
+      <DayHeader date={date} onExercise={onExercise} />
 
       {due.length > 0 && (
         <ul className="rounded-field bg-glass-inset p-3 text-sm">

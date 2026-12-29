@@ -6,6 +6,7 @@ import { dayName, daysBetween, lastDates, shiftDate, shortDate, toLocalDate } fr
 import { db } from './lib/db'
 import { syncActivity } from './lib/activity'
 import { isNative, scheduleBackgroundSync, syncHealth } from './lib/health'
+import { find } from './lib/exercises'
 import { autoCheckPhoneUpdate, checkPhoneUpdate, drainWatch, installPhoneUpdate, type PhoneUpdate } from './lib/watch'
 import { pullProfile } from './lib/profile'
 import { pullGoals } from './lib/settings'
@@ -38,6 +39,7 @@ import { QuickAdd } from './ui/QuickAdd'
 import { Settings } from './ui/Settings'
 import { PullToRefresh } from './ui/PullToRefresh'
 import { Today } from './ui/Today'
+import { playExercise } from './ui/videoDock'
 import { Week } from './ui/Week'
 
 /* Ikonlar 24 kare stroke; label erisilebilirlik icin kalir, gozle kucuk. */
@@ -87,6 +89,14 @@ export function App() {
     const wanted = new URLSearchParams(window.location.search).get('page')
     return PAGES.some((p) => p.id === wanted) ? (wanted as PageId) : null
   })
+  /** Figurden secilen hareket: kutuphane dogrudan onun sayfasiyla acilir. */
+  const [move, setMove] = useState<string | null>(null)
+  const openMove = (id: string) => {
+    setMove(id)
+    setPage('moves')
+    playExercise(find(id))
+    window.scrollTo(0, 0)
+  }
   // Sira onemli: en son kaydolan once kapanir (gun < sekme < sayfa < menu/alt sayfa).
   useBack(pinned !== null, () => setPinned(null))
   useBack(tab !== 'today', () => setTab('today'))
@@ -260,11 +270,11 @@ export function App() {
       )}
       <main className="flex-1 px-4 pb-24">
         <PullToRefresh onRefresh={refresh}>
-          {page === null && tab === 'today' && <Today key={date} date={date} />}
+          {page === null && tab === 'today' && <Today key={date} date={date} onExercise={openMove} />}
           {page === null && tab === 'plan' && <Plan />}
           {page === null && tab === 'week' && <Week onPickDay={(d) => { goTo(d); setTab('today') }} />}
           {page === null && tab === 'chat' && <Eva />}
-          {page === 'moves' && <Exercises />}
+          {page === 'moves' && <Exercises from={move} onBack={() => setPage(null)} />}
           {page === 'settings' && <Settings />}
         </PullToRefresh>
       </main>
@@ -304,7 +314,7 @@ export function App() {
         </button>
       </nav>
 
-      <Drawer open={menu} pages={[...PAGES, ...TOOLS]} onPick={(id) => setPage(id as PageId)} onClose={() => setMenu(false)} />
+      <Drawer open={menu} pages={[...PAGES, ...TOOLS]} onPick={(id) => { setMove(null); setPage(id as PageId) }} onClose={() => setMenu(false)} />
       <QuickAdd date={date} open={quickAdd} onClose={() => setQuickAdd(false)} />
     </div>
   )
