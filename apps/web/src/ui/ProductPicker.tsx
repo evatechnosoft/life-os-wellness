@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
 import { saveMeal } from '../lib/meals'
+import { numText, parseNum } from '../lib/num'
 import { searchProducts, servingOf, type Product } from '../lib/products'
+import { NumInput } from './Field'
 
 /**
  * Ambalajli urunu adiyla bulup gramajla kaydeder (PLAN-DIET S6 yerel katman).
@@ -15,12 +17,12 @@ export function ProductPicker({ date, onSaved }: { date: string; onSaved?: () =>
   const [busy, setBusy] = useState(false)
 
   const hits = picked ? [] : searchProducts(query)
-  const amount = grams === '' ? null : Number(grams)
-  const serving = picked ? servingOf(picked, Number.isFinite(amount) ? amount : null) : null
+  const amount = parseNum(grams)
+  const serving = picked ? servingOf(picked, amount) : null
 
   const pick = (product: Product) => {
     setPicked(product)
-    setGrams(String(product.portion_g ?? 100))
+    setGrams(numText(product.portion_g ?? 100))
   }
 
   const clear = () => {
@@ -82,11 +84,11 @@ export function ProductPicker({ date, onSaved }: { date: string; onSaved?: () =>
 
       {picked && (
         <div className="mt-2 flex items-center gap-2">
-          <input
-            type="number"
-            inputMode="numeric"
+          <NumInput
+            decimal
+            aria-label="gram"
             value={grams}
-            onChange={(e) => setGrams(e.target.value)}
+            onValue={setGrams}
             className="w-24 rounded-field bg-glass-inset px-3 py-2 text-center tabular-nums outline-none focus:ring-2 focus:ring-a1"
           />
           <span className="text-xs text-ink-faint">
@@ -96,7 +98,7 @@ export function ProductPicker({ date, onSaved }: { date: string; onSaved?: () =>
             type="button"
             onClick={() => void save()}
             disabled={busy || !serving}
-            className="ml-auto rounded-field bg-a1/90 px-4 py-2.5 text-sm font-medium active:bg-a1 disabled:opacity-50"
+            className="ml-auto rounded-field bg-a1/90 px-4 py-2.5 text-sm font-medium text-solid active:bg-a1 disabled:opacity-50"
           >
             Kaydet
           </button>

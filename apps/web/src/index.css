@@ -5,6 +5,20 @@
  * D:/projects/evaglass/design/tokens/evaglass.tokens.json (themes.aurora + base).
  * Keep this file the only place that restates them.
  */
+@font-face {
+  font-family: Bangers;
+  src: url("./assets/fonts/bangers-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ğ Ğ ı İ ş Ş */
+@font-face {
+  font-family: Bangers;
+  src: url("./assets/fonts/bangers-latin-ext-400-normal.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0100-02FF;
+}
+
 @theme {
   --color-bg: #0b0d12;
   --color-bg-deep: #05060a;
@@ -49,6 +63,25 @@
   --elev-nav: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
+/*
+ * Graffiti - evaglass tokens themes.graffiti ("Graffiti Bangers"). Pembe burada da uyari
+ * rengi (a3) kalir: tema degisince anlam degismesin. Kas renkleri temadan bagimsiz.
+ */
+[data-theme="graffiti"] {
+  --color-bg: #0a0a0a;
+  --color-bg-deep: #050505;
+  --color-solid: #0e0e0e;
+  --color-surface: #131313;
+  --color-ink: #f4f4f0;
+  --color-ink-dim: rgba(244, 244, 240, 0.74);
+  --color-ink-faint: rgba(244, 244, 240, 0.52);
+  --color-edge-soft: rgba(255, 255, 255, 0.08);
+  --color-a1: #c6ff3d;
+  --color-a2: #17e1f2;
+  --color-a3: #ff2d9b;
+  --accent-gradient: linear-gradient(120deg, #17e1f2, #c6ff3d 50%, #ff2d9b);
+}
+
 body {
   @apply text-ink antialiased;
   background: var(--color-bg);
@@ -76,7 +109,7 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(70% 30% at 50% 0%, rgba(45, 212, 191, 0.05), transparent 70%);
+  background: radial-gradient(70% 30% at 50% 0%, color-mix(in srgb, var(--color-a1) 5%, transparent), transparent 70%);
 }
 
 /* Kart artik cam degil yuzey: blur ve golge yerine ince kenar. Ust uste yigilan
@@ -88,7 +121,7 @@ body::before {
 }
 
 .glass-nav {
-  background: rgba(13, 16, 23, 0.92);
+  background: color-mix(in srgb, var(--color-solid) 92%, transparent);
   border: 1px solid var(--color-edge-soft);
   border-radius: var(--radius-pill);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -153,5 +186,57 @@ dialog[open] > div {
   .muscle-lit {
     animation: none;
     transition: none;
+  }
+}
+
+/* --- Graffiti: sprey isigi, Bangers basliklar, figurun arkasinda gunun yazisi --- */
+.graffiti-tag {
+  display: none;
+}
+
+[data-theme="graffiti"] {
+  & body::before {
+    background:
+      radial-gradient(60% 34% at 0% 4%, rgba(23, 225, 242, 0.14), transparent 70%),
+      radial-gradient(55% 34% at 100% 46%, rgba(198, 255, 61, 0.08), transparent 70%),
+      radial-gradient(70% 34% at 10% 100%, rgba(255, 45, 155, 0.13), transparent 70%);
+  }
+
+  & :is(h1 .day-title, h2) {
+    font-family: Bangers, sans-serif;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  & h1 .day-title {
+    font-size: 27px;
+    text-shadow: 2px 2px 0 var(--color-a3), -1.5px -1px 0 color-mix(in srgb, var(--color-a2) 75%, transparent);
+  }
+
+  & .hero {
+    position: relative;
+    overflow: hidden;
+    border-color: transparent;
+    background:
+      linear-gradient(#0f0f0f, #0f0f0f) padding-box,
+      var(--accent-gradient) border-box;
+  }
+
+  /* Yandaki sayilar boyanin ustunde de okunsun. */
+  & .hero .grid {
+    text-shadow: 0 0 6px #0a0a0a, 0 0 3px #0a0a0a, 0 1px 1px #0a0a0a;
+  }
+
+  & .graffiti-tag {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 }

@@ -2,6 +2,8 @@ package com.evaitec.wellness;
 
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -22,5 +24,15 @@ public class MainActivity extends BridgeActivity {
         // API token'in kaldir-kur'dan kurtulan kopyasi (/sdcard/evaitec).
         registerPlugin(TokenFilePlugin.class);
         super.onCreate(savedInstanceState);
+        // Geri tusu once ekrandaki katmani kapatir (web: lib/back.ts). Kapatacak sey yoksa
+        // uygulama arkaya gider; eskiden acik menude bile uygulamadan cikiyordu.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                getBridge().getWebView().evaluateJavascript("!!(window.wellnessBack && window.wellnessBack())", closed -> {
+                    if (!"true".equals(closed)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 }

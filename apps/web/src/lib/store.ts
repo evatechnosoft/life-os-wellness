@@ -10,6 +10,7 @@ import {
   type Workout,
   wearableId,
 } from './db'
+import { groupsTr } from './groups'
 import { dailyPatch } from './measurements'
 
 const now = () => new Date().toISOString()
@@ -82,7 +83,8 @@ export async function addWorkout(workout: Omit<Workout, 'id'>): Promise<void> {
 }
 
 /** Writes a workout whose id is already known (watch-detected sessions). Idempotent end to end. */
-export async function upsertWorkout(workout: Workout): Promise<void> {
+export async function upsertWorkout(entry: Workout): Promise<void> {
+  const workout = { ...entry, muscle_groups: groupsTr(entry.muscle_groups) }
   const existing = await db.workout.get(workout.id)
   if (existing && JSON.stringify(existing) === JSON.stringify(workout)) return
   await db.workout.put(workout)
@@ -288,7 +290,7 @@ export async function pullRange(start: string, end: string): Promise<void> {
     await db.meal.bulkDelete(staleIds(await db.meal.where('date').between(...span).toArray(), meals, pending))
     await db.measurement.bulkDelete(staleIds(await db.measurement.where('date').between(...span).toArray(), measurements, pending))
     await db.daily_log.bulkPut(withMealProtein(daily.map((d) => ({ ...d, updated_at: d.updated_at ?? stamp })), meals, stamp))
-    await db.workout.bulkPut(workouts)
+    await db.workout.bulkPut(workouts.map((w) => ({ ...w, muscle_groups: groupsTr(w.muscle_groups) })))
     await db.retro.bulkPut(retros.map((r) => ({ ...r, updated_at: r.updated_at ?? now() })))
     // Sunucu kendi uuid'sini veriyor; yerel anahtar (gun, kaynak, metrik) oldugu icin
     // yeniden cekmek satiri cogaltmasin diye id burada turetiliyor.

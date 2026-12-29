@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
 import { frequentPortions } from '../lib/metrics'
+import { parseNum, RANGE, rangeError } from '../lib/num'
 import { addProtein, addWorkout, saveDaily } from '../lib/store'
+import { NumInput } from './Field'
 import { ProductPicker } from './ProductPicker'
 import { Sheet } from './Sheet'
-import { draftToWorkout, emptyDraft, WorkoutFields, type WorkoutDraft } from './WorkoutForm'
+import { draftToWorkout, emptyDraft, isEmptyDraft, WorkoutFields, type WorkoutDraft } from './WorkoutForm'
 
 type Row = 'meal' | 'protein' | 'measure' | 'workout'
 
@@ -17,7 +19,7 @@ const ROWS: { id: Row; label: string }[] = [
   { id: 'workout', label: 'Antrenman' },
 ]
 
-const SAVE = 'min-h-11 rounded-field bg-a1/90 px-4 text-sm font-medium active:bg-a1 disabled:opacity-40'
+const SAVE = 'min-h-11 rounded-field bg-a1/90 px-4 text-sm font-medium text-solid active:bg-a1 disabled:opacity-40'
 const NUM = 'min-h-11 w-24 rounded-field bg-glass-inset px-3 text-center tabular-nums outline-none focus:ring-2 focus:ring-a1'
 
 /**
@@ -29,6 +31,7 @@ export function QuickAdd({ date, open, onClose }: { date: string; open: boolean;
   const [weight, setWeight] = useState('')
   const [steps, setSteps] = useState('')
   const [draft, setDraft] = useState<WorkoutDraft>(emptyDraft)
+  const [error, setError] = useState<string | null>(null)
   const recentMeals = useLiveQuery(() => db.meal.reverse().limit(60).toArray(), []) ?? []
   const pulses = frequentPortions(recentMeals.map((m) => m.protein_g))
 
@@ -39,15 +42,19 @@ export function QuickAdd({ date, open, onClose }: { date: string; open: boolean;
       setWeight('')
       setSteps('')
       setDraft(emptyDraft)
+      setError(null)
     }
   }, [open])
 
   const saveMeasure = async () => {
-    const w = weight.trim() === '' ? null : Number(weight)
-    const s = steps.trim() === '' ? null : Number(steps)
+    const w = parseNum(weight)
+    const s = parseNum(steps)
+    const bad = rangeError('Kilo', w, RANGE.weight_kg) ?? rangeError('Adım', s, RANGE.steps)
+    setError(bad)
+    if (bad) return
     const patch: { weight_kg?: number; steps?: number } = {}
-    if (w != null && Number.isFinite(w)) patch.weight_kg = w
-    if (s != null && Number.isFinite(s)) patch.steps = s
+    if (w != null) patch.weight_kg = w
+    if (s != null) patch.steps = s
     if (Object.keys(patch).length === 0) return
     await saveDaily(date, patch)
     onClose()
@@ -93,7 +100,7 @@ export function QuickAdd({ date, open, onClose }: { date: string; open: boolean;
                             void addProtein(date, g)
                             onClose()
                           }}
-                          className="min-h-11 flex-1 rounded-field bg-a1/90 text-sm font-medium active:bg-a1"
+                          className="min-h-11 flex-1 rounded-field bg-a1/90 text-sm font-medium text-solid active:bg-a1"
                         >
                           +{g}
                         </button>
@@ -103,29 +110,25 @@ export function QuickAdd({ date, open, onClose }: { date: string; open: boolean;
 
                   {r.id === 'measure' && (
                     <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        inputMode="decimal"
-                        step={0.1}
+                      <NumInput
+                        decimal
                         aria-label="kilo (kg)"
                         placeholder="kg"
                         value={weight}
-                        onChange={(e) => setWeight(e.target.value)}
+                        onValue={setWeight}
                         className={NUM}
                       />
-                      <input
-                        type="number"
-                        inputMode="numeric"
+                      <NumInput
                         aria-label="adım"
                         placeholder="adım"
                         value={steps}
-                        onChange={(e) => setSteps(e.target.value)}
+                        onValue={setSteps}
                         className={NUM}
                       />
                       <button
                         type="button"
                         onClick={() => void saveMeasure()}
-                        disabled={weight.trim() === '' && steps.trim() === ''}
+                        disabled={weight === '' && steps === ''}
                         className={`ml-auto ${SAVE}`}
                       >
                         Kaydet
@@ -133,10 +136,12 @@ export function QuickAdd({ date, open, onClose }: { date: string; open: boolean;
                     </div>
                   )}
 
+                  {r.id === 'measure' && error && <p role="alert" className="mt-2 text-xs text-load">{error}</p>}
+
                   {r.id === 'workout' && (
                     <>
                       <WorkoutFields value={draft} onChange={setDraft} showMinutes />
-                      <button type="button" onClick={() => void saveWorkout()} className={`mt-3 w-full ${SAVE}`}>
+                      <button type="button" onClick={() => void saveWorkout()} disabled={isEmptyDraft(draft)} className={`mt-3 w-full ${SAVE}`}>
                         Kaydet
                       </button>
                     </>

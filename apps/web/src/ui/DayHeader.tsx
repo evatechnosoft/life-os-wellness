@@ -8,7 +8,11 @@ import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, useDayPlan } from '../lib/workoutPlan'
+import { GraffitiTag } from './GraffitiTag'
 import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
+
+/** Grafiti temasinda figurun arkasindaki yazi: gunun isi. */
+const TAG = { lift: 'GÜÇ', swim: 'YÜZ', rest: 'YÜRÜ' } as const
 
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -82,8 +86,9 @@ export function DayHeader({ date }: { date: string }) {
 
   return (
     <div className="space-y-3">
-      <section className="glass-card px-4 pb-3 pt-3">
-        <div className="flex items-baseline justify-between gap-3">
+      <section className="hero glass-card px-4 pb-3 pt-3">
+        <GraffitiTag word={TAG[trained ? 'lift' : (plan?.day_type ?? 'rest')]} />
+        <div className="relative flex items-baseline justify-between gap-3">
           <h2 className="min-w-0 truncate text-[15px] font-semibold">
             <span className="text-ink-dim">{date === toLocalDate() ? 'Bugün' : 'Seçili gün'} · </span>
             {title}
@@ -91,7 +96,7 @@ export function DayHeader({ date }: { date: string }) {
           <span className={`shrink-0 text-[13px] tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
         </div>
 
-        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="relative mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="space-y-5">
             <Stat
               label="7 gün ort."
@@ -124,7 +129,7 @@ export function DayHeader({ date }: { date: string }) {
           </div>
         </div>
 
-        <div className="mt-3 space-y-1.5">
+        <div className="relative mt-3 space-y-1.5">
           <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, (k) => k.role === 'work' && k.done > 0)} />
           <MuscleKey tone="wait" label="Çalışacak" names={muscleNames(heat, (k) => k.role === 'work' && k.done === 0)} />
           <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, (k) => k.role === 'assist')} />

@@ -1,4 +1,5 @@
 import type { DailyLog, Meal, WearableRecord, Workout, WorkoutType } from './db'
+import { musclesFor } from './sessionLog'
 
 /** Mean of the values present in the window. Missing days are skipped, not counted as zero. */
 export function movingAverage(values: (number | null | undefined)[]): number | null {
@@ -117,12 +118,17 @@ export function foodMemory(meals: Meal[], limit = 8): FoodMemory[] {
  * ortalama (AGENTS.md); kcal girilmemis gun 0 sayilmaz, atlanir.
  */
 export function kcalDayAverage(meals: Meal[]): number | null {
+  const totals = kcalDays(meals)
+  return totals.length === 0 ? null : Math.round(totals.reduce((s, v) => s + v, 0) / totals.length)
+}
+
+/** Kalori girilmis gunlerin toplamlari. */
+export function kcalDays(meals: Meal[]): number[] {
   const byDate = new Map<string, number>()
   for (const m of meals) {
     if (typeof m.kcal === 'number') byDate.set(m.date, (byDate.get(m.date) ?? 0) + m.kcal)
   }
-  const totals = [...byDate.values()].filter((v) => v > 0)
-  return totals.length === 0 ? null : Math.round(totals.reduce((s, v) => s + v, 0) / totals.length)
+  return [...byDate.values()].filter((v) => v > 0)
 }
 
 /** Share of days in the window that reached the protein goal, 0-100. */
@@ -156,6 +162,11 @@ export function streak(loggedDates: Set<string>, orderedDates: string[]): number
 export function setsByMuscle(workouts: Workout[]): Record<string, number> {
   const totals: Record<string, number> = {}
   for (const w of workouts) {
+    // Hareket bazli set varsa her set yalniz kendi bolgesine yazilir.
+    if (w.sets?.length) {
+      for (const s of w.sets) for (const g of musclesFor([s.exercise_id])) totals[g] = (totals[g] ?? 0) + 1
+      continue
+    }
     const sets = w.sets_total ?? 0
     if (sets === 0 || w.muscle_groups.length === 0) continue
     // Sets are logged per session; credit each worked group with the session's sets.

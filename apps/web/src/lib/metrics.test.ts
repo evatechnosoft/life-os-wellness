@@ -62,6 +62,17 @@ describe('setsByMuscle', () => {
     ]
     expect(setsByMuscle(workouts)).toEqual({ chest: 10, back: 6 })
   })
+
+  test('hareket setleri varsa seansin toplami her bolgeye yazilmaz', () => {
+    const set = (exercise_id: string, set_no: number) => ({ id: `${exercise_id}${set_no}`, exercise_id, set_no, weight_kg: 50, reps: 12, done_at: null })
+    const workouts: Workout[] = [
+      {
+        id: '1', date: '2026-01-01', type: 'resistance', sets_total: 3, muscle_groups: ['bacak', 'karın'],
+        sets: [set('Leg_Press', 1), set('Leg_Press', 2), set('Ab_Crunch_Machine', 1)],
+      },
+    ]
+    expect(setsByMuscle(workouts)).toEqual({ bacak: 2, karın: 1 })
+  })
 })
 
 describe('weightDelta', () => {

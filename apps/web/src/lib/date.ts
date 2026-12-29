@@ -33,3 +33,17 @@ export function shiftDate(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number)
   return toLocalDate(new Date(year!, month! - 1, day! + days))
 }
+
+const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
+
+/** "26 Eyl" from YYYY-MM-DD, no Date parsing (UTC shift). */
+export function shortDate(date: string): string {
+  const [, month, day] = date.split('-').map(Number)
+  return `${day} ${MONTHS[month! - 1]}`
+}
+
+export function dayName(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  return DAYS[new Date(year!, month! - 1, day!).getDay()]!
+}

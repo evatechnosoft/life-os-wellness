@@ -1,5 +1,7 @@
 import type { Workout, WorkoutType } from '../lib/db'
-import { BodyPicker, type Muscle } from './BodyPicker'
+import { numText, parseNum } from '../lib/num'
+import { BodyPicker } from './BodyPicker'
+import { NumInput } from './Field'
 
 export const TYPES: { id: WorkoutType; label: string }[] = [
   { id: 'resistance', label: 'Direnç' },
@@ -31,23 +33,26 @@ export function draftToWorkout(draft: WorkoutDraft): {
 } {
   return {
     type: draft.type,
-    duration_min: draft.minutes === '' ? null : Number(draft.minutes),
-    sets_total: draft.sets === '' ? null : Number(draft.sets),
-    reps_total: draft.reps === '' ? null : Number(draft.reps),
-    weight_kg: draft.weight === '' ? null : Number(draft.weight),
+    duration_min: parseNum(draft.minutes),
+    sets_total: parseNum(draft.sets),
+    reps_total: parseNum(draft.reps),
+    weight_kg: parseNum(draft.weight),
     muscle_groups: draft.groups,
   }
 }
 
+/** Bos seans kaydedilmez; dinlenme gunu tek basina bilgidir. */
+export const isEmptyDraft = (d: WorkoutDraft): boolean =>
+  d.type !== 'rest' && d.groups.length === 0 && [d.sets, d.reps, d.minutes, d.weight].every((v) => v === '')
+
 /** Inverse of draftToWorkout: prefills the form when a logged session is edited. */
 export function workoutToDraft(w: Workout): WorkoutDraft {
-  const text = (n: number | null | undefined) => (n == null ? '' : String(n))
   return {
     type: w.type,
-    sets: text(w.sets_total),
-    reps: text(w.reps_total),
-    minutes: text(w.duration_min),
-    weight: text(w.weight_kg),
+    sets: numText(w.sets_total),
+    reps: numText(w.reps_total),
+    minutes: numText(w.duration_min),
+    weight: numText(w.weight_kg),
     groups: w.muscle_groups,
   }
 }
@@ -84,7 +89,7 @@ export function WorkoutFields({
 
       {value.type === 'resistance' && (
         <BodyPicker
-          selected={value.groups as Muscle[]}
+          selected={value.groups}
           onToggle={(m) =>
             set({ groups: value.groups.includes(m) ? value.groups.filter((x) => x !== m) : [...value.groups, m] })
           }
@@ -120,12 +125,11 @@ function Stat({ label, value, decimal = false, onChange }: {
   return (
     <label className="flex flex-col items-center gap-1">
       <span className="text-[11px] uppercase tracking-wide text-ink-faint">{label}</span>
-      <input
-        type="number"
-        inputMode={decimal ? 'decimal' : 'numeric'}
+      <NumInput
+        decimal={decimal}
         placeholder="—"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onValue={onChange}
         className={`w-full rounded-field px-2 py-2.5 text-center text-lg font-semibold tabular-nums outline-none focus:ring-2 focus:ring-a1 ${
           value === '' ? 'bg-glass-inset text-ink-dim' : 'bg-a1/15 text-ink'
         }`}

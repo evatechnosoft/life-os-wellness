@@ -8,6 +8,10 @@ const config: CapacitorConfig = {
     // Debug builds only; the app is sideloaded, never published to Play.
     allowMixedContent: true,
   },
+  plugins: {
+    // Ekranlar hep koyu: telefon acik temadayken de cubuk yazilari acik renk kalsin.
+    SystemBars: { style: 'DARK' },
+  },
 }
 
 export default config

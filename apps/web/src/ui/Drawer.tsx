@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 
+import { useBack } from '../lib/back'
+
 /**
  * Sol ustten acilan tam sayfa menu. Alt cubuk gunluk dort ise ayrilinca ikincil
  * sayfalar (hareket kutuphanesi, ayarlar, dokumanlar) buraya tasindi - sekme
@@ -16,6 +18,8 @@ export function Drawer({
   onPick: (id: string) => void
   onClose: () => void
 }) {
+  useBack(open, onClose)
+
   // Acikken arka plan kaymasin: telefonda menuden kayarken sayfa altta kayiyordu.
   useEffect(() => {
     if (!open) return

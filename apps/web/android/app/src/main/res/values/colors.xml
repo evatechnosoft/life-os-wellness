@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Web zemini (index.css, graffiti) -->
+    <color name="appBackground">#0A0A0A</color>
+</resources>
