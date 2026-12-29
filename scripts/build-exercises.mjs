@@ -42,6 +42,11 @@ export function shape(raw, tr) {
     // Dizi kasten acik - yarin GIF/video eklenirse kart degil kaynak degisir.
     // Kendi cekimimiz varsa upstream kareleri yerine o gecer (tek GIF de olabilir).
     // Kaynak degisir, kart degismez - `media` dizisi bunun icin acik birakildi.
+    // YouTube kimligi (kisa gosterim); `variant` = ayni hareketin tutus/alet secenegi;
+    // `avoid` = Dean'e onerilmez (bel agrisi, bas donmesi) ama kutuphanede durur.
+    ...(meta.video && { video: meta.video }),
+    ...(meta.variant && { variant: meta.variant }),
+    ...(meta.avoid && { avoid: true }),
     media: meta.media ?? raw.images.map((p) => ({ type: 'image', url: IMAGE_BASE + p })),
   }
 }

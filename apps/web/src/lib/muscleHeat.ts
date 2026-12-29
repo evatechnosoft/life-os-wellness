@@ -1,5 +1,5 @@
 import type { Workout } from './db'
-import { find } from './exercises'
+import { type Exercise, find } from './exercises'
 import type { PlanExercise } from './workoutPlan'
 
 /** `work`: hareketin ana kasi. `assist`: yalniz yardim eden kas - calismis sayilmaz, ayri renkte durur. */
@@ -93,6 +93,12 @@ export function muscleHeat(workouts: Workout[], plan: PlanExercise[] = [], full 
     }
   }
   return heat
+}
+
+/** Tek hareketin kaslari: ana kas ve etkilenenler, tam parlak. */
+export function exerciseHeat(ex: Exercise): Heat {
+  const state = (role: Role) => (m: string) => [m, { role, done: 1 }] as const
+  return Object.fromEntries([...ex.secondary.map(state('assist')), ...ex.primary.map(state('work'))])
 }
 
 /** Kaslarin Turkce adlari, yukaridan asagi. */

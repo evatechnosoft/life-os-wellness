@@ -46,7 +46,12 @@
         "Sırtını ve kürek kemiklerini mindere yasla, kulpları tut.",
         "Nefes vererek kulpları ileri it; dirseği kilitleme.",
         "Nefes alarak kulpları yavaşça geri getir."
-      ]
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Düz makine"
+      },
+      "video": "NwzUje3z0qY"
     },
     "Butterfly": {
       "name": "Butterfly / pec deck",
@@ -61,7 +66,12 @@
         "Nefes vererek kolları önde birleştir, göğsünü bir saniye sık.",
         "Nefes alarak yavaşça aç; göğüste hafif gerginlik hissedince dur."
       ],
-      "force": "push"
+      "force": "push",
+      "variant": {
+        "family": "chest_fly",
+        "label": "Makine"
+      },
+      "video": "O-OBCfyh9Fw"
     },
     "Incline_Dumbbell_Press": {
       "name": "Dambıl eğimli bench press",
@@ -76,7 +86,12 @@
         "Nefes vererek dambılları göğsünle yukarı it; tepede dirseği kilitleme.",
         "Nefes alarak yavaşça indir; iniş çıkıştan yavaş olsun.",
         "Set bitince dambılları önce uyluklarına, sonra yere bırak."
-      ]
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Eğimli dambıl"
+      },
+      "video": "5CECBjd7HLQ"
     },
     "Leverage_Incline_Chest_Press": {
       "name": "Eğimli göğüs presi (makine)",
@@ -88,7 +103,12 @@
         "Sırtını mindere yasla, göğsü dik tut, kürek kemiklerini geriye topla.",
         "Nefes vererek kulpları ileri it; dirseği kilitleme.",
         "Nefes alarak kontrollü şekilde geri gel; ağırlığı set bitene kadar yığına bırakma."
-      ]
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Eğimli makine"
+      },
+      "video": "ArMbAy4emuA"
     },
     "Wide-Grip_Lat_Pulldown": {
       "name": "Lat pulldown (geniş tutuş)",
@@ -103,7 +123,12 @@
         "Gövdeyi hafif geriye yasla, göğsü öne çıkar.",
         "Nefes vererek barı üst göğsüne çek, kürek kemiklerini aşağı ve geriye sık.",
         "Nefes alarak barı yavaşça yukarı bırak."
-      ]
+      ],
+      "variant": {
+        "family": "pulldown",
+        "label": "Geniş tutuş"
+      },
+      "video": "YCKPD4BSD2E"
     },
     "Close-Grip_Front_Lat_Pulldown": {
       "name": "Lat pulldown (dar/nötr tutuş)",
@@ -116,7 +141,12 @@
         "Gövdeyi hafif geriye yasla, göğsü öne çıkar.",
         "Nefes vererek kulpu üst göğsüne çek; dirsekler gövdeye yakın, kürek kemiklerini sık.",
         "Nefes alarak kolları yavaşça yukarı bırak."
-      ]
+      ],
+      "variant": {
+        "family": "pulldown",
+        "label": "Dar tutuş"
+      },
+      "video": "GRHLNfmr_oI"
     },
     "Seated_Cable_Rows": {
       "name": "Oturarak kablo çekiş (row)",
@@ -130,7 +160,12 @@
         "Sırtını düz tutup öne uzanarak V-barı tut, dik oturuşa geç; kollar önde düz.",
         "Nefes vererek kulpu karnına doğru çek; dirsekler gövdeye yakın, kürek kemiklerini sık.",
         "Nefes alarak kolları yavaşça öne bırak; gövdeyi sallama."
-      ]
+      ],
+      "variant": {
+        "family": "row",
+        "label": "Kablo"
+      },
+      "video": "UCXxvVItLoM"
     },
     "Leverage_Iso_Row": {
       "name": "Makine row",
@@ -142,7 +177,12 @@
         "Kulpları avuçlar karşılıklı ya da aşağı bakacak şekilde tut.",
         "Nefes vererek kulpları gövdene doğru çek, kürek kemiklerini birbirine yaklaştır.",
         "Bir an bekle, sonra nefes alarak yavaşça geri bırak."
-      ]
+      ],
+      "variant": {
+        "family": "row",
+        "label": "Makine"
+      },
+      "video": "_FrrYQxA6kc"
     },
     "Leg_Press": {
       "name": "Leg press",
@@ -157,7 +197,8 @@
         "Nefes alarak platformu yavaşça indir; kalçan minderden kalkmadan dur.",
         "Nefes vererek topuklardan iterek başlangıca dön.",
         "Set bitince güvenlik kollarını geri kapat."
-      ]
+      ],
+      "video": "yZmx_Ac3880"
     },
     "Hack_Squat": {
       "name": "Hack squat (makine)",
@@ -172,7 +213,8 @@
         "Bacakları düzleştirip güvenlik kollarını aç; dizleri kilitleme.",
         "Nefes alarak dizleri bükerek yavaşça in; sırtın minderden ayrılmasın.",
         "Nefes vererek topuklardan iterek başlangıca dön."
-      ]
+      ],
+      "video": "rYgNArpwE7E"
     },
     "Leg_Extensions": {
       "name": "Leg extension",
@@ -184,7 +226,8 @@
         "Oturup yan kulpları tut; gövde koltukta sabit kalsın.",
         "Nefes vererek bacaklarını ön bacakla düzleşene kadar kaldır, bir saniye bekle.",
         "Nefes alarak ağırlığı yavaşça indir."
-      ]
+      ],
+      "video": "m0FOpMEgero"
     },
     "Lying_Leg_Curls": {
       "name": "Yatarak leg curl",
@@ -196,7 +239,12 @@
         "Kalçan ve uyluğun mindere yapışık kalsın, yan kulpları tut.",
         "Nefes vererek bacaklarını kalçana doğru bük, bir saniye bekle.",
         "Nefes alarak yavaşça başlangıca indir."
-      ]
+      ],
+      "variant": {
+        "family": "leg_curl",
+        "label": "Yatarak"
+      },
+      "video": "n5WDXD_mpVY"
     },
     "Romanian_Deadlift": {
       "name": "Romanian deadlift",
@@ -210,7 +258,8 @@
         "Sırtını düz tutup kalçanı geriye iterek barı bacaklarına yakın aşağı kaydır.",
         "Arka bacakta gerilme hissettiğin yerde ya da sırtın yuvarlanmadan önce dur.",
         "Nefes vererek kalçanı öne getirip dik konuma dön."
-      ]
+      ],
+      "avoid": true
     },
     "Barbell_Hip_Thrust": {
       "name": "Hip thrust",
@@ -224,7 +273,8 @@
         "Kürek kemiklerin sehpanın kenarına yaslansın, ayaklar kalça genişliğinde yere bassın.",
         "Topuklardan iterek kalçanı yukarı kaldır; tepede gövde ile uyluk düz bir çizgi yapsın.",
         "Tepede kalçanı bir saniye sık, sonra kontrollü şekilde indir."
-      ]
+      ],
+      "avoid": true
     },
     "Goblet_Squat": {
       "name": "Goblet squat",
@@ -238,7 +288,8 @@
         "Göğsü dik, sırtı düz tutarak kalçanı geriye ve aşağı indir.",
         "Rahat inebildiğin yerde dur; dizler ayak uçlarıyla aynı yöne baksın.",
         "Topuklardan iterek ayağa kalk, nefesini kalkarken ver."
-      ]
+      ],
+      "video": "f-Vf2yRRqOg"
     },
     "Leverage_Shoulder_Press": {
       "name": "Omuz presi (makine)",
@@ -252,7 +303,12 @@
         "Sırtını mindere yasla, göğüs dik, kulpları tut.",
         "Nefes vererek kulpları yukarı it; dirseği kilitleme.",
         "Nefes alarak kontrollü şekilde omuz hizasına indir; ağırlığı set bitene kadar yığına bırakma."
-      ]
+      ],
+      "variant": {
+        "family": "shoulder_press",
+        "label": "Makine"
+      },
+      "video": "WvLMauqrnK8"
     },
     "Side_Lateral_Raise": {
       "name": "Dambıl yan kaldırış",
@@ -266,7 +322,8 @@
         "Dirsekler hafif bükülü, gövdeyi sallamadan dambılları yanlara kaldır.",
         "Kollar omuz hizasına gelince dur.",
         "Nefes alarak yavaşça indir."
-      ]
+      ],
+      "video": "OuG1smZTsQQ"
     },
     "Face_Pull": {
       "name": "Face pull (kablo)",
@@ -278,7 +335,12 @@
         "İpi iki elinle tut, bir adım geri çekil; kollar önde uzansın.",
         "Nefes vererek ipi yüzüne doğru çek, ellerini iki yana ayır; dirsekler omuz hizasında ve yukarıda.",
         "Kürek kemiklerini bir saniye sık, sonra kolları yavaşça öne bırak."
-      ]
+      ],
+      "variant": {
+        "family": "rear_delt",
+        "label": "Face pull"
+      },
+      "video": "-MODnZdnmAQ"
     },
     "Triceps_Pushdown": {
       "name": "Triceps pushdown (kablo)",
@@ -290,7 +352,12 @@
         "Dik dur, gövde çok hafif öne; üst kolları gövdene yapıştır.",
         "Nefes vererek yalnız önkolu hareket ettirip barı kollar düzleşene kadar aşağı it.",
         "Bir an bekle, nefes alarak yavaşça yukarı bırak."
-      ]
+      ],
+      "variant": {
+        "family": "triceps",
+        "label": "Bar"
+      },
+      "video": "6Fzep104f0s"
     },
     "Machine_Triceps_Extension": {
       "name": "Triceps (makine)",
@@ -302,7 +369,12 @@
         "Kolları pede yasla, kulpları tut; dirsekler sabit.",
         "Nefes vererek kolunu düzleştirip kulpları aşağı it, bir an bekle.",
         "Nefes alarak yavaşça geri bırak; ağırlığı set bitene kadar yığına bırakma."
-      ]
+      ],
+      "variant": {
+        "family": "triceps",
+        "label": "Makine"
+      },
+      "video": "4W31U8tTVAg"
     },
     "Machine_Bicep_Curl": {
       "name": "Biseps curl (makine)",
@@ -314,7 +386,12 @@
         "Kolları pede yasla, kulpları tut.",
         "Nefes vererek dirseği bükerek kulpları yukarı çek, tepede bir an bekle.",
         "Nefes alarak yavaşça indir; ağırlığı set bitene kadar yığına bırakma."
-      ]
+      ],
+      "variant": {
+        "family": "curl",
+        "label": "Makine"
+      },
+      "video": "Sk5KMr-h6sg"
     },
     "Plank": {
       "name": "Plank",
@@ -328,7 +405,8 @@
         "Önkollar ve ayak parmakları üstünde yükselerek vücudu düz bir çizgiye getir.",
         "Karnını ve kalçanı hafif sık; kalça ne düşsün ne kalksın.",
         "Pozisyonu normal nefes alarak koru; form bozulunca bırak."
-      ]
+      ],
+      "video": "ao5nY7lb088"
     },
     "Arnold_Dumbbell_Press": {
       "name": "Arnold press (dambıl)",
@@ -342,7 +420,12 @@
         "Nefes vererek dambılları yukarı iterken avuçlarını yavaşça öne doğru çevir.",
         "Kollar yukarıda neredeyse düzleşince dur; dirseği kilitleme.",
         "Nefes alarak aynı yolu tersine izle: indirirken avuçlar yeniden sana dönsün."
-      ]
+      ],
+      "variant": {
+        "family": "shoulder_press",
+        "label": "Arnold"
+      },
+      "video": "R-RTgOxrj88"
     },
     "Dumbbell_Shrug": {
       "name": "Dambıl shrug (trapez)",
@@ -354,7 +437,8 @@
         "Nefes vererek omuzlarını kulaklarına doğru düz yukarı kaldır.",
         "Tepede bir saniye bekle; kolları bükme.",
         "Nefes alarak omuzlarını yavaşça indir."
-      ]
+      ],
+      "video": "_t3lrPI6Ns4"
     },
     "Reverse_Flyes": {
       "name": "Ters fly (arka omuz)",
@@ -368,7 +452,12 @@
         "Kollar aşağı sarksın; dirsekler hafif bükülü.",
         "Nefes vererek kolları yanlara doğru yay çizerek yere paralel olana kadar kaldır; kürek kemiklerini sık.",
         "Nefes alarak yavaşça indir."
-      ]
+      ],
+      "variant": {
+        "family": "rear_delt",
+        "label": "Dambıl"
+      },
+      "video": "hf7jnF45N_I"
     },
     "Pallof_Press": {
       "name": "Pallof press (kablo, anti-rotasyon)",
@@ -439,7 +528,8 @@
         "Nefes vererek kulpu göğsünden düz ileri it; gövden dönmesin.",
         "Kollar önde birkaç saniye bekle, sonra kulpu göğsüne geri getir.",
         "Set bitince öbür yöne dönüp tekrarla."
-      ]
+      ],
+      "video": "HXrLaqNIkTs"
     },
     "Dead_Bug": {
       "name": "Dead bug (yerde, anti-ekstansiyon)",
@@ -497,7 +587,8 @@
         "Nefes vererek belini yere bastır; hareket boyunca bu teması koru.",
         "Bir bacağı yere değmeden öne uzat, sonra geri getir.",
         "Diğer bacakla aynısını yap; sırayla devam et."
-      ]
+      ],
+      "video": "jbWmbhElf3Q"
     },
     "Cable_Crunch": {
       "name": "Kablo crunch (diz üstü)",
@@ -511,7 +602,12 @@
         "Kalçanı sabit tut; hareket boyunca yerinden oynamasın.",
         "Nefes vererek sırtını yuvarlayarak dirseklerini uyluklarının ortasına doğru indir.",
         "Nefes alarak yavaşça dik konuma dön; karın gerginliğini bırakma."
-      ]
+      ],
+      "variant": {
+        "family": "crunch",
+        "label": "Kablo"
+      },
+      "video": "6GMKPQVERzw"
     },
     "Cat_Stretch": {
       "name": "Kedi-deve (omurga yuvarlama)",
@@ -590,7 +686,8 @@
         "Nefes vererek ayak bileklerinden iterek platformu olabildiğince yukarı bas.",
         "Nefes alarak topuklarını yavaşça geri indir, baldırda gerilme hisset.",
         "Set bitince güvenlik kollarını geri kapat."
-      ]
+      ],
+      "video": "KxEYX_cuesM"
     },
     "Split_Squat_with_Dumbbells": {
       "name": "Split squat (dambıllı, destekli)",
@@ -603,7 +700,8 @@
         "Gövde dik, ön dizin ayağınla aynı yöne baksın.",
         "Nefes alarak iki dizi birden bükerek kontrollü şekilde aşağı in.",
         "Nefes vererek ön ayağının topuğundan iterek yukarı çık; set bitince bacak değiştir."
-      ]
+      ],
+      "video": "jNihW0WDIL4"
     },
     "Seated_Leg_Curl": {
       "name": "Oturarak leg curl (makine)",
@@ -616,7 +714,12 @@
         "Baldırlarını alt pedin üstüne koy, üst pedi dizlerinin hemen üstünde uyluklarına sabitle.",
         "Nefes vererek dizlerini bükerek pedi aşağı ve geriye çek, bir saniye bekle.",
         "Nefes alarak yavaşça başlangıca dön."
-      ]
+      ],
+      "variant": {
+        "family": "leg_curl",
+        "label": "Oturarak"
+      },
+      "video": "Orxowest56U"
     },
     "Recumbent_Bike": {
       "name": "Yatay bisiklet (recumbent)",
@@ -642,7 +745,12 @@
         "Gövdeyi hafif öne eğ; dirsekler hafif bükülü ve sabit kalsın.",
         "Kolları yanlara doğru geniş bir yayla aç; göğüste gerginlik hissedince dur.",
         "Nefes vererek aynı yaydan kolları göğsünün önünde buluştur, bir saniye sık."
-      ]
+      ],
+      "variant": {
+        "family": "chest_fly",
+        "label": "Kablo"
+      },
+      "video": "4mfLHnFL0Uw"
     },
     "EZ-Bar_Curl": {
       "name": "EZ bar biseps curl",
@@ -655,7 +763,12 @@
         "Nefes vererek barı yalnız önkolları hareket ettirerek omuz hizasına kaldır.",
         "Tepede bir an bekleyip bisepsi sık.",
         "Nefes alarak barı yavaşça başlangıca indir."
-      ]
+      ],
+      "variant": {
+        "family": "curl",
+        "label": "Z bar"
+      },
+      "video": "EK747VC37yE"
     },
     "Dumbbell_Bench_Press": {
       "name": "Dambıl bench press (düz)",
@@ -669,7 +782,12 @@
         "Nefes vererek dambılları göğsünle yukarı it; tepede dirseği kilitleme.",
         "Nefes alarak yavaşça göğüs hizasına indir; iniş çıkıştan yavaş olsun.",
         "Set bitince dambılları önce uyluklarına, sonra yere bırak."
-      ]
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Düz dambıl"
+      },
+      "video": "YQ2s_Y7g5Qk"
     },
     "Machine_Preacher_Curls": {
       "name": "Preacher curl (makine/pupit)",
@@ -682,7 +800,12 @@
         "Üst kolunun arkasını pede koy, kulpları avuçlar yukarı bakacak şekilde tut.",
         "Nefes vererek yalnız önkolu hareket ettirip kulpları kaldır, tepede bir saniye sık.",
         "Nefes alarak yavaşça indir."
-      ]
+      ],
+      "variant": {
+        "family": "curl",
+        "label": "Preacher"
+      },
+      "video": "Ja6ZlIDONac"
     },
     "Ab_Crunch_Machine": {
       "name": "Abdominal crunch (makine)",
@@ -695,7 +818,12 @@
         "Nefes vererek göğsünü kalçana doğru kıvır; hareketi kollarla değil karınla yap.",
         "En altta bir saniye bekle.",
         "Nefes alarak yavaşça başlangıca dön."
-      ]
+      ],
+      "variant": {
+        "family": "crunch",
+        "label": "Makine"
+      },
+      "video": "-OUSBPnHvsQ"
     },
     "Thigh_Abductor": {
       "name": "Hip abduction (kalça dış, makine)",
@@ -708,7 +836,8 @@
         "Sırtını mindere yasla; gövde hareket boyunca sabit.",
         "Nefes vererek bacaklarını yavaşça dışa aç, bir saniye bekle.",
         "Nefes alarak kontrollü şekilde kapat."
-      ]
+      ],
+      "video": "G_8LItOiZ0Q"
     },
     "Standing_Dumbbell_Calf_Raise": {
       "name": "Ayakta calf raise (vücut ağırlığı / dambıl)",
@@ -722,7 +851,8 @@
         "Topuklarını basamağın altına doğru yavaşça indir, baldırda gerilme hisset.",
         "Nefes vererek parmak uçlarında olabildiğince yükseğe çık, en üstte 1 saniye bekle.",
         "Yavaşça geri in. Vücut ağırlığı kolay gelince tek bacak yap ya da boştaki ele dambıl al."
-      ]
+      ],
+      "video": "ADIDoYt_ko4"
     },
     "Seated_Calf_Raise": {
       "name": "Oturarak calf raise (makine)",
@@ -735,7 +865,8 @@
         "Güvenlik kolunu aç, topuklarını yavaşça aşağı indir.",
         "Nefes vererek parmak uçlarında yukarı bas, en üstte kısa bekle.",
         "Kontrollü in; set bitince güvenlik kolunu kapat."
-      ]
+      ],
+      "video": "3ZRe_QpvRPg"
     },
     "Calf_Raises_-_With_Bands": {
       "name": "Calf raise (direnç lastiğiyle)",
@@ -762,7 +893,8 @@
         "Barı omuz genişliğinden biraz geniş tut, bileği çevirip kancadan çıkar.",
         "Nefes alarak barı kontrollü göğse indir, dirsekler gövdeye 45° açıda.",
         "Nefes vererek yukarı it, dirseği kilitlemeden dur. Set bitince bileği çevirip kancaya as; güvenlik durdurucularını göğsün hemen üstüne ayarla."
-      ]
+      ],
+      "video": "O5viuEPDXKY"
     },
     "Hammer_Curls": {
       "name": "Hammer curl (dambıl)",
@@ -774,7 +906,12 @@
         "Üst kolları gövdeye sabitle.",
         "Nefes vererek dambılları omuz hizasına kaldır.",
         "Bir an bekle, nefes alarak yavaşça indir."
-      ]
+      ],
+      "variant": {
+        "family": "curl",
+        "label": "Hammer"
+      },
+      "video": "XOEL4MgekYE"
     },
     "Cable_Rope_Overhead_Triceps_Extension": {
       "name": "Kablo baş üstü triceps uzatma (ip)",
@@ -786,7 +923,12 @@
         "İpi baş arkasında tut, dirsekler yukarıyı göstersin, bir ayak önde.",
         "Nefes vererek yalnız önkolu hareket ettirip kolları başın üstünde düzleştir.",
         "Nefes alarak yavaşça başın arkasına geri bırak."
-      ]
+      ],
+      "variant": {
+        "family": "triceps",
+        "label": "Baş üstü"
+      },
+      "video": "kqidUIf1eJE"
     },
     "Standing_Cable_Wood_Chop": {
       "name": "Kablo sağa-sola çekiş (woodchop)",
@@ -798,7 +940,45 @@
         "Tutamağı iki elle tut, kollar hafif bükük, ayaklar omuz genişliğinde.",
         "Nefes vererek tutamağı çapraz olarak karşı dizin önüne çek, gövde döner, kalça sabit.",
         "Kontrollü geri bırak; setin sonunda diğer yana geç."
-      ]
+      ],
+      "avoid": true
+    },
+    "Underhand_Cable_Pulldowns": {
+      "name": "Lat pulldown (ters tutuş)",
+      "load": [
+        "biceps"
+      ],
+      "cue": "Bilekleri bükme; dirsekleri gövdenin yanından aşağı çek.",
+      "focus": [],
+      "instructions": [
+        "Diz pedini bacaklarını sabitleyecek şekilde ayarla ve otur.",
+        "Düz barı omuz genişliğinde, avuçlar sana bakacak şekilde tut.",
+        "Göğsünü öne çıkar, gövdeyi çok hafif geriye al.",
+        "Nefes vererek barı üst göğsüne çek, dirsekler gövdeye yakın kalsın.",
+        "Nefes alarak barı yavaşça yukarı bırak."
+      ],
+      "variant": {
+        "family": "pulldown",
+        "label": "Ters tutuş"
+      },
+      "video": "VprlTxpB1rk"
+    },
+    "Triceps_Pushdown_-_Rope_Attachment": {
+      "name": "Triceps pushdown (ip)",
+      "load": [],
+      "cue": "Dirsekler gövdeye yapışık; altta ipin uçlarını hafifçe dışa aç.",
+      "focus": [],
+      "instructions": [
+        "Üst makaraya ip tak, avuçlar birbirine bakacak şekilde tut.",
+        "Dik dur, gövde çok hafif öne; üst kolları gövdene yapıştır.",
+        "Nefes vererek yalnız önkolu hareket ettirip ipi kollar düzleşene kadar aşağı it.",
+        "Bir an bekle, nefes alarak yavaşça yukarı bırak."
+      ],
+      "variant": {
+        "family": "triceps",
+        "label": "İp"
+      },
+      "video": "-xa-6cQaZKY"
     }
   }
 }

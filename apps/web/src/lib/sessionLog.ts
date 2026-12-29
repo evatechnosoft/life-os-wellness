@@ -72,6 +72,26 @@ export function prefill(
   })
 }
 
+/** `from`un yapilmamis satirlari yerine `entry`nin satirlari gelir; isaretli setler durur. */
+export function swapRows(
+  rows: LogRow[],
+  from: string,
+  entry: PlanExercise,
+  workouts: Workout[],
+  date: string,
+  newId: () => string,
+): LogRow[] {
+  const last = rows.findLastIndex((r) => r.exercise_id === from)
+  // Calisma seti yapilmadiysa isaretli rampa da gider: tek basina kalan rampa hareket gibi gorunuyordu.
+  const started = rows.some((r) => r.exercise_id === from && r.done_at !== null && !r.warmup)
+  const open = (r: LogRow): boolean => r.exercise_id === from && (r.done_at === null || (!started && r.warmup === true))
+  return [
+    ...rows.slice(0, last + 1).filter((r) => !open(r)),
+    ...prefill([entry], workouts, date, newId),
+    ...rows.slice(last + 1),
+  ]
+}
+
 export function bump(row: LogRow, field: 'weight_kg' | 'reps', dir: 1 | -1): LogRow {
   const step = field === 'weight_kg' ? WEIGHT_STEP : 1
   return { ...row, [field]: Math.max(0, (row[field] ?? 0) + dir * step) }

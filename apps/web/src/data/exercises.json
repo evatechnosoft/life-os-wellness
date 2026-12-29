@@ -1,7 +1,7 @@
 {
   "source": "yuhonas/free-exercise-db",
   "license": "Unlicense (public domain)",
-  "generated": "2026-12-21",
+  "generated": "2026-12-29",
   "exercises": [
     {
       "id": "Ab_Crunch_Machine",
@@ -32,6 +32,11 @@
         "lower back"
       ],
       "cue": "Boynu çekme, hareket karından gelsin. Tansiyonda nefes tutma — kıvrılırken ver.",
+      "video": "-OUSBPnHvsQ",
+      "variant": {
+        "family": "crunch",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -116,6 +121,11 @@
         "shoulders"
       ],
       "cue": "Dönüş kontrollü olsun; omuz hassassa düz dambıl presi daha güvenli.",
+      "video": "R-RTgOxrj88",
+      "variant": {
+        "family": "shoulder_press",
+        "label": "Arnold"
+      },
       "media": [
         {
           "type": "image",
@@ -162,6 +172,7 @@
         "lower back"
       ],
       "cue": "Tepede kaburgayı yukarı açma; beli değil kalçayı sık.",
+      "avoid": true,
       "media": [
         {
           "type": "image",
@@ -202,6 +213,11 @@
         "shoulders"
       ],
       "cue": "Üst kollar yere paralel olacak şekilde koltuğu ayarla; arkada fazla açılma.",
+      "video": "O-OBCfyh9Fw",
+      "variant": {
+        "family": "chest_fly",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -246,6 +262,11 @@
         "shoulders"
       ],
       "cue": "Dirsek hafif bükülü sabit kalsın; hareket omuzdan gelsin, menzili zorlamadan göğsün önünde birleştir.",
+      "video": "4mfLHnFL0Uw",
+      "variant": {
+        "family": "chest_fly",
+        "label": "Kablo"
+      },
       "media": [
         {
           "type": "image",
@@ -286,6 +307,11 @@
         "lower back"
       ],
       "cue": "Kalçadan değil karından bük; sırt yuvarlanarak inecek.",
+      "video": "6GMKPQVERzw",
+      "variant": {
+        "family": "crunch",
+        "label": "Kablo"
+      },
       "media": [
         {
           "type": "image",
@@ -324,6 +350,11 @@
       "focus": [],
       "load": [],
       "cue": "Dirsekler başın yanında sabit; omuz ağrırsa tek kol pushdown'a geç.",
+      "video": "kqidUIf1eJE",
+      "variant": {
+        "family": "triceps",
+        "label": "Baş üstü"
+      },
       "media": [
         {
           "type": "image",
@@ -365,6 +396,7 @@
         "calves"
       ],
       "cue": "Dizi kilitleme; topuğu yavaş indirip tam yukarı bas, sıçrama yok.",
+      "video": "KxEYX_cuesM",
       "media": [
         {
           "type": "image",
@@ -498,6 +530,11 @@
       "focus": [],
       "load": [],
       "cue": "Dirsekleri gövdeye yakın tut; çekiş kanattan gelsin.",
+      "video": "GRHLNfmr_oI",
+      "variant": {
+        "family": "pulldown",
+        "label": "Dar tutuş"
+      },
       "media": [
         {
           "type": "image",
@@ -582,6 +619,7 @@
         "lower back"
       ],
       "cue": "Belin yerden kalkıyorsa menzili kısalt. Elini belinin altına koy; hareket boyunca elini sıkıştırmaya devam etmelisin.",
+      "video": "jbWmbhElf3Q",
       "media": [
         {
           "type": "image",
@@ -629,6 +667,11 @@
         "shoulders"
       ],
       "cue": "Dambılları göğüs hizasında tut, dirsek 45 derece; itişte nefes ver, kilitleme.",
+      "video": "YQ2s_Y7g5Qk",
+      "variant": {
+        "family": "chest_press",
+        "label": "Düz dambıl"
+      },
       "media": [
         {
           "type": "image",
@@ -667,6 +710,7 @@
       "focus": [],
       "load": [],
       "cue": "Omuzu yukarı kaldır, döndürme.",
+      "video": "_t3lrPI6Ns4",
       "media": [
         {
           "type": "image",
@@ -751,6 +795,11 @@
         "forearms"
       ],
       "cue": "Dirsek gövdeye yapışık, gövdeyi sallama. Bilek ağrırsa EZ barın kırık yerinden tut.",
+      "video": "EK747VC37yE",
+      "variant": {
+        "family": "curl",
+        "label": "Z bar"
+      },
       "media": [
         {
           "type": "image",
@@ -793,6 +842,11 @@
       "focus": [],
       "load": [],
       "cue": "Kabloyu alına doğru çek, dirsekler omuz hizasında ve yukarıda.",
+      "video": "-MODnZdnmAQ",
+      "variant": {
+        "family": "rear_delt",
+        "label": "Face pull"
+      },
       "media": [
         {
           "type": "image",
@@ -843,6 +897,7 @@
         "lower back"
       ],
       "cue": "Ağırlığı göğsünde dik tut; topuk yerden kalkmasın.",
+      "video": "f-Vf2yRRqOg",
       "media": [
         {
           "type": "image",
@@ -892,6 +947,7 @@
         "lower back"
       ],
       "cue": "Bel minderde kalsın, topuk platformdan kalkmasın.",
+      "video": "rYgNArpwE7E",
       "media": [
         {
           "type": "image",
@@ -930,6 +986,11 @@
       "focus": [],
       "load": [],
       "cue": "Avuçlar birbirine bakar; dirsekler gövdede sabit, gövdeyi sallama.",
+      "video": "XOEL4MgekYE",
+      "variant": {
+        "family": "curl",
+        "label": "Hammer"
+      },
       "media": [
         {
           "type": "image",
@@ -977,6 +1038,11 @@
         "shoulders"
       ],
       "cue": "Sehpa 30 derece yeter; 45 derece işi omuza kaydırır.",
+      "video": "5CECBjd7HLQ",
+      "variant": {
+        "family": "chest_press",
+        "label": "Eğimli dambıl"
+      },
       "media": [
         {
           "type": "image",
@@ -1059,6 +1125,7 @@
       "focus": [],
       "load": [],
       "cue": "Minderi ayak bileğinin hemen üstüne ayarla.",
+      "video": "m0FOpMEgero",
       "media": [
         {
           "type": "image",
@@ -1108,6 +1175,7 @@
         "lower back"
       ],
       "cue": "Dizleri göğse fazla çekme; kalçan minderden kalkıyorsa menzil bitmiştir, orada dur.",
+      "video": "yZmx_Ac3880",
       "media": [
         {
           "type": "image",
@@ -1152,6 +1220,11 @@
       "focus": [],
       "load": [],
       "cue": "Kulplar üst göğüs hizasında başlasın; iterken nefes ver, dirseği kilitleme.",
+      "video": "ArMbAy4emuA",
+      "variant": {
+        "family": "chest_press",
+        "label": "Eğimli makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1196,6 +1269,11 @@
       "focus": [],
       "load": [],
       "cue": "Göğsün minderde kalsın; kopuyorsa ağırlık fazla.",
+      "video": "_FrrYQxA6kc",
+      "variant": {
+        "family": "row",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1240,6 +1318,11 @@
         "shoulders"
       ],
       "cue": "Kulplar omuz hizasında başlasın. Tansiyon için: iterken nefes ver, tutma.",
+      "video": "WvLMauqrnK8",
+      "variant": {
+        "family": "shoulder_press",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1278,6 +1361,11 @@
       "focus": [],
       "load": [],
       "cue": "Kalçan minderden kalkmasın; kalkıyorsa ağırlık fazla.",
+      "video": "n5WDXD_mpVY",
+      "variant": {
+        "family": "leg_curl",
+        "label": "Yatarak"
+      },
       "media": [
         {
           "type": "image",
@@ -1324,6 +1412,11 @@
         "shoulders"
       ],
       "cue": "Kulplar göğüs hizasında olacak şekilde koltuğu ayarla. Omuz kürekleri mindere yapışık.",
+      "video": "NwzUje3z0qY",
+      "variant": {
+        "family": "chest_press",
+        "label": "Düz makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1362,6 +1455,11 @@
       "focus": [],
       "load": [],
       "cue": "Koltuğu dirsek mindere denk gelecek şekilde ayarla.",
+      "video": "Sk5KMr-h6sg",
+      "variant": {
+        "family": "curl",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1402,6 +1500,11 @@
         "forearms"
       ],
       "cue": "Kol yastığa tam yaslı; aşağıda dirseği tam açma, gerginliği koru.",
+      "video": "Ja6ZlIDONac",
+      "variant": {
+        "family": "curl",
+        "label": "Preacher"
+      },
       "media": [
         {
           "type": "image",
@@ -1440,6 +1543,11 @@
       "focus": [],
       "load": [],
       "cue": "Dirsek minderde sabit kalsın.",
+      "video": "4W31U8tTVAg",
+      "variant": {
+        "family": "triceps",
+        "label": "Makine"
+      },
       "media": [
         {
           "type": "image",
@@ -1545,6 +1653,7 @@
         "shoulders"
       ],
       "cue": "Kaldırdığın ağırlık değil, direndiğin dönme. Gövden kıpırdıyorsa ya da omzun kabloya kaçıyorsa bir kademe düşür.",
+      "video": "HXrLaqNIkTs",
       "media": [
         {
           "type": "image",
@@ -1585,6 +1694,7 @@
         "lower back"
       ],
       "cue": "Kalça ne düşsün ne kalksın. Nefesini tutma.",
+      "video": "ao5nY7lb088",
       "media": [
         {
           "type": "image",
@@ -1673,6 +1783,11 @@
         "lower back"
       ],
       "cue": "Sırt düz, gövde sabit; kollar hafif bükülü.",
+      "video": "hf7jnF45N_I",
+      "variant": {
+        "family": "rear_delt",
+        "label": "Dambıl"
+      },
       "media": [
         {
           "type": "image",
@@ -1721,6 +1836,7 @@
         "lower back"
       ],
       "cue": "Bel düz kalacak. Hareket dizden değil kalçadan; sırt yuvarlanırsa ağırlık fazla.",
+      "avoid": true,
       "media": [
         {
           "type": "image",
@@ -1769,6 +1885,11 @@
         "lower back"
       ],
       "cue": "Gövdeyi sallamadan çek; bel sabit kalsın.",
+      "video": "UCXxvVItLoM",
+      "variant": {
+        "family": "row",
+        "label": "Kablo"
+      },
       "media": [
         {
           "type": "image",
@@ -1809,6 +1930,7 @@
         "calves"
       ],
       "cue": "Dizler pedin altında sabit; tam aşağı in, tam yukarı bas, sekme yok.",
+      "video": "3ZRe_QpvRPg",
       "media": [
         {
           "type": "image",
@@ -1849,6 +1971,11 @@
         "hamstrings"
       ],
       "cue": "Sırtı dayalı tut, kalça kalkmasın; dönüşü frenleyerek indir. Salonda Life Fitness 'Seated Leg Curl'.",
+      "video": "Orxowest56U",
+      "variant": {
+        "family": "leg_curl",
+        "label": "Oturarak"
+      },
       "media": [
         {
           "type": "image",
@@ -1889,6 +2016,7 @@
         "shoulders"
       ],
       "cue": "Omuz hizasını geçme, dirsek hafif bükülü. Sallayarak kaldırıyorsan ağırlık fazla.",
+      "video": "OuG1smZTsQQ",
       "media": [
         {
           "type": "image",
@@ -1936,6 +2064,7 @@
         "shoulders"
       ],
       "cue": "Bar göğsün alt hizasına iner, dirsekler 45°; iterken nefes ver, nefes tutma.",
+      "video": "O5viuEPDXKY",
       "media": [
         {
           "type": "image",
@@ -1982,6 +2111,7 @@
         "knees"
       ],
       "cue": "Dengeyi bir yere tutunarak kur; ön diz ayak parmağını geçmesin, iniş kontrollü.",
+      "video": "jNihW0WDIL4",
       "media": [
         {
           "type": "image",
@@ -2024,6 +2154,7 @@
       "focus": [],
       "load": [],
       "cue": "Dönüş göğüs kafesinden; bel sabit, kollar düz, hızlı savurma yok.",
+      "avoid": true,
       "media": [
         {
           "type": "image",
@@ -2065,6 +2196,7 @@
         "ankles"
       ],
       "cue": "Basamak kenarında topuğu aşağı sarkıt, en üstte 1 sn sık; zorlaşınca tek bacak ya da elde dambıl.",
+      "video": "ADIDoYt_ko4",
       "media": [
         {
           "type": "image",
@@ -2153,6 +2285,7 @@
         "glutes"
       ],
       "cue": "Gövde dik ve sabit; dizleri dışa iterken beli yaslı tut, sallanma yok.",
+      "video": "G_8LItOiZ0Q",
       "media": [
         {
           "type": "image",
@@ -2191,6 +2324,11 @@
       "focus": [],
       "load": [],
       "cue": "Dirsekler gövdeye yapışık; öne eğilerek ağırlığı bastırma.",
+      "video": "6Fzep104f0s",
+      "variant": {
+        "family": "triceps",
+        "label": "Bar"
+      },
       "media": [
         {
           "type": "image",
@@ -2199,6 +2337,103 @@
         {
           "type": "image",
           "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "Triceps_Pushdown_-_Rope_Attachment",
+      "name": "Triceps pushdown (ip)",
+      "name_en": "Triceps Pushdown - Rope Attachment",
+      "equipment": "cable",
+      "equipment_tr": "kablo",
+      "level": "beginner",
+      "mechanic": "isolation",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "primary_tr": [
+        "triseps"
+      ],
+      "secondary_tr": [],
+      "instructions": [
+        "Üst makaraya ip tak, avuçlar birbirine bakacak şekilde tut.",
+        "Dik dur, gövde çok hafif öne; üst kolları gövdene yapıştır.",
+        "Nefes vererek yalnız önkolu hareket ettirip ipi kollar düzleşene kadar aşağı it.",
+        "Bir an bekle, nefes alarak yavaşça yukarı bırak."
+      ],
+      "focus": [],
+      "load": [],
+      "cue": "Dirsekler gövdeye yapışık; altta ipin uçlarını hafifçe dışa aç.",
+      "video": "-xa-6cQaZKY",
+      "variant": {
+        "family": "triceps",
+        "label": "İp"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "Underhand_Cable_Pulldowns",
+      "name": "Lat pulldown (ters tutuş)",
+      "name_en": "Underhand Cable Pulldowns",
+      "equipment": "cable",
+      "equipment_tr": "kablo",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "pull",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "middle back",
+        "shoulders"
+      ],
+      "primary_tr": [
+        "kanat (latissimus)"
+      ],
+      "secondary_tr": [
+        "biseps",
+        "orta sırt",
+        "omuz"
+      ],
+      "instructions": [
+        "Diz pedini bacaklarını sabitleyecek şekilde ayarla ve otur.",
+        "Düz barı omuz genişliğinde, avuçlar sana bakacak şekilde tut.",
+        "Göğsünü öne çıkar, gövdeyi çok hafif geriye al.",
+        "Nefes vererek barı üst göğsüne çek, dirsekler gövdeye yakın kalsın.",
+        "Nefes alarak barı yavaşça yukarı bırak."
+      ],
+      "focus": [],
+      "load": [
+        "biceps"
+      ],
+      "cue": "Bilekleri bükme; dirsekleri gövdenin yanından aşağı çek.",
+      "video": "VprlTxpB1rk",
+      "variant": {
+        "family": "pulldown",
+        "label": "Ters tutuş"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/1.jpg"
         }
       ]
     },
@@ -2240,6 +2475,11 @@
         "shoulders"
       ],
       "cue": "Barı ensene değil göğsüne çek; geriye yatma.",
+      "video": "YCKPD4BSD2E",
+      "variant": {
+        "family": "pulldown",
+        "label": "Geniş tutuş"
+      },
       "media": [
         {
           "type": "image",

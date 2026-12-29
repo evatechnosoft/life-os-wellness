@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { addExercise, moveExercise, removeExercise, replaceExercise, stepSets } from './planEdit'
+import { addExercise, moveExercise, removeExercise, replaceExercise, stepSets, swapRest } from './planEdit'
 import type { PlanExercise } from './workoutPlan'
 
 const day: PlanExercise[] = [
@@ -38,5 +38,25 @@ describe('planEdit', () => {
     expect(moveExercise(day, 0, 1).map((e) => e.id)).toEqual(['Dead_Bug', 'Leg_Press'])
     expect(moveExercise(day, 0, -1)).toEqual(day)
     expect(moveExercise(day, 1, 1)).toEqual(day)
+  })
+})
+
+describe('swapRest', () => {
+  const day = [{ id: 'genis', sets: 3, warmup: 1 }, { id: 'curl', sets: 2 }]
+
+  test('nothing done yet: the exercise changes in place', () => {
+    expect(swapRest(day, 'genis', 'dar', 0)).toEqual([{ id: 'dar', sets: 3, warmup: 1 }, { id: 'curl', sets: 2 }])
+  })
+
+  test('done sets stay, only the rest moves to the new exercise', () => {
+    expect(swapRest(day, 'genis', 'dar', 1)).toEqual([
+      { id: 'genis', sets: 1, warmup: 1 },
+      { id: 'dar', sets: 2, warmup: 0 },
+      { id: 'curl', sets: 2 },
+    ])
+  })
+
+  test('a finished exercise is left alone', () => {
+    expect(swapRest(day, 'genis', 'dar', 3)).toEqual(day)
   })
 })

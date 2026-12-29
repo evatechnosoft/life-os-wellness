@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest'
 
-import { alternatives, applyCatalog, byEquipment, byMuscle, EXERCISES, find, regionsFor, roleOf, search } from './exercises'
+import { alternatives, applyCatalog, byEquipment, byMuscle, EXERCISES, find, regionsFor, roleOf, search, variants } from './exercises'
 
 describe('kutuphane', () => {
   test('her hareketin Turkce adi ve iki karesi var', () => {
@@ -174,5 +174,23 @@ describe('applyCatalog', () => {
       expect(applyCatalog(bad)).toBe(false)
     }
     expect(EXERCISES).toBe(embedded)
+  })
+})
+
+describe('variants', () => {
+  test('the pulldown offers its grips, itself included', () => {
+    expect(variants('Wide-Grip_Lat_Pulldown').map((e) => e.variant!.label)).toEqual(['Dar tutuş', 'Geniş tutuş', 'Ters tutuş'])
+    expect(variants('Leg_Press')).toEqual([])
+  })
+
+  test('every variant shares the main muscle group and direction with its family', () => {
+    for (const e of EXERCISES.filter((x) => x.variant)) {
+      const swaps = alternatives(e.id).map((a) => a.id)
+      for (const v of variants(e.id)) if (v.id !== e.id) expect(swaps).toContain(v.id)
+    }
+  })
+
+  test('exercises marked avoid are never suggested', () => {
+    expect(alternatives('Seated_Leg_Curl').map((e) => e.id)).not.toContain('Romanian_Deadlift')
   })
 })

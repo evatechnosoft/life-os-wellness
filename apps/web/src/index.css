@@ -25,7 +25,6 @@
   /* Kas isaretleme renkleri aksandan ayri tutuldu: a1 (teal) yesille karisiyordu.
      Role gore adlandirildi - "yesil" degil "work", tema degisse de anlam kalsin. */
   --color-work: #4ade80;
-  --color-assist: #fbbf24;
   --color-load: #f87171;
 
   /* Kas figuru: calisan / yalniz etkilenen. Turuncu-mavi, renk korlugunde de ayrilir. */
