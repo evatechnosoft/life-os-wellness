@@ -2298,6 +2298,53 @@
       ]
     },
     {
+      "id": "Thigh_Adductor",
+      "name": "Hip adduction (iç bacak, makine)",
+      "name_en": "Thigh Adductor",
+      "equipment": "machine",
+      "equipment_tr": "makine",
+      "level": "beginner",
+      "mechanic": "isolation",
+      "category": "strength",
+      "force": "pull",
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "primary_tr": [
+        "kalça iç"
+      ],
+      "secondary_tr": [
+        "kalça",
+        "arka bacak"
+      ],
+      "instructions": [
+        "Ağırlığı seç, makineye otur; pedler dizlerinin iç yanında olsun, yan kulpları tut.",
+        "Sırtını mindere yasla; gövde hareket boyunca sabit.",
+        "Nefes vererek bacaklarını yavaşça birleştir, bir saniye sık.",
+        "Nefes alarak kontrollü şekilde aç; ağırlığı yığına bırakma."
+      ],
+      "focus": [],
+      "load": [
+        "adductors"
+      ],
+      "cue": "Bacakları sonuna kadar açtırma; kasıkta batma olursa açıklığı daralt.",
+      "video": "CjAVezAggkI",
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Adductor/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Adductor/1.jpg"
+        }
+      ]
+    },
+    {
       "id": "Triceps_Pushdown",
       "name": "Triceps pushdown (kablo)",
       "name_en": "Triceps Pushdown",

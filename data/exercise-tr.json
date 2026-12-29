@@ -839,6 +839,20 @@
       ],
       "video": "G_8LItOiZ0Q"
     },
+    "Thigh_Adductor": {
+      "name": "Hip adduction (iç bacak, makine)",
+      "load": [
+        "adductors"
+      ],
+      "cue": "Bacakları sonuna kadar açtırma; kasıkta batma olursa açıklığı daralt.",
+      "instructions": [
+        "Ağırlığı seç, makineye otur; pedler dizlerinin iç yanında olsun, yan kulpları tut.",
+        "Sırtını mindere yasla; gövde hareket boyunca sabit.",
+        "Nefes vererek bacaklarını yavaşça birleştir, bir saniye sık.",
+        "Nefes alarak kontrollü şekilde aç; ağırlığı yığına bırakma."
+      ],
+      "video": "CjAVezAggkI"
+    },
     "Standing_Dumbbell_Calf_Raise": {
       "name": "Ayakta calf raise (vücut ağırlığı / dambıl)",
       "load": [
