@@ -7,7 +7,7 @@ import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
 import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
-import { DAY_TYPE_LABEL, planFor, useWorkoutPlan } from '../lib/workoutPlan'
+import { DAY_TYPE_LABEL, useDayPlan } from '../lib/workoutPlan'
 import { MuscleFigure, MuscleKey, type View } from './MuscleFigure'
 
 const nf1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -44,7 +44,7 @@ export function DayHeader({ date }: { date: string }) {
   const goals = useGoals()
   const split = useSplit()
   const splitNotes = useSplitNotes()
-  const plan = planFor(useWorkoutPlan(), date)
+  const plan = useDayPlan(date)
   const log = useLiveQuery(() => db.daily_log.get(date), [date])
   const week = lastDates(7, new Date(`${date}T12:00:00`))
   const weekWorkouts =

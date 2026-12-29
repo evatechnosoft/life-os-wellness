@@ -45,6 +45,12 @@ export interface Exercise {
   cue: string
   /** Baslangic ve bitis karesi. Dizi kasten acik: yarin GIF/video eklenirse kart degil kaynak degisir. */
   media: Media[]
+  /** YouTube kimligi: kisa gosterim, kucuk pencerede doner. */
+  video?: string
+  /** Ayni hareketin tutus / alet secenegi (genis-dar-ters). `family` ayni olanlar birbirinin yerine gecer. */
+  variant?: { family: string; label: string }
+  /** Dean'e onerilmez (bel agrisi, bas donmesi); kutuphanede durur. */
+  avoid?: boolean
   /** Kare basina vurgu noktalari. Bos = o kareye henuz bakilmadi, ekran figure duser. */
   focus: Spot[][]
 }
@@ -145,11 +151,20 @@ export function alternatives(id: string, opts: { equipment?: string[] } = {}): E
   return EXERCISES.filter(
     (e) =>
       e.id !== id &&
+      !e.avoid &&
       kind(e) === kind(source) &&
       sameForce(e) &&
       e.primary.some((m) => muscles.includes(group(m))) &&
       (opts.equipment === undefined || opts.equipment.includes(e.equipment)),
   )
+}
+
+/** Hareketin kendisi dahil tutus/alet secenekleri; tek secenek varsa bos. */
+export function variants(id: string): Exercise[] {
+  const family = find(id)?.variant?.family
+  if (family === undefined) return []
+  const list = EXERCISES.filter((e) => e.variant?.family === family)
+  return list.length > 1 ? list.sort((a, b) => a.variant!.label.localeCompare(b.variant!.label, 'tr')) : []
 }
 
 export interface Regions {

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
 import { alternatives, type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
+import { exerciseHeat } from '../lib/muscleHeat'
+import { MuscleFigure } from './MuscleFigure'
 
 /**
  * Gecis ve bekleme. Uzun gecis + kisa bekleme, iki karede bile akici okunuyor;
@@ -68,66 +70,9 @@ const REGION_LABEL: Record<string, string> = {
   boyun: 'boyun',
 }
 
-/** Ortak uzuvlar: iki gorunumde de ayni yerde duruyor. */
-const LIMBS: [string, string][] = [
-  ['omuz', 'M31 37a9 8 0 0 1 14 0l-1 9-13 1zM89 37a9 8 0 0 0-14 0l1 9 13 1z'],
-  ['kol', 'M30 47h10a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H30a2 2 0 0 1-2-2V49a2 2 0 0 1 2-2zM80 47h10a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H80a2 2 0 0 1-2-2V49a2 2 0 0 1 2-2z'],
-  ['onkol', 'M29 78h9a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V80a2 2 0 0 1 2-2zM82 78h9a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V80a2 2 0 0 1 2-2z'],
-]
-
-const FRONT: [string, string][] = [
-  ['gogus', 'M46 36h28a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H46a3 3 0 0 1-3-3V39a3 3 0 0 1 3-3z'],
-  ['karin', 'M51 60h18a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2H51a2 2 0 0 1-2-2V62a2 2 0 0 1 2-2z'],
-  ['kalca', 'M46 92h28a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H46a3 3 0 0 1-3-3V95a3 3 0 0 1 3-3z'],
-  ['onBacak', 'M47 111h11a2 2 0 0 1 2 2v34a2 2 0 0 1-2 2H47a2 2 0 0 1-2-2v-34a2 2 0 0 1 2-2zM62 111h11a2 2 0 0 1 2 2v34a2 2 0 0 1-2 2H62a2 2 0 0 1-2-2v-34a2 2 0 0 1 2-2z'],
-  ['baldir', 'M48 151h9a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-26a2 2 0 0 1 2-2zM63 151h9a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-26a2 2 0 0 1 2-2z'],
-]
-
-const BACK: [string, string][] = [
-  ['sirt', 'M46 36h28a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H46a3 3 0 0 1-3-3V39a3 3 0 0 1 3-3z'],
-  ['bel', 'M50 65h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H50a2 2 0 0 1-2-2V67a2 2 0 0 1 2-2z'],
-  ['kalca', 'M45 92h30a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H45a4 4 0 0 1-4-4V96a4 4 0 0 1 4-4z'],
-  ['arkaBacak', 'M47 114h11a2 2 0 0 1 2 2v32a2 2 0 0 1-2 2H47a2 2 0 0 1-2-2v-32a2 2 0 0 1 2-2zM62 114h11a2 2 0 0 1 2 2v32a2 2 0 0 1-2 2H62a2 2 0 0 1-2-2v-32a2 2 0 0 1 2-2z'],
-  ['baldir', 'M48 152h9a2 2 0 0 1 2 2v25a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-25a2 2 0 0 1 2-2zM63 152h9a2 2 0 0 1 2 2v25a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-25a2 2 0 0 1 2-2z'],
-]
-
-function fill(region: string, r: Regions): string {
-  if (r.primary.includes(region)) return 'fill-work stroke-work'
-  if (r.support.includes(region)) return 'fill-assist stroke-assist'
-  return 'fill-glass-strong stroke-edge-soft'
-}
-
-// ponytail: figur kaba - bolgeyi gosteriyor ama anatomik degil. Dean "sonra
-// iyilestiririz" dedi; fotograf uzeri vurgu (Tint) asil gosterge, bu onun yedegi.
-// Yukseltme yolu: her bolge icin gercek kas silueti, ya da figuru tumden kaldirip
-// tum hareketlerin karelerine focus koordinati girmek.
-function BodyMap({ regions, view }: { regions: Regions; view: 'front' | 'back' }) {
-  const parts = [...(view === 'front' ? FRONT : BACK), ...LIMBS]
-  return (
-    <figure className="flex flex-col items-center gap-1">
-      <svg viewBox="0 0 120 190" className="h-auto w-full max-w-14" role="img" aria-label={`${view === 'front' ? 'Önden' : 'Arkadan'} çalışan bölgeler`}>
-        <circle cx="60" cy="14" r="10" className="fill-glass-strong stroke-edge-soft" strokeWidth="0.6" />
-        <rect x="55" y="24" width="10" height="7" className="fill-glass-strong stroke-edge-soft" strokeWidth="0.6" />
-        {parts.map(([region, d]) => (
-          <path key={region} d={d} className={fill(region, regions)} strokeWidth="0.6" />
-        ))}
-        {/* Yuk katmani en uste, dolgusuz: ayni bolge hem destek hem yuk noktasi olabilir. */}
-        {parts
-          .filter(([region]) => regions.load.includes(region))
-          .map(([region, d]) => (
-            <path key={`load-${region}`} d={d} className="fill-none stroke-load" strokeWidth="2" strokeDasharray="3 2.5" />
-          ))}
-      </svg>
-      <figcaption className="text-[10px] uppercase tracking-wider text-ink-faint">
-        {view === 'front' ? 'Ön' : 'Arka'}
-      </figcaption>
-    </figure>
-  )
-}
-
 const TINT: Record<'work' | 'assist' | 'load', string> = {
-  work: 'var(--color-work)',
-  assist: 'var(--color-assist)',
+  work: 'var(--color-muscle)',
+  assist: 'var(--color-muscle-assist)',
   load: 'var(--color-load)',
 }
 
@@ -251,6 +196,7 @@ function Frames({ ex, regions }: { ex: Ex; regions: Regions }) {
  */
 export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void }) {
   const regions = regionsFor(ex)
+  const heat = exerciseHeat(ex)
   const alts = alternatives(ex.id, { equipment: ['machine', 'dumbbell', 'cable', 'body only'] }).slice(0, 4)
 
   const chips = (regionList: string[], tone: string) =>
@@ -273,14 +219,13 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
       <div className="mt-4 flex flex-col gap-3">
         <Frames ex={ex} regions={regions} />
         <div className="flex items-start gap-3">
-          {/* Figur fotograftaki vurgunun yedegi: kare boyanmadiysa tek gosterge o. */}
-          <div className="flex shrink-0 gap-0.5">
-            <BodyMap regions={regions} view="front" />
-            <BodyMap regions={regions} view="back" />
+          <div className="flex shrink-0 gap-1">
+            <MuscleFigure heat={heat} view="front" className="h-44" />
+            <MuscleFigure heat={heat} view="back" className="h-44" />
           </div>
           <div className="flex flex-1 flex-wrap gap-1.5">
-            {chips(regions.primary, 'border-work/45 text-work')}
-            {chips(regions.support, 'border-assist/45 text-assist')}
+            {chips(ex.primary_tr, 'border-muscle/60 text-ink')}
+            {chips(ex.secondary_tr, 'border-muscle-assist/60 text-ink')}
             {chips(regions.load, 'border-load/45 text-load')}
           </div>
         </div>

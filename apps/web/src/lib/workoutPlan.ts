@@ -55,6 +55,20 @@ export async function pullWorkoutPlan(): Promise<void> {
   await db.settings.put({ key: 'workout_plan', value: plan })
 }
 
+const dayKey = (date: string) => `day_plan:${date}`
+
+/** Yalniz o gunun hareket listesi (tutus/alet degisimi). Haftalik plan yerinde kalir. */
+export async function saveDayExercises(date: string, exercises: PlanExercise[]): Promise<void> {
+  await db.settings.put({ key: dayKey(date), value: exercises })
+}
+
+/** O gunun plani, varsa o gune ozel degisimle. */
+export function useDayPlan(date: string): PlanDay | undefined {
+  const day = planFor(useWorkoutPlan(), date)
+  const own = useLiveQuery(() => db.settings.get(dayKey(date)), [date])?.value as PlanExercise[] | undefined
+  return day && own ? { ...day, exercises: own } : day
+}
+
 /** O gunun plani. Plan kurulmamissa undefined - "Zar at" ekrani bunu gosterir. */
 export function planFor(plan: WorkoutPlan, date: string): PlanDay | undefined {
   const [year, month, day] = date.split('-').map(Number)

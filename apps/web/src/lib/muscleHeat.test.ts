@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { ExerciseSet, Workout } from './db'
 import { EXERCISES } from './exercises'
-import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from './muscleHeat'
+import { exerciseHeat, hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress } from './muscleHeat'
 
 const CURL = EXERCISES.find((e) => e.primary.join() === 'biceps' && e.secondary.length === 0)!.id
 const PRESS = EXERCISES.find((e) => e.primary.join() === 'chest' && e.secondary.includes('triceps') && !e.secondary.includes('biceps'))!.id
@@ -69,4 +69,10 @@ test('extra sets and unplanned exercises do not fill the plan', () => {
   const plan = [{ id: CURL, sets: 2 }, { id: PRESS, sets: 2 }]
   expect(setProgress([session({ sets: [...sets(CURL, 5), ...sets('baska', 3)] })], plan)).toEqual({ done: 2, total: 4 })
   expect(setProgress([], [])).toEqual({ done: 0, total: 0 })
+})
+
+test('a single exercise shows its main muscle and what it affects', () => {
+  const heat = exerciseHeat(EXERCISES.find((e) => e.id === PRESS)!)
+  expect(heat.chest!.role).toBe('work')
+  expect(heat.triceps!.role).toBe('assist')
 })

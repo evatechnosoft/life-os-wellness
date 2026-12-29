@@ -9,6 +9,20 @@ export function replaceExercise(list: PlanExercise[], index: number, id: string)
   return list.map((ex, i) => (i === index ? { ...ex, id } : ex))
 }
 
+/**
+ * Seans ortasinda degisim: `done` set eski harekette kalir, kalan setler yenisine gecer.
+ * Hic set yapilmadiysa hareket yerinde degisir. Yeni hareket rampasiz baslar.
+ */
+export function swapRest(list: PlanExercise[], from: string, to: string, done: number): PlanExercise[] {
+  return list.flatMap((ex) => {
+    if (ex.id !== from) return [ex]
+    const left = (ex.sets ?? DEFAULT_SETS) - done
+    if (left <= 0) return [ex]
+    if (done === 0) return [{ ...ex, id: to }]
+    return [{ ...ex, sets: done }, { ...ex, id: to, sets: left, warmup: 0 }]
+  })
+}
+
 export function stepSets(list: PlanExercise[], index: number, delta: 1 | -1): PlanExercise[] {
   return list.map((ex, i) =>
     i === index ? { ...ex, sets: Math.min(MAX_SETS, Math.max(MIN_SETS, (ex.sets ?? DEFAULT_SETS) + delta)) } : ex,

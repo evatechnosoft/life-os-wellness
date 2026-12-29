@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Workout } from './db'
-import { buildWorkout, bump, fromServer, musclesFor, prefill, type LogRow } from './sessionLog'
+import { buildWorkout, bump, fromServer, musclesFor, prefill, swapRows, type LogRow } from './sessionLog'
 
 let n = 0
 const id = () => `id-${++n}`
@@ -153,4 +153,14 @@ describe('fromServer', () => {
     expect(extra[0]?.exercise_id).toBe('Calf')
     expect(extra).toHaveLength(5)
   })
+})
+
+it('swapRows keeps the ticked set and puts the new exercise in the same place', () => {
+  const row = (id: string, exercise_id: string, done: boolean): LogRow =>
+    ({ id, exercise_id, set_no: 1, weight_kg: 50, reps: 12, done_at: done ? '2026-12-30T10:00:00Z' : null })
+  let n = 0
+  const rows = swapRows([row('a', 'x', true), row('b', 'x', false), row('c', 'z', false)], 'x', { id: 'y', sets: 1 }, [], '2026-12-30', () => `new${n++}`)
+  expect(rows.map((r) => `${r.id}:${r.exercise_id}`)).toEqual(['a:x', 'new0:y', 'c:z'])
+  const ramp: LogRow = { ...row('w', 'x', true), warmup: true }
+  expect(swapRows([ramp, row('b', 'x', false)], 'x', { id: 'y', sets: 1 }, [], '2026-12-30', () => 'new').map((r) => r.id)).toEqual(['new'])
 })
