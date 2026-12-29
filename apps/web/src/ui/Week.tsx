@@ -5,10 +5,12 @@ import { db } from '../lib/db'
 import { volumeTips } from '../lib/coach'
 import { tipText } from '../lib/coachText'
 import { adherencePct, dayAverage, kcalDayAverage, sleepSummary, movingAverage, setsByMuscle, streak, weightDelta } from '../lib/metrics'
+import { missedMuscles, muscleHeat, muscleLoad } from '../lib/muscleHeat'
 import { useGoals } from '../lib/settings'
 import { useSplit } from '../lib/split'
 import { BodyReport } from './Body'
 import { Card } from './Field'
+import { MuscleFigure } from './MuscleFigure'
 import { Sparkline } from './Sparkline'
 
 /** Indexed by JS getDay(): 0 = Sunday. */
@@ -69,6 +71,8 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
   const logged = new Set(trendLogs.filter((l) => l.protein_g != null || l.weight_kg != null).map((l) => l.date))
   const hitDays = dates.filter((d) => (byDate.get(d)?.protein_g ?? 0) >= goals.protein_g).length
   const sets = setsByMuscle(workouts)
+  const missed = missedMuscles(workouts)
+  const anyLift = Object.keys(muscleLoad(workouts)).length > 0
   const steps = logs.reduce((sum, l) => sum + (l.steps ?? 0), 0)
   // Ust sinir coach.ts ile ayni: hedef ile 20 setin buyugu.
   const cap = Math.max(goals.sets_per_group, 20)
@@ -83,22 +87,35 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
 
   return (
     <div>
-      <div className="mt-3 grid grid-cols-7 gap-1">
-        {dates.map((d) => {
-          const { abbr, dom } = dayParts(d)
-          const hit = (byDate.get(d)?.protein_g ?? 0) >= goals.protein_g
-          const fill = hit ? 'bg-work text-solid' : d === today ? 'border border-a1 text-a1' : 'bg-glass-inset text-ink-dim'
-          return (
-            <button type="button" key={d} aria-label={`${d} gününü aç`} onClick={() => onPickDay?.(d)}
-              className="flex min-h-11 flex-col items-center gap-1">
-              <span className="text-[9px] text-ink-faint">{abbr}</span>
-              <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[10px] tabular-nums ${fill}`}>
-                {dom}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <section className="glass-card mt-3 px-2 pb-3 pt-2">
+        <div className="grid grid-cols-7">
+          {dates.map((d) => {
+            const { abbr, dom } = dayParts(d)
+            const hit = (byDate.get(d)?.protein_g ?? 0) >= goals.protein_g
+            const fill = hit ? 'bg-work text-solid' : d === today ? 'border border-a1 text-a1' : 'bg-glass-inset text-ink-dim'
+            const heat = muscleHeat(workouts.filter((w) => w.date === d))
+            const figure = `w-full ${Object.keys(heat).length === 0 ? 'opacity-45' : ''}`
+            return (
+              <button type="button" key={d} aria-label={`${d} gününü aç`} onClick={() => onPickDay?.(d)}
+                className="flex flex-col items-center gap-1">
+                <span className="text-[11px] text-ink-dim">{abbr}</span>
+                <MuscleFigure heat={heat} view="front" className={figure} />
+                <MuscleFigure heat={heat} view="back" className={figure} />
+                <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[11px] tabular-nums ${fill}`}>
+                  {dom}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-2 px-2 text-[12px] text-ink-dim">
+          {!anyLift
+            ? 'Son 7 günde salon kaydı yok.'
+            : missed.length === 0
+              ? 'Son 7 günde bütün büyük kaslar çalıştı.'
+              : `Son 7 günde sırası gelen: ${missed.join(', ')}`}
+        </p>
+      </section>
 
       <section className="glass-card mt-3 p-3">
         <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">7 gün hareketli ortalama · kg</h2>
