@@ -41,10 +41,23 @@ class SessionTest {
 
     @Test
     fun `rest counts down to zero and never below`() {
-        assertEquals(90, Session.restRemainingSec(0, 0))
-        assertEquals(60, Session.restRemainingSec(0, 30_000))
-        assertEquals(0, Session.restRemainingSec(0, 90_000))
-        assertEquals(0, Session.restRemainingSec(0, 500_000))
+        assertEquals(90, Session.restRemainingSec(0, 0, 90))
+        assertEquals(60, Session.restRemainingSec(0, 30_000, 90))
+        assertEquals(0, Session.restRemainingSec(0, 90_000, 90))
+        assertEquals(0, Session.restRemainingSec(0, 500_000, 90))
+        assertEquals(30, Session.restRemainingSec(0, 90_000, 120))
+    }
+
+    @Test
+    fun `rest kind follows what comes next`() {
+        fun item(id: String, vararg muscles: String) = PlanItem(id, id, 2, null, primary = muscles.toList())
+        val leg = item("Leg_Extensions", "quadriceps")
+        assertEquals(Rest.SET, Rest.between(leg, leg))
+        assertEquals(Rest.MOVE, Rest.between(leg, item("Thigh_Abductor", "abductors")))
+        assertEquals(Rest.MOVE, Rest.between(item("Curl", "biceps"), item("Pushdown", "triceps")))
+        assertEquals(Rest.REGION, Rest.between(leg, item("Butterfly", "chest")))
+        assertEquals(Rest.REGION, Rest.between(item("Press", "shoulders"), item("Butterfly", "chest")))
+        assertEquals(Rest.MOVE, Rest.between(leg, item("Bilinmeyen")))
     }
 
     @Test

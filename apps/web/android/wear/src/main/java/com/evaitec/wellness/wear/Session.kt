@@ -20,6 +20,36 @@ data class PlanItem(
     fun targetKg(setNo: Int): Double? = kgs.getOrNull(setNo - 1) ?: kgs.lastOrNull() ?: lastKg
 }
 
+/** Dinlenmenin turu; suresi seans listesinin ustunden ayarlanir, buradaki yalniz varsayilan (sn). */
+enum class Rest(val label: String, val seconds: Int) {
+    SET("set", 90), MOVE("hareket", 90), REGION("bölge", 120);
+
+    companion object {
+        const val STEP = 10
+        val RANGE = 10..600
+
+        /** Telefondaki kas gruplari (lib/sessionLog.ts GROUP). */
+        private val REGIONS = listOf(
+            setOf("quadriceps", "hamstrings", "glutes", "calves", "abductors", "adductors", "hip flexors"),
+            setOf("lats", "middle back", "lower back", "traps", "neck"),
+            setOf("biceps", "triceps", "forearms"),
+        )
+
+        private fun region(item: PlanItem): Any? =
+            item.primary.firstOrNull()?.let { m -> REGIONS.firstOrNull { m in it } ?: m }
+
+        /** Biten setin hareketinden siradakine gecis. Kasi bilinmeyen hareket bolge degisimi sayilmaz. */
+        fun between(from: PlanItem, to: PlanItem): Rest {
+            val (a, b) = region(from) to region(to)
+            return when {
+                from.id == to.id -> SET
+                a == null || b == null || a == b -> MOVE
+                else -> REGION
+            }
+        }
+    }
+}
+
 /**
  * Seans sayaci: hangi hareket, kacinci set, bu setin kilosu ve tekrari. Saf - ekran/sensor/ag
  * yok, JUnit ile sinanir. Biten set sayisi hareket basina tutulur: harekete geri donunce
@@ -118,10 +148,9 @@ class Session(val plan: List<PlanItem>, saved: String = "") {
 
     companion object {
         const val REPS = 12
-        const val REST_SEC = 90
         const val KG_STEP = 2.5
 
-        fun restRemainingSec(startMs: Long, nowMs: Long, restSec: Int = REST_SEC): Int =
+        fun restRemainingSec(startMs: Long, nowMs: Long, restSec: Int): Int =
             (restSec - (nowMs - startMs) / 1000).toInt().coerceAtLeast(0)
     }
 }
