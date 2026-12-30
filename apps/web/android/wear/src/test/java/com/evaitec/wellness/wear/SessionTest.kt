@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.DayOfWeek
+import java.io.File
 
 class SessionTest {
 
@@ -31,6 +31,15 @@ class SessionTest {
     }
 
     @Test
+    fun `rep goes up holds and comes back, a circling move wraps`() {
+        assertEquals(0f, Rep.at(0f, loop = false), 1e-3f)
+        assertEquals(1f, Rep.at(1.7f, loop = false), 1e-3f)
+        assertEquals(0.5f, Rep.at(3f, loop = false), 1e-3f)
+        assertEquals(0f, Rep.at(Rep.SECONDS - 0.1f, loop = false), 1e-3f)
+        assertEquals(0.5f, Rep.at(3.9f, loop = true), 1e-3f)
+    }
+
+    @Test
     fun `rest counts down to zero and never below`() {
         assertEquals(90, Session.restRemainingSec(0, 0))
         assertEquals(60, Session.restRemainingSec(0, 30_000))
@@ -39,25 +48,79 @@ class SessionTest {
     }
 
     @Test
-    fun `fallback plan only on gym days`() {
-        assertEquals("Leg_Press", Session.fallbackPlan(DayOfWeek.MONDAY)?.first()?.id)
-        assertEquals("Barbell_Hip_Thrust", Session.fallbackPlan(DayOfWeek.WEDNESDAY)?.first()?.id)
-        assertEquals("Arnold_Dumbbell_Press", Session.fallbackPlan(DayOfWeek.FRIDAY)?.last()?.id)
-        assertNull(Session.fallbackPlan(DayOfWeek.TUESDAY))
-        assertNull(Session.fallbackPlan(DayOfWeek.SUNDAY))
-        assertTrue(Session.fallbackPlan(DayOfWeek.MONDAY)!!.all { it.sets == 2 })
+    fun `kg and reps changes carry to the next sets of the same exercise only`() {
+        val s = Session(plan)
+        s.addKg(2)
+        s.addReps(-2)
+        assertEquals(40.0, s.kg!!, 0.0)
+        s.next()
+        assertEquals(40.0, s.kg!!, 0.0)
+        assertEquals(10, s.reps)
+        s.next()
+        assertNull(s.kg)
+        assertEquals(12, s.reps)
+        s.addKg(-1)
+        assertNull(s.kg)
+        s.addKg(1)
+        assertEquals(2.5, s.kg!!, 0.0)
+        s.next()
+        assertNull(s.kg)
+        val ramp = Session(listOf(PlanItem("Row", "Row", 2, 35.0, listOf(25.0, 30.0))))
+        ramp.addKg(1)
+        ramp.next()
+        assertEquals(32.5, ramp.kg!!, 0.0)
+    }
+
+    @Test
+    fun `picking a muscle jumps and nothing is left behind`() {
+        val s = Session(
+            listOf(
+                PlanItem("Leg", "Leg", 2, null, primary = listOf("quadriceps"), secondary = listOf("glutes")),
+                PlanItem("Fly", "Fly", 1, null, primary = listOf("chest")),
+            ),
+        )
+        s.next()
+        assertTrue(s.selectMuscle("chest"))
+        assertEquals("Fly", s.current?.id)
+        s.next()
+        assertEquals("Leg", s.current?.id)
+        assertEquals(2, s.setNo)
+        assertTrue(s.selectMuscle("glutes"))
+        assertFalse(s.selectMuscle("neck"))
+        assertEquals("Leg", s.current?.id)
+    }
+
+    @Test
+    fun `reopened app continues where it stopped`() {
+        val s = Session(plan)
+        s.next(); s.next()
+        val again = Session(plan, s.progress())
+        assertEquals("Butterfly", again.current?.id)
+        assertEquals(2, again.doneSets)
+        assertEquals("Leg_Press", Session(plan, "bozuk,=,Leg_Press=x").current?.id)
+        assertTrue(Session(emptyList()).done)
+    }
+
+    @Test
+    fun `figure picks the side where the muscle shows`() {
+        val map = FigureMap(File("src/main/assets/figure/figure.json").readText())
+        assertEquals(FigureMap.BACK, map.sideOf(listOf("lats")))
+        assertEquals(FigureMap.FRONT, map.sideOf(listOf("chest")))
+        assertEquals(FigureMap.FRONT, map.sideOf(listOf("shoulders")))
+        assertEquals(FigureMap.FRONT, map.sideOf(emptyList()))
+        assertNull(map.boxOf(FigureMap.FRONT, listOf("lats")))
+        val one = map.boxOf(FigureMap.FRONT, listOf("chest"))!!
+        val both = map.boxOf(FigureMap.FRONT, listOf("chest", "quadriceps"))!!
+        assertTrue(both.bottom > one.bottom && both.top == one.top)
     }
 
     @Test
     fun `ramp sets weight per set and extends set count`() {
         val ramp = PlanItem("Row", "Row", sets = 2, lastKg = 35.0, kgs = listOf(25.0, 30.0, 35.0))
-        assertTrue(ramp.isRamp)
         assertEquals(3, ramp.totalSets)
         assertEquals(25.0, ramp.targetKg(1)!!, 0.0)
         assertEquals(35.0, ramp.targetKg(3)!!, 0.0)
         assertEquals(35.0, ramp.targetKg(4)!!, 0.0)
-        val flat = PlanItem("Leg", "Leg", sets = 2, lastKg = 40.0, kgs = listOf(40.0, 40.0))
-        assertFalse(flat.isRamp)
         assertEquals(40.0, PlanItem("x", "x", 2, 40.0).targetKg(2)!!, 0.0)
     }
 

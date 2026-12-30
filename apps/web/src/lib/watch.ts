@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 
 import { db, type ExerciseSet, type Workout } from './db'
+import { musclesFor } from './sessionLog'
 import { recordMetrics, upsertWorkout } from './store'
 
 /** Saat sadece yeni bir kaynak: yeni tablo/sema yok, recordMetrics ayni yoldan yaziyor. */
@@ -139,25 +140,33 @@ export function watchSetId(date: string, exerciseId: string, setNo: number): str
 }
 
 /**
- * Setleri gunun seansina ekler. POST /api/workouts `sets` TAM liste (eksik set silinir),
- * o yuzden once yerel seansin setleri okunur, uzerine yazilir, hepsi birden gider.
+ * Setleri gunun direnc seansina ekler, onay beklemez: Dean saatte her sete kendisi basiyor.
+ * Telefonda acilmis seans varsa ona yazilir (ayni hareketin ayni seti ikinci kez sayilmaz).
+ * POST /api/workouts `sets` TAM liste (eksik set silinir), o yuzden mevcut setler korunur.
  */
+export function mergeWatchSets(date: string, day: Workout[], sets: WatchSet[]): Workout {
+  const sessions = day.filter((w) => w.type === 'resistance')
+  const existing = sessions.find((w) => (w.sets ?? []).length > 0) ?? sessions[0]
+  const key = (s: { exercise_id: string; set_no: number }): string => `${s.exercise_id}|${s.set_no}`
+  const merged = new Map<string, ExerciseSet>((existing?.sets ?? []).map((s) => [key(s), s]))
+  for (const { date: _date, ...set } of sets) {
+    merged.set(key(set), { ...set, id: merged.get(key(set))?.id ?? watchSetId(date, set.exercise_id, set.set_no) })
+  }
+  const all = [...merged.values()]
+  return {
+    ...(existing ?? { id: watchWorkoutId(date), date, type: 'resistance', notes: 'Saatten' }),
+    sets: all,
+    sets_total: all.length,
+    reps_total: all.reduce((sum, s) => sum + (s.reps ?? 0), 0),
+    muscle_groups: musclesFor([...new Set(all.map((s) => s.exercise_id))]),
+    needs_review: false,
+  }
+}
+
 export async function recordWatchSets(sets: WatchSet[]): Promise<void> {
-  const byDate = new Map<string, WatchSet[]>()
-  for (const s of sets) byDate.set(s.date, [...(byDate.get(s.date) ?? []), s])
-  for (const [date, daySets] of byDate) {
-    const id = watchWorkoutId(date)
-    const existing = await db.workout.get(id)
-    const merged = new Map<string, ExerciseSet>((existing?.sets ?? []).map((s) => [s.id, s]))
-    for (const s of daySets) {
-      const setId = watchSetId(date, s.exercise_id, s.set_no)
-      merged.set(setId, { id: setId, exercise_id: s.exercise_id, set_no: s.set_no, weight_kg: s.weight_kg, reps: s.reps, done_at: s.done_at })
-    }
-    const workout: Workout = {
-      ...(existing ?? { id, date, type: 'resistance', muscle_groups: [], notes: 'Saatten', needs_review: true }),
-      sets: [...merged.values()],
-    }
-    await upsertWorkout(workout)
+  for (const date of new Set(sets.map((s) => s.date))) {
+    const day = await db.workout.where('date').equals(date).toArray()
+    await upsertWorkout(mergeWatchSets(date, day, sets.filter((s) => s.date === date)))
   }
 }
 

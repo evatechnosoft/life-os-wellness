@@ -32,8 +32,10 @@ describe('buildWatchSummary', () => {
       ],
       goals: { ...DEFAULT_GOALS, protein_g: 150, kcal_week_max: 1900 },
       planDay: { weekday: 1, day_type: 'lift', exercises: [{ id: 'Leg_Press', sets: 2 }, { id: 'Nope' }] },
+      weekPlan: { 2: { weekday: 2, day_type: 'swim' }, 3: { weekday: 3, day_type: 'lift', exercises: [{ id: 'Nope' }] } },
       workouts: [workout('2026-09-28', 'Leg_Press', 30), workout('2026-10-02', 'Leg_Press', 35)],
     })
+    const nope = { id: 'Nope', name: 'Nope', sets: 2, last_kg: null, last_kgs: [], last_reps: null, primary: [], secondary: [] }
     expect(s).toEqual({
       date: '2026-10-05',
       protein_g: 63,
@@ -43,9 +45,13 @@ describe('buildWatchSummary', () => {
       weight_delta7: -0.4,
       steps: 6382,
       plan: [
-        { id: 'Leg_Press', name: 'Leg press', sets: 2, last_kg: 35, last_kgs: [35] },
-        { id: 'Nope', name: 'Nope', sets: 2, last_kg: null, last_kgs: [] },
+        {
+          id: 'Leg_Press', name: 'Leg press', sets: 2, last_kg: 35, last_kgs: [35], last_reps: 12,
+          primary: ['quadriceps'], secondary: ['calves', 'glutes', 'hamstrings'],
+        },
+        nope,
       ],
+      week: { 3: [nope] },
     })
   })
 
@@ -57,6 +63,7 @@ describe('buildWatchSummary', () => {
       logs7: [],
       goals: DEFAULT_GOALS,
       planDay: { weekday: 2, day_type: 'swim', exercises: [{ id: 'Leg_Press' }] },
+      weekPlan: {},
       workouts: [],
     })
     expect(s.protein_g).toBeNull()

@@ -2,6 +2,7 @@ package com.evaitec.wellness.wear
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
 /**
  * Telefonun /wellness/summary yoluna yazdigi ozet. Uretici: apps/web/src/lib/watchSummary.ts.
@@ -16,20 +17,19 @@ data class Summary(
     val weightDelta7: Double?,
     val steps: Int?,
     val plan: List<PlanItem>,
+    /** JS haftagunu (0 = pazar) -> hareketler. */
+    val week: Map<Int, List<PlanItem>> = emptyMap(),
 ) {
+    /** Bugunun ozeti geldiyse onun plani (gunluk hareket degisimi icinde), gelmediyse haftalik plandan. */
+    fun planFor(today: LocalDate): List<PlanItem>? =
+        (plan.takeIf { date == today.toString() && it.isNotEmpty() } ?: week[today.dayOfWeek.value % 7])
+            ?.takeIf { it.isNotEmpty() }
+
     companion object {
         /** Bozuk JSON -> null; eksik alan -> o alan null. */
         fun parse(json: String): Summary? {
             val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
-            val planArr = o.optJSONArray("plan") ?: JSONArray()
-            val plan = (0 until planArr.length()).mapNotNull { i ->
-                val p = planArr.optJSONObject(i) ?: return@mapNotNull null
-                val id = p.optString("id", "")
-                if (id.isEmpty()) return@mapNotNull null
-                val kgArr = p.optJSONArray("last_kgs") ?: JSONArray()
-                val kgs = (0 until kgArr.length()).mapNotNull { k -> kgArr.optDouble(k).takeUnless { it.isNaN() } }
-                PlanItem(id, p.optString("name", id), p.optInt("sets", 2).coerceAtLeast(1), p.dbl("last_kg"), kgs)
-            }
+            val week = o.optJSONObject("week")
             return Summary(
                 date = o.str("date"),
                 proteinG = o.int("protein_g"),
@@ -38,9 +38,32 @@ data class Summary(
                 kcalMax = o.int("kcal_max"),
                 weightDelta7 = o.dbl("weight_delta7"),
                 steps = o.int("steps"),
-                plan = plan,
+                plan = items(o.optJSONArray("plan")),
+                week = week?.keys()?.asSequence()?.mapNotNull { k ->
+                    k.toIntOrNull()?.let { it to items(week.optJSONArray(k)) }
+                }?.toMap().orEmpty(),
             )
         }
+
+        private fun items(arr: JSONArray?): List<PlanItem> = (0 until (arr?.length() ?: 0)).mapNotNull { i ->
+            val p = arr?.optJSONObject(i) ?: return@mapNotNull null
+            val id = p.optString("id", "")
+            if (id.isEmpty()) return@mapNotNull null
+            val kgArr = p.optJSONArray("last_kgs") ?: JSONArray()
+            PlanItem(
+                id = id,
+                name = p.optString("name", id),
+                sets = p.optInt("sets", 2).coerceAtLeast(1),
+                lastKg = p.dbl("last_kg"),
+                kgs = (0 until kgArr.length()).mapNotNull { k -> kgArr.optDouble(k).takeUnless { it.isNaN() } },
+                reps = p.int("last_reps")?.takeIf { it > 0 } ?: Session.REPS,
+                primary = p.strings("primary"),
+                secondary = p.strings("secondary"),
+            )
+        }
+
+        private fun JSONObject.strings(k: String): List<String> =
+            optJSONArray(k)?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty()
 
         private fun JSONObject.str(k: String): String? = if (isNull(k)) null else optString(k)
         private fun JSONObject.int(k: String): Int? = if (isNull(k)) null else runCatching { getInt(k) }.getOrNull()

@@ -473,6 +473,7 @@ Başlangıç: seans sırasında set sayacı + nabız + "gönder" geri bildirimi;
 
 **Ekranlar** (yuvarlak ekran, büyük rakam, tek ekranda ≤ 3 bilgi; döner çerçeve/kaydırma ile geçiş; Compose yok, mevcut View yığını):
 1. **Seans** (açılışta, direnç günü): hareket adı · `set 1/2` · hedef `kg × tekrar` (plan + geçen sefer) · büyük nabız.
+   (30 Ara 2026, 0.48.0: seans ekranı yalnız figür; geri tuşu = set bitti, dokun = bilgi, bezel = hareketi sar. Ayrıntı: MainActivity.kt başlığı.)
    Tek büyük düğme "Set bitti" → titreşim + 90 sn dinlenme geri sayımı (bitince titreşim). Setler DataClient ile telefona →
    outbox → `/api/workouts` `sets[]`. Sohbetten set yazma yükünü kaldırır.
 2. **Özet** (diğer günler açılış): bugün protein `x / 150 g` halkası · 7-gün kcal ort. (1900 üstü renkli) · 7-gün kilo farkı · adım.

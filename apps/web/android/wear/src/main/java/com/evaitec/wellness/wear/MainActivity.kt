@@ -12,16 +12,16 @@ import android.graphics.Matrix
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.GestureDetector
+import android.view.InputDevice
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -58,8 +58,10 @@ import kotlin.math.abs
 /**
  * Giris ekrani + uc sayfa (docs/PLAN-WEAR.md S-next, Dean 14 Eki):
  *  0 Giris   - yuvarlak dugmeler: Seans · Gun · Yuruyus · ayarlar (alttan cekmece). Acilis hep burasi.
- *  1 Seans   - hareket · rampa · set n/N · hedef kg x 12 · toplam set · nabiz · Gec / Set bitti / Dur
- *             (sola kaydir = sonraki hareket, saga = onceki; Set bitti = titresim + 90 sn dinlenme, set telefona)
+ *  1 Seans   - yalniz figur, siradaki kasa yaklasir (Dean 30 Ara: yazi ve - / + yok). Geri tusu = set bitti.
+ *             Dokun = bilgi (set, kg x tekrar, nabiz; bezel sari degeri degistirir); basili tut = tam boy, orada
+ *             kasa dokun = o kasin hareketi; sola/saga kaydir = sonraki/onceki; yukari/asagi kaydir = gunun
+ *             listesi; bezel ve oynat dugmesi = hareketi yapan figur
  *  2 Gun     - protein / hedef, 7-gun kcal ort., 7-gun kilo farki, adim (telefonun yazdigi /wellness/summary)
  *  3 Yuruyus - sure + nabiz bolgesi; kayit Samsung'dan gelir, burada yalniz takip (cift kayit olmasin)
  *  Cekmece   - eski teknik satirlar: ham bpm, durum, ornek araligi, gonder, guncelle, yetenekler
@@ -76,17 +78,28 @@ class MainActivity : Activity() {
     private lateinit var gestures: GestureDetector
 
     // Seans
-    private lateinit var exerciseView: TextView
+    private lateinit var figure: MuscleView
+    private lateinit var motion: MotionView
     private lateinit var setView: TextView
-    private lateinit var rampView: TextView
-    private lateinit var totalView: TextView
-    private lateinit var skipButton: TextView
-    private lateinit var stopButton: TextView
+    private lateinit var exerciseView: TextView
+    private lateinit var noteView: TextView
+    private lateinit var info: View
+    private lateinit var ring: SetRing
     private lateinit var sessionBpmView: TextView
-    private lateinit var restView: TextView
-    private lateinit var setButton: TextView
+    private lateinit var kgView: TextView
+    private lateinit var repsView: TextView
+    private lateinit var playButton: TextView
     private lateinit var seansButton: TextView
+    private lateinit var list: ScrollView
     private var session: Session? = null
+    private var sessionDate: LocalDate? = null
+    private var mode = Mode.MUSCLE
+    private var editReps = false
+    private var figureJob: Job? = null
+    private var motionJob: Job? = null
+    private var infoJob: Job? = null
+    private var lastTouchAt = 0L
+    private var lastSetAt = 0L
     private var restJob: Job? = null
 
     // Gun
@@ -123,16 +136,33 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(buildUi())
         gestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onLongPress(e: MotionEvent) {
+                if (pages.displayedChild == PAGE_SEANS && !listOpen && !drawerOpen && session?.done == false && mode != Mode.BODY) {
+                    vibrate(40)
+                    setMode(Mode.BODY)
+                }
+            }
+
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
                 val dx = e2.x - (e1?.x ?: return false)
                 val dy = e2.y - e1.y
                 // Cekmece: asagi kaydir kapatir; giriste yukari kaydir acar.
                 if (abs(dy) > abs(dx) && abs(dy) > FLING_PX) {
+                    if (pages.displayedChild == PAGE_SEANS && !drawerOpen) {
+                        if (!listOpen) openList() else if (dy > 0 && listWasAtTop) closeList()
+                        return true
+                    }
                     if (drawerOpen && dy > 0) { closeDrawer(); return true }
                     if (!drawerOpen && dy < 0 && pages.displayedChild == PAGE_HOME) { openDrawer(); return true }
                     return false
                 }
                 if (drawerOpen || abs(dx) < FLING_PX || pages.displayedChild == PAGE_HOME) return false
+                if (listOpen) { closeList(); return true }
+                // Tam boy figurde kaydirmak onu cevirir.
+                if (pages.displayedChild == PAGE_SEANS && mode == Mode.BODY) {
+                    drawFigure(if (figure.side == FigureMap.FRONT) FigureMap.BACK else FigureMap.FRONT)
+                    return true
+                }
                 // Seansta sola = sonraki hareket, saga = onceki; diger sayfalarda giris ekranina doner.
                 if (pages.displayedChild == PAGE_SEANS && session != null) {
                     moveExercise(forward = dx < 0)
@@ -152,8 +182,28 @@ class MainActivity : Activity() {
 
     /** Kaydirma tum sayfalarda; ScrollView dikeyi yutar, fling buradan gecer. */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        lastTouchAt = System.currentTimeMillis()
+        if (ev.action == MotionEvent.ACTION_DOWN) listWasAtTop = !list.canScrollVertically(-1)
         gestures.onTouchEvent(ev)
         return super.dispatchTouchEvent(ev)
+    }
+
+    /** Bezel: listede kaydirir, bilgi acikken kg/tekrar, degilse hareketi ileri geri oynatir. Saat yonu = ileri. */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (ev.action != MotionEvent.ACTION_SCROLL || !ev.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER) ||
+            pages.displayedChild != PAGE_SEANS || drawerOpen
+        ) return super.dispatchGenericMotionEvent(ev)
+        val turn = -ev.getAxisValue(MotionEvent.AXIS_SCROLL)
+        if (listOpen) {
+            list.smoothScrollBy(0, (turn * dp(48)).toInt())
+        } else if (info.visibility == View.VISIBLE) {
+            change(if (turn > 0) 1 else -1)
+        } else if (motion.ready && session?.done == false) {
+            if (mode != Mode.MOTION) setMode(Mode.MOTION)
+            motion.scrub(turn / DETENTS_PER_REP)
+            playButton.text = PLAY
+        }
+        return true
     }
 
     override fun onResume() {
@@ -173,6 +223,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         measure.stop()
+        motion.pause()
+        playButton.text = PLAY
         super.onPause()
     }
 
@@ -184,15 +236,16 @@ class MainActivity : Activity() {
 
     // ---- Ozet + plan -------------------------------------------------------------------
 
-    /** Ozet telefondan geldiyse onu, yoksa yedek plani kullanir. Acilis hep giris ekrani. */
+    /** Plan telefonun yazdigi ozetten. Acilis hep giris ekrani; gun icinde kapanan seans kaldigi setten surer. */
     private suspend fun loadSummary() {
         val summary = sender.readSummary()
         val today = LocalDate.now()
-        val plan = summary?.plan?.takeIf { it.isNotEmpty() && summary.date == today.toString() }
-            ?: Session.fallbackPlan(today.dayOfWeek)
-        if (session == null && plan != null) {
-            session = Session(plan)
-            renderSession()
+        val plan = summary?.planFor(today)
+        val same = sessionDate == today && session?.plan?.map { it.id } == plan?.map { it.id }
+        if (!same && (plan != null || sessionDate != today)) {
+            session = plan?.let { Session(it, prefs.getString(today.toString(), "").orEmpty()) }
+            sessionDate = today
+            openExercise()
         }
         renderSummary(summary)
         seansButton.alpha = if (session == null) 0.35f else 1f
@@ -216,104 +269,221 @@ class MainActivity : Activity() {
 
     // ---- Seans ------------------------------------------------------------------------
 
+    /** MUSCLE: calisan kasa yakin · BODY: tam boy, gunun durumu · MOTION: hareketi yapan figur. */
+    private enum class Mode { MUSCLE, BODY, MOTION }
+
+    private val prefs by lazy { getSharedPreferences("session", MODE_PRIVATE) }
+
+    /** Yeni hareket: figur kasina yaklasir, hareket kareleri arkada hazirlanir. */
+    private fun openExercise() {
+        editReps = false
+        motion.clear()
+        motionJob?.cancel()
+        setMode(if (session?.done == false) Mode.MUSCLE else Mode.BODY)
+        val id = session?.current?.id ?: return
+        motionJob = scope.launch { motion.load(id); renderSession() }
+    }
+
+    private fun setMode(next: Mode) {
+        mode = next
+        if (next != Mode.MOTION) motion.pause()
+        hideInfo()
+        renderSession()
+        if (next != Mode.MOTION) drawFigure()
+    }
+
     private fun renderSession() {
+        val ses = session
+        val cur = ses?.current
+        setView.text = when {
+            ses == null -> "Bugün plan yok"
+            cur == null -> "Seans bitti"
+            else -> "set ${ses.setNo}/${maxOf(cur.totalSets, ses.setNo)}"
+        }
+        exerciseView.text = cur?.name.orEmpty()
+        noteView.text = ses?.let { "toplam ${it.doneSets}/${it.totalSets} set" }.orEmpty()
+        kgView.text = ses?.kg?.let { "${kg(it)} kg" } ?: "— kg"
+        repsView.text = "× ${ses?.reps ?: 0}"
+        kgView.setTextColor(if (editReps) Color.WHITE else YELLOW)
+        repsView.setTextColor(if (editReps) YELLOW else Color.WHITE)
+        listOf(kgView, repsView).forEach { it.visibility = if (cur == null) View.GONE else View.VISIBLE }
+        ring.sets(ses?.setNo?.minus(1) ?: 0, if (cur == null || mode == Mode.BODY) 0 else maxOf(cur.totalSets, ses.setNo))
+        playButton.text = if (motion.playing) PAUSE else PLAY
+        playButton.visibility = if (motion.ready && mode != Mode.BODY && cur != null) View.VISIBLE else View.GONE
+        motion.visibility = if (mode == Mode.MOTION) View.VISIBLE else View.GONE
+        if (cur == null) showInfo(forMs = null)
+    }
+
+    /** Figurun ustune bilgi; [forMs] sonra kendi kapanir. */
+    private fun showInfo(forMs: Long? = INFO_MS) {
+        infoJob?.cancel()
+        info.visibility = View.VISIBLE
+        if (forMs != null) infoJob = scope.launch { delay(forMs); hideInfo() }
+    }
+
+    private fun hideInfo() {
+        infoJob?.cancel()
+        info.visibility = View.GONE
+        editReps = false
+    }
+
+    /** Yakinda: calisan kirmizi, yardimci turuncu. Tam boyda: yapilan kirmizi, kalan yesil, siradaki mavi. */
+    private fun drawFigure(side: String? = null) {
+        val ses = session
+        val cur = ses?.current
+        val tints = LinkedHashMap<String, Int>()
+        if (mode == Mode.MUSCLE && cur != null) {
+            cur.secondary.forEach { tints[it] = NEON_ORANGE }
+            cur.primary.forEach { tints[it] = NEON_RED }
+        } else if (ses != null) {
+            ses.plan.forEach { p -> p.primary.forEach { tints[it] = NEON_GREEN } }
+            ses.plan.forEachIndexed { i, p -> if (ses.doneSetsOf(i) > 0) p.primary.forEach { tints[it] = NEON_RED } }
+            cur?.primary?.forEach { tints[it] = NEON_BLUE }
+        }
+        val focus = if (mode == Mode.MUSCLE) cur?.primary.orEmpty() else emptyList()
+        figureJob?.cancel()
+        figureJob = scope.launch {
+            figure.show(side ?: figure.map.sideOf(cur?.primary.orEmpty()), tints, focus)
+        }
+    }
+
+    /** Yakindayken bilgiyi acar; tam boyda dokunulan kasin hareketine gider, bosa dokununca geri yaklasir. */
+    private fun tapFigure(muscle: String?) {
         val ses = session ?: return
-        val cur = ses.current
-        if (cur == null) {
-            exerciseView.text = "Seans bitti"
-            rampView.visibility = View.GONE
-            setView.text = "sağa kaydır: son harekete dön"
-            totalView.text = "${ses.doneSets}/${ses.totalSets} set yapıldı"
-            listOf(setButton, skipButton, stopButton).forEach { it.visibility = View.GONE }
+        if (mode == Mode.MUSCLE) {
+            showInfo()
+            renderSession()
             return
         }
-        exerciseView.text = cur.name
-        rampView.text = if (cur.isRamp) rampLine(cur.kgs, ses.setNo) else ""
-        rampView.visibility = if (cur.isRamp) View.VISIBLE else View.GONE
-        setView.text = "set ${ses.setNo}/${cur.totalSets} · " +
-            (cur.targetKg(ses.setNo)?.let { "${kg(it)} kg × " } ?: "") + "${Session.REPS}"
-        totalView.text = "toplam ${ses.doneSets}/${ses.totalSets} set"
-        listOf(setButton, skipButton, stopButton).forEach { it.visibility = View.VISIBLE }
-    }
-
-    /** "25 › 30 › 35": bu setin kilosu sari ve kalin, digerleri gri. */
-    private fun rampLine(kgs: List<Double>, setNo: Int): CharSequence {
-        val out = SpannableStringBuilder("rampa ")
-        kgs.forEachIndexed { i, v ->
-            if (i > 0) out.append(" › ")
-            val start = out.length
-            out.append(kg(v))
-            val now = i == (setNo - 1).coerceAtMost(kgs.size - 1)
-            out.setSpan(ForegroundColorSpan(if (now) YELLOW else GRAY), start, out.length, 0)
-            if (now) out.setSpan(StyleSpan(Typeface.BOLD), start, out.length, 0)
+        if (muscle == null || !ses.selectMuscle(muscle)) {
+            if (!ses.done) setMode(Mode.MUSCLE)
+            return
         }
-        return out
+        vibrate(40)
+        openExercise()
     }
 
-    private fun kg(v: Double): String = if (v % 1.0 == 0.0) "%.0f".format(v) else "%.1f".format(v)
+    private fun togglePlay() {
+        if (!motion.ready) return
+        if (mode != Mode.MOTION) setMode(Mode.MOTION)
+        if (motion.playing) motion.pause() else motion.play()
+        playButton.text = if (motion.playing) PAUSE else PLAY
+    }
 
-    /** Sola kaydir / Gec: hareket set sayilmadan atlanir. Saga kaydir: onceki hareket. */
+    private fun change(steps: Int) {
+        val ses = session ?: return
+        if (editReps) ses.addReps(steps) else ses.addKg(steps)
+        vibrate(20)
+        showInfo()
+        renderSession()
+    }
+
+    private fun kg(v: Double): String = if (v % 1.0 == 0.0) "%.0f".format(v) else "%.1f".format(TR, v)
+
+    // Gunun listesi: figurun ustune alttan gelir.
+    private var listOpen = false
+    private var listWasAtTop = true
+
+    private fun openList() {
+        val ses = session ?: return
+        val column = list.getChildAt(0) as LinearLayout
+        column.removeAllViews()
+        line(column, "Bugün · ${ses.doneSets}/${ses.totalSets} set", sizeSp = 13f, bold = true)
+        ses.plan.forEachIndexed { i, item ->
+            val sets = ses.doneSetsOf(i)
+            val color = when { i == ses.index -> LIST_NOW; sets >= item.totalSets -> LIST_DONE; else -> DARK }
+            val label = "${item.name}\n$sets/${item.totalSets} set" + (item.lastKg?.let { " · ${kg(it)} kg" } ?: "")
+            pill(column, label, color) { ses.select(i); closeList(); openExercise() }.apply {
+                maxLines = 3
+                setPadding(dp(12), 0, dp(12), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                layoutParams.height = dp(56)
+            }
+        }
+        // Yan tus "son uygulamalar"a ayarliysa set buradan da biter.
+        if (!ses.done) pill(column, "Set bitti", GREEN) { closeList(); finishSet() }
+        pill(column, "Ana ekran", DARK) { show(PAGE_HOME) }
+        lateinit var stop: TextView
+        stop = pill(column, "Seansı bitir", RED) { stopSession(stop) }
+        list.scrollTo(0, 0)
+        listOpen = true
+        list.visibility = View.VISIBLE
+        list.translationY = pages.height.toFloat()
+        list.animate().translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).withEndAction(null).start()
+        syncBack()
+    }
+
+    private fun closeList() {
+        if (!listOpen) return
+        listOpen = false
+        list.animate().translationY(pages.height.toFloat()).setDuration(200)
+            .withEndAction { list.visibility = View.GONE }.start()
+        syncBack()
+    }
+
+    /** Sola kaydir: hareket set sayilmadan atlanir. Saga kaydir: onceki hareket. */
     private fun moveExercise(forward: Boolean) {
         val ses = session ?: return
         if (forward) ses.skip() else ses.previous()
-        restJob?.cancel()
-        restView.text = ""
-        setButton.isEnabled = true
-        setButton.alpha = 1f
+        endRest()
         vibrate(60)
-        renderSession()
+        openExercise()
     }
 
     /** Durdur iki dokunus ister: yanlislikla biten seans geri gelmesin diye. */
     private var stopArmedAt = 0L
 
-    private fun stopSession() {
+    private fun stopSession(button: TextView) {
         val now = System.currentTimeMillis()
         if (now - stopArmedAt > STOP_CONFIRM_MS) {
             stopArmedAt = now
-            stopButton.text = "Emin?"
-            scope.launch { delay(STOP_CONFIRM_MS); stopButton.text = "Dur" }
+            button.text = "Emin misin?"
+            scope.launch { delay(STOP_CONFIRM_MS); button.text = "Seansı bitir" }
             return
         }
         stopArmedAt = 0L
-        stopButton.text = "Dur"
         session?.stop()
-        restJob?.cancel()
-        restView.text = ""
+        endRest()
         vibrate(300)
-        renderSession()
+        closeList()
+        openExercise()
     }
 
     private fun finishSet() {
         val ses = session ?: return
         val cur = ses.current ?: return
         vibrate(200)
-        val setNo = ses.setNo
+        val (setNo, reps, kg) = Triple(ses.setNo, ses.reps, ses.kg)
         scope.launch {
-            sender.sendSet(cur.id, setNo, Session.REPS, cur.targetKg(setNo))
-                .onFailure { restView.text = "Gönderilemedi: ${it.message}" }
+            sender.sendSet(cur.id, setNo, reps, kg).onFailure { noteView.text = "Gönderilemedi: ${it.message}" }
         }
         ses.next()
-        renderSession()
-        startRest()
+        prefs.edit().clear().putString(sessionDate.toString(), ses.progress()).apply()
+        lastSetAt = System.currentTimeMillis()
+        if (ses.current === cur) setMode(Mode.MUSCLE) else openExercise()
+        if (ses.done) endRest() else startRest()
+        // Sirada ne var: kisa gorunur, sonra yine yalniz figur.
+        if (!ses.done) showInfo(NEXT_MS)
     }
 
+    /** Dinlenme kenardaki halkada akar; bitince titrer. */
     private fun startRest() {
         restJob?.cancel()
-        setButton.isEnabled = false
-        setButton.alpha = 0.4f
         val start = System.currentTimeMillis()
         restJob = scope.launch {
             while (true) {
                 val left = Session.restRemainingSec(start, System.currentTimeMillis())
-                restView.text = if (left > 0) "dinlen $left s" else "hazır"
+                ring.rest = left / Session.REST_SEC.toFloat()
                 if (left <= 0) break
                 delay(1000)
             }
             vibrate(400)
-            setButton.isEnabled = true
-            setButton.alpha = 1f
         }
+    }
+
+    private fun endRest() {
+        restJob?.cancel()
+        ring.rest = 0f
     }
 
     private fun vibrate(ms: Long) {
@@ -453,18 +623,7 @@ class MainActivity : Activity() {
             circle(r2, "Yürüyüş", ORANGE, 60) { show(PAGE_WALK) }
             circle(r2, "⚙", DARK, 40) { openDrawer() }
         })
-        pages.addView(page(top = 26, bottom = 20) { c ->
-            exerciseView = line(c, "Bugün plan yok", sizeSp = 15f, color = CYAN, bold = true)
-            rampView = line(c, "", sizeSp = 12f)
-            setView = line(c, "", sizeSp = 14f, bold = true)
-            totalView = line(c, "", sizeSp = 11f, color = GRAY)
-            sessionBpmView = line(c, "—", sizeSp = 24f, bold = true)
-            val r = row(c)
-            skipButton = circle(r, "Geç", DARK, 42) { moveExercise(forward = true) }
-            setButton = circle(r, "Set\nbitti", GREEN, 66) { finishSet() }
-            stopButton = circle(r, "Dur", RED, 42) { stopSession() }
-            restView = line(c, "", color = YELLOW)
-        })
+        pages.addView(sessionPage())
         pages.addView(page { c ->
             shimmer(line(c, "Gün", sizeSp = 20f, bold = true))
             summaryViews = List(4) { line(c, "", sizeSp = 16f) }
@@ -493,6 +652,7 @@ class MainActivity : Activity() {
             otaView = line(c, "", sizeSp = 11f)
             capsView = line(c, "yetenekler okunuyor…", sizeSp = 10f, color = GRAY)
             line(c, versionLabel(), sizeSp = 10f, color = GRAY)
+            line(c, "Figür: Écorché, BodyParts3D, Z-Anatomy · CC BY-SA 4.0", sizeSp = 9f, color = GRAY)
             pill(c, "Kapat", DARK) { closeDrawer() }
         }.apply {
             background = GradientDrawable().apply {
@@ -510,11 +670,66 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun sessionPage(): FrameLayout = FrameLayout(this).apply {
+        val root = this
+        figure = MuscleView(context).also { it.onTap = ::tapFigure }
+        motion = MotionView(context).apply { setOnClickListener { setMode(Mode.MUSCLE) } }
+        addView(figure, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        addView(motion, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        fun column(gravityAt: Int, colors: IntArray) = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors)
+            root.addView(this, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, gravityAt))
+        }
+        ring = SetRing(context)
+        addView(ring, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(30), 0, dp(30), dp(14))
+            setBackgroundColor(0x99000000.toInt())
+        }
+        info = card
+        setView = line(card, "", sizeSp = 15f, bold = true)
+        exerciseView = line(card, "", sizeSp = 12f, color = CYAN, bold = true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+        val load = row(card)
+        fun value(edits: Boolean) = line(load, "", sizeSp = 17f, bold = true).apply {
+            layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, dp(40))
+            setPadding(dp(8), 0, dp(8), 0)
+            setOnClickListener { editReps = edits; showInfo(); renderSession() }
+        }
+        kgView = value(edits = false)
+        repsView = value(edits = true)
+        sessionBpmView = line(card, "", sizeSp = 14f, bold = true)
+        noteView = line(card, "", sizeSp = 10f, color = LIGHT).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
+        card.setOnClickListener { if (session?.done == false) hideInfo() }
+        card.visibility = View.GONE
+        addView(card, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        // Gorunen daire kucuk, dokunma alani buyuk.
+        playButton = tappable(PLAY, 0x9937474F.toInt(), GradientDrawable.OVAL, 11f) { togglePlay() }.apply {
+            background = InsetDrawable(background, dp(9))
+            contentDescription = "Hareketi oynat ya da durdur"
+        }
+        addView(playButton, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+
+        list = page(top = 24, bottom = 40) {}.apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+        addView(list, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    }
+
     // ---- Gezinme: giris ekrani + alttan cekilen ayarlar ----------------------------------
 
     private fun show(index: Int) {
         pages.displayedChild = index
         if (index == PAGE_HOME) popIn()
+        if (index == PAGE_SEANS) figure.approach()
+        if (index != PAGE_SEANS) { closeList(); motion.pause() }
         syncBack()
     }
 
@@ -560,8 +775,17 @@ class MainActivity : Activity() {
     /** Geri: once cekmece, sonra giris ekrani; giristeyken sistem uygulamayi kapatir. */
     private fun handleBack(): Boolean = when {
         drawerOpen -> { closeDrawer(); true }
+        listOpen -> { closeList(); true }
+        pages.displayedChild == PAGE_SEANS && mode == Mode.BODY && session?.done == false -> { setMode(Mode.MUSCLE); true }
+        pages.displayedChild == PAGE_SEANS && session?.done == false -> { backFinishesSet(); true }
         pages.displayedChild != PAGE_HOME -> { show(PAGE_HOME); true }
         else -> false
+    }
+
+    /** Seansta geri tusu seti bitirir. Parmak hareketinden gelen geri ve arka arkaya basis set saymaz. */
+    private fun backFinishesSet() {
+        val now = System.currentTimeMillis()
+        if (now - lastTouchAt > TOUCH_BACK_MS && now - lastSetAt > DOUBLE_SET_MS) finishSet()
     }
 
     // API 36 hedefinde onBackPressed cagrilmiyor (ongorulu geri); 33+ icin callback.
@@ -693,6 +917,14 @@ class MainActivity : Activity() {
         const val MAX_SAMPLES = 8
         const val FLING_PX = 80f
         const val STOP_CONFIRM_MS = 3000L
+        /** Yarim bezel turu (12 tik) hareketi bastan sona goturur. */
+        const val DETENTS_PER_REP = 12f
+        const val INFO_MS = 7000L
+        const val NEXT_MS = 3000L
+        const val TOUCH_BACK_MS = 500L
+        const val DOUBLE_SET_MS = 5000L
+        const val PLAY = "\u25B6\uFE0E"
+        const val PAUSE = "\u275A\u275A"
         const val PAGE_HOME = 0
         const val PAGE_SEANS = 1
         const val PAGE_GUN = 2
@@ -703,6 +935,14 @@ class MainActivity : Activity() {
         const val ORANGE = 0xFFE65100.toInt()
         const val RED = 0xFFC62828.toInt()
         const val DARK = 0xFF37474F.toInt()
+        const val LIGHT = 0xFFCFD8DC.toInt()
+        const val LIST_NOW = 0xFF1565C0.toInt()
+        const val LIST_DONE = 0xFF8E1F28.toInt()
+        // Telefondaki varsayilan kas renkleri (lib/muscleColors.ts).
+        const val NEON_RED = 0xFFFF2D3F.toInt()
+        const val NEON_ORANGE = 0xFFFF8A00.toInt()
+        const val NEON_GREEN = 0xFF2BFF4E.toInt()
+        const val NEON_BLUE = 0xFF1EA7FF.toInt()
         const val GRAY = 0xFF9E9E9E.toInt()
         const val CYAN = 0xFF4DD0E1.toInt()
         const val MAGENTA = 0xFFF06292.toInt()
