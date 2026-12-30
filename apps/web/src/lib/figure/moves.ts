@@ -206,6 +206,29 @@ const LEG_PRESS_SEAT: Prop[] = [
 /** Avuclar once kendine bakar, dambiller yana acilirken one doner. */
 const arnoldTurn = (t: number): number => (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t / 0.7))) * Math.PI
 
+/** Gogus destekli row: kulplar yanda dik, `wide` ise dista yatay ve dirsekler acik. */
+const machineRow = (wide: boolean): Move => ({
+  view: [118, 12],
+  pose: (t) => ({
+    at: SIT, tilt: 4, blades: [0, mix(12, -18, t)], foot: SITTING,
+    hand: wide
+      ? { at: arcV([0.33, 1.06, 0.55], [0.39, 1.03, 0.36], [0.42, 1.0, 0.13], t), elbow: [1, -0.3, -0.6], thumb: OVER }
+      : { at: arcV([0.2, 1.05, 0.58], [0.25, 0.98, 0.36], [0.25, 0.95, 0.12], t), elbow: [0.4, -0.6, -1], thumb: UP },
+  }),
+  props: (t, g) => [
+    ...handles(g, wide ? OVER : UP), { kind: 'saddle', at: [0, SEAT - 0.035, 0.02], size: [0.38, 0.07, 0.42], tone: 'pad' },
+    { kind: 'back', at: [0, 0.99, 0.215], size: [0.26, 0.36, 0.07], tone: 'pad' }, rod([0, 0.99, 0.25], [0, 0.99, 0.42], 0.02, 'steel'),
+    ...pipe([[0, 0.03, 0.42], [0, 0.99, 0.42], [0, 0.99, 1.0], [0, 0.85, 1.12], [0, 0.03, 1.12]], 0.036), ...pipe([[0, 0.12, 0.42], [0, 0.12, 1.12]], 0.034), ...pipe([[0, SEAT - 0.09, 0.05], [0, 0.3, 0.42]], 0.036),
+    ...both((s) => {
+      const [x, y, z] = s === 1 ? g.L : g.R
+      return pipe([[s * 0.1, 0.12, 0.85], [s * 0.36, mix(0.95, 0.85, t), mix(0.95, 0.62, t)],
+        ...(wide ? [[x + s * 0.12, y + 0.02, z + 0.08], [x + s * 0.085, y, z]] : [[x + s * 0.05, y + 0.1, z + 0.03], [x, y + 0.08, z]]) as V3[]], 0.026)
+    }),
+    tower([-0.75, 0, 0.75], 90, t),
+  ],
+  ...(wide && { glow: { 'middle back': [0.3, 1], shoulders: [0.2, 0.8] } }),
+})
+
 export const MOVES: Record<string, Move> = {
   Ab_Crunch_Machine: {
     view: [66, 8],
@@ -466,23 +489,8 @@ export const MOVES: Record<string, Move> = {
     glow: { quadriceps: [0.45, 1], glutes: [0.2, 0.9] },
   },
   Leverage_Incline_Chest_Press: machinePress(24, [0.36, 1.16, 0.06], [0.32, 1.27, 0.23], [0.2, 1.42, 0.31], [1, -0.7, 0.1], true, { chest: [0.55, 1], shoulders: [0.6, 0.6], triceps: [0.15, 0.95] }),
-  Leverage_Iso_Row: {
-    view: [118, 12],
-    pose: (t) => ({
-      at: SIT, tilt: 4, blades: [0, mix(12, -18, t)], foot: SITTING,
-      hand: { at: arcV([0.2, 1.05, 0.58], [0.25, 0.98, 0.36], [0.25, 0.95, 0.12], t), elbow: [0.4, -0.6, -1], thumb: UP },
-    }),
-    props: (t, g) => [
-      ...handles(g, UP), { kind: 'saddle', at: [0, SEAT - 0.035, 0.02], size: [0.38, 0.07, 0.42], tone: 'pad' },
-      { kind: 'back', at: [0, 0.99, 0.215], size: [0.26, 0.36, 0.07], tone: 'pad' }, rod([0, 0.99, 0.25], [0, 0.99, 0.42], 0.02, 'steel'),
-      ...pipe([[0, 0.03, 0.42], [0, 0.99, 0.42], [0, 0.99, 1.0], [0, 0.85, 1.12], [0, 0.03, 1.12]], 0.036), ...pipe([[0, 0.12, 0.42], [0, 0.12, 1.12]], 0.034), ...pipe([[0, SEAT - 0.09, 0.05], [0, 0.3, 0.42]], 0.036),
-      ...both((s) => {
-        const [x, y, z] = s === 1 ? g.L : g.R
-        return pipe([[s * 0.1, 0.12, 0.85], [s * 0.36, mix(0.95, 0.85, t), mix(0.95, 0.62, t)], [x + s * 0.05, y + 0.1, z + 0.03], [x, y + 0.08, z]], 0.026)
-      }),
-      tower([-0.75, 0, 0.75], 90, t),
-    ],
-  },
+  Leverage_Iso_Row: machineRow(false),
+  Leverage_Iso_Row_Wide: machineRow(true),
   Leverage_Shoulder_Press: machinePress(6, [0.3, 1.14, 0.1], [0.33, 1.38, 0.1], [0.22, 1.6, 0.05], [1, -0.7, 0.15], false, { shoulders: [0.5, 1], triceps: [0.15, 0.95] }),
   Lying_Leg_Curls: {
     view: [70, 14],

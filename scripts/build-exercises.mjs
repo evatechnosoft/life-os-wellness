@@ -8,15 +8,15 @@ const UPSTREAM = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/mai
 export const IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'
 
 /** Upstream kaydindan tasinan alanlar. category/force `alternatives()` icin tasiniyor. */
-export function shape(raw, tr) {
-  const meta = tr.exercises[raw.id]
+export function shape(raw, tr, id = raw.id) {
+  const meta = tr.exercises[id]
   // Upstream'de kalca bukucu yok; esleme dosyasi kas listesini ezebilir.
   const primary = meta.primary ?? raw.primaryMuscles
   const secondary = meta.secondary ?? raw.secondaryMuscles
   return {
-    id: raw.id,
+    id,
     name: meta.name,
-    name_en: raw.name,
+    name_en: meta.name_en ?? raw.name,
     // Esneme/mobilite kayitlarinda upstream equipment ve mechanic null birakiyor;
     // ekran equipment_tr'yi dogrudan yaziyor - null gecerse kartta "null" gorunur.
     equipment: raw.equipment ?? 'body only',
@@ -61,7 +61,11 @@ async function main() {
   const all = await res.json()
 
   const wanted = new Set(Object.keys(tr.exercises))
-  const picked = all.filter((e) => wanted.has(e.id)).map((e) => shape(e, tr))
+  // `from`: upstream'de olmayan tutus secenegi, baska bir hareketin kaydindan turer.
+  const picked = [...wanted].flatMap((id) => {
+    const raw = all.find((e) => e.id === (tr.exercises[id].from ?? id))
+    return raw ? [shape(raw, tr, id)] : []
+  })
 
   const missing = [...wanted].filter((id) => !picked.some((p) => p.id === id))
   if (missing.length > 0) throw new Error(`upstream'de bulunamadi: ${missing.join(', ')}`)
