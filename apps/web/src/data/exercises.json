@@ -1,7 +1,7 @@
 {
   "source": "yuhonas/free-exercise-db",
   "license": "Unlicense (public domain)",
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "exercises": [
     {
       "id": "Ab_Crunch_Machine",
@@ -1277,6 +1277,57 @@
       "variant": {
         "family": "row",
         "label": "Makine"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Iso_Row/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Iso_Row/1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "Leverage_Iso_Row_Wide",
+      "name": "Makine row (dıştan tutuş)",
+      "name_en": "Wide Grip Machine Row",
+      "equipment": "machine",
+      "equipment_tr": "makine",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "pull",
+      "primary": [
+        "middle back"
+      ],
+      "secondary": [
+        "shoulders",
+        "lats",
+        "biceps"
+      ],
+      "primary_tr": [
+        "orta sırt"
+      ],
+      "secondary_tr": [
+        "omuz",
+        "kanat (latissimus)",
+        "biseps"
+      ],
+      "instructions": [
+        "Koltuğu dış kulplar göğüs hizasına gelecek şekilde ayarla; göğsün minderde.",
+        "Dıştaki kulpları avuçlar yere bakacak şekilde geniş tut.",
+        "Nefes vererek dirseklerini yana açarak çek, kürek kemiklerini birbirine yaklaştır.",
+        "Bir an bekle, sonra nefes alarak yavaşça geri bırak."
+      ],
+      "focus": [],
+      "load": [],
+      "cue": "Omuzlarını kulağına çekme; ağırlık dar tutuştan hafif olur.",
+      "video": "HG6fC9Kkvwk",
+      "variant": {
+        "family": "row",
+        "label": "Makine, dıştan"
       },
       "media": [
         {

@@ -185,6 +185,33 @@
       },
       "video": "_FrrYQxA6kc"
     },
+    "Leverage_Iso_Row_Wide": {
+      "from": "Leverage_Iso_Row",
+      "name": "Makine row (dıştan tutuş)",
+      "name_en": "Wide Grip Machine Row",
+      "primary": [
+        "middle back"
+      ],
+      "secondary": [
+        "shoulders",
+        "lats",
+        "biceps"
+      ],
+      "load": [],
+      "cue": "Omuzlarını kulağına çekme; ağırlık dar tutuştan hafif olur.",
+      "focus": [],
+      "instructions": [
+        "Koltuğu dış kulplar göğüs hizasına gelecek şekilde ayarla; göğsün minderde.",
+        "Dıştaki kulpları avuçlar yere bakacak şekilde geniş tut.",
+        "Nefes vererek dirseklerini yana açarak çek, kürek kemiklerini birbirine yaklaştır.",
+        "Bir an bekle, sonra nefes alarak yavaşça geri bırak."
+      ],
+      "variant": {
+        "family": "row",
+        "label": "Makine, dıştan"
+      },
+      "video": "HG6fC9Kkvwk"
+    },
     "Leg_Press": {
       "name": "Leg press",
       "load": [
