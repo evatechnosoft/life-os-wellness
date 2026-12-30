@@ -5,8 +5,9 @@ import { navLift } from '../lib/navLift'
 
 export interface Petal { id: string; label: string; d: string; active?: boolean; onPick: () => void }
 
-/** Yapraklarin merkeze uzakligi (px): ceyrek daire, bes yaprak birbirine degmez. */
-const RADIUS = 178
+/** Yapraklarin merkeze uzakligi (px) ve yelpazenin acisi (derece): 52 px'lik bes yaprak birbirine degmez. */
+const RADIUS = 162
+const SPREAD = 76
 
 /** Tek yuzen dugme: basinca kirmizi x olur, yapraklar koseden sola ve yukari acilir. Yazi kutusunun ustune gelirse yukari kayar. */
 export function DaisyNav({ petals }: { petals: Petal[] }) {
@@ -71,17 +72,17 @@ export function DaisyNav({ petals }: { petals: Petal[] }) {
             </button>
             <ul inert={!open}>
               {petals.map((p, i) => {
-                const angle = (i / (petals.length - 1) - 1) * (Math.PI / 2)
+                const angle = (((i / (petals.length - 1) - 0.5) * SPREAD - 45) * Math.PI) / 180
                 const at = `translate(${Math.round(RADIUS * Math.sin(angle))}px, ${Math.round(-RADIUS * Math.cos(angle))}px)`
                 return (
-                  <li key={p.id} className="absolute -inset-1 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
+                  <li key={p.id} className="absolute inset-0.5 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
                     style={{ transform: open ? at : 'scale(0.3)', opacity: open ? 1 : 0, transitionDelay: open ? `${i * 25}ms` : '0ms' }}>
                     <button type="button" aria-current={p.active ? 'page' : undefined} onClick={() => { close(); p.onPick() }}
-                      className={`flex size-16 flex-col items-center justify-center rounded-full ${open ? 'pointer-events-auto' : ''} ${p.active ? 'bg-a1 text-solid' : 'glass-nav text-ink active:bg-glass-strong'}`}>
-                      <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                      className={`flex size-13 flex-col items-center justify-center rounded-full ${open ? 'pointer-events-auto' : ''} ${p.active ? 'bg-a1 text-solid' : 'glass-nav text-ink active:bg-glass-strong'}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                         <path d={p.d} />
                       </svg>
-                      <span className="mt-1 text-[11px] leading-none font-medium">{p.label}</span>
+                      <span className="mt-0.5 text-[10px] leading-none font-medium">{p.label}</span>
                     </button>
                   </li>
                 )
