@@ -174,4 +174,12 @@ class SessionTest {
         assertEquals(0, map.stepAt(359f))
         assertEquals("kanat", map.nameOf("lats"))
     }
+
+    @Test
+    fun `library lists every move by region and by gear, each with a clip`() {
+        val lib = Library(File("src/main/assets/library.json").readText())
+        val ids = lib.regions.flatMap { it.items }.map { it.id }.toSet()
+        assertEquals(ids, lib.gear.flatMap { it.items }.map { it.id }.toSet())
+        assertEquals(emptyList<String>(), ids.filter { !File("src/main/assets/moves/$it.mp4").exists() })
+    }
 }

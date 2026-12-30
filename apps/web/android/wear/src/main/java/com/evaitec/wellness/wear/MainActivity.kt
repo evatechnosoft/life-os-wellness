@@ -63,6 +63,7 @@ import kotlin.math.abs
  *             Dokun = bilgi (set, kg x tekrar, nabiz; bezel sari degeri degistirir); basili tut = tam boy, orada
  *             kaydir ya da bezel = figuru cevir, kasa dokun = o kasin hareketi; sola/saga kaydir = sonraki/onceki; yukari/asagi kaydir = gunun
  *             listesi; bezel ve oynat dugmesi = hareketi yapan figur
+ *             Hareketler: butun kutuphane, solda bolge sagda alet listesi; secilen hareket yalniz izlenir, set yazmaz
  *  2 Gun     - protein / hedef, 7-gun kcal ort., 7-gun kilo farki, adim (telefonun yazdigi /wellness/summary)
  *  3 Yuruyus - sure + nabiz bolgesi; kayit Samsung'dan gelir, burada yalniz takip (cift kayit olmasin)
  *  Cekmece   - eski teknik satirlar: ham bpm, durum, ornek araligi, gonder, guncelle
@@ -92,7 +93,6 @@ class MainActivity : Activity() {
     private lateinit var kgView: TextView
     private lateinit var repsView: TextView
     private lateinit var playButton: TextView
-    private lateinit var seansButton: TextView
     private lateinit var list: ScrollView
     private var session: Session? = null
     private var sessionDate: LocalDate? = null
@@ -102,6 +102,12 @@ class MainActivity : Activity() {
 
     // Plan hic gelmediyse figurde secilen kas.
     private var picked: String? = null
+
+    // Kutuphaneden bakilan hareket; seansa dokunmaz. null = seans.
+    private var browse: PlanItem? = null
+
+    /** Ekrandaki hareket. */
+    private val item: PlanItem? get() = browse ?: session?.current
     private var mode = Mode.MUSCLE
     private var editReps = false
     private var figureJob: Job? = null
@@ -146,7 +152,7 @@ class MainActivity : Activity() {
         setContentView(buildUi())
         gestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onLongPress(e: MotionEvent) {
-                if (pages.displayedChild == PAGE_SEANS && !listOpen && !drawerOpen && session?.done == false && mode != Mode.BODY) {
+                if (pages.displayedChild == PAGE_SEANS && !listOpen && !drawerOpen && item != null && mode != Mode.BODY) {
                     vibrate(40)
                     longPressed = true
                     setMode(Mode.BODY)
@@ -159,7 +165,12 @@ class MainActivity : Activity() {
                 // Cekmece: asagi kaydir kapatir; giriste yukari kaydir acar.
                 if (abs(dy) > abs(dx) && abs(dy) > FLING_PX) {
                     if (pages.displayedChild == PAGE_SEANS && !drawerOpen) {
-                        if (!listOpen) openList() else if (dy > 0 && listWasAtTop) closeList()
+                        when {
+                            !listOpen && browse != null -> openGroup()
+                            !listOpen && session == null -> openLibrary()
+                            !listOpen -> openList()
+                            dy > 0 && listWasAtTop -> listBack()
+                        }
                         return true
                     }
                     if (drawerOpen && dy > 0) { closeDrawer(); return true }
@@ -167,11 +178,11 @@ class MainActivity : Activity() {
                     return false
                 }
                 if (drawerOpen || abs(dx) < FLING_PX || pages.displayedChild == PAGE_HOME) return false
-                if (listOpen) { closeList(); return true }
+                if (listOpen) { listBack(); return true }
                 // Tam boy figurde kaydirmak onu cevirir (MuscleView).
                 if (pages.displayedChild == PAGE_SEANS && mode == Mode.BODY) return true
                 // Seansta sola = sonraki hareket, saga = onceki; diger sayfalarda giris ekranina doner.
-                if (pages.displayedChild == PAGE_SEANS && session != null) {
+                if (pages.displayedChild == PAGE_SEANS && item != null) {
                     moveExercise(forward = dx < 0)
                     return true
                 }
@@ -205,11 +216,11 @@ class MainActivity : Activity() {
             setRestSec(rest, restSec(rest) + if (turn > 0) Rest.STEP else -Rest.STEP)
         } else if (listOpen) {
             list.smoothScrollBy(0, (turn * dp(48)).toInt())
-        } else if (info.visibility == View.VISIBLE) {
+        } else if (info.visibility == View.VISIBLE && browse == null) {
             change(if (turn > 0) 1 else -1)
         } else if (mode == Mode.BODY) {
             figure.spin(turn * SPIN_DEGREES)
-        } else if (motion.ready && session?.done == false) {
+        } else if (motion.ready && item != null) {
             if (mode != Mode.MOTION) setMode(Mode.MOTION)
             motion.scrub(turn / DETENTS_PER_REP)
             playButton.text = PLAY
@@ -292,10 +303,15 @@ class MainActivity : Activity() {
         editReps = false
         motion.clear()
         motionJob?.cancel()
-        setMode(if (session?.done == false) Mode.MUSCLE else Mode.BODY)
-        if (session?.done == true) showInfo()
-        val id = session?.current?.id ?: return
-        motionJob = scope.launch { motion.load(id); renderSession() }
+        setMode(if (item != null) Mode.MUSCLE else Mode.BODY)
+        if (item == null && session != null) showInfo()
+        val id = item?.id ?: return
+        motionJob = scope.launch {
+            motion.load(id)
+            renderSession()
+            // Kutuphaneden secilen hareket kendisi baslar; dokununca kaslari.
+            if (browse != null && mode == Mode.MUSCLE && pages.displayedChild == PAGE_SEANS) togglePlay()
+        }
     }
 
     private fun setMode(next: Mode) {
@@ -309,22 +325,24 @@ class MainActivity : Activity() {
 
     private fun renderSession() {
         val ses = session
-        val cur = ses?.current
+        val cur = item
         setView.text = when {
-            cur == null -> "Seans bitti"
+            browse != null -> cur?.primary.orEmpty().joinToString(" · ", transform = figure.map::nameOf)
+            cur == null || ses == null -> "Seans bitti"
             else -> "set ${ses.setNo}/${maxOf(cur.totalSets, ses.setNo)}"
         }
         exerciseView.text = cur?.name.orEmpty()
-        noteView.text = ses?.let { "$planName · ${it.doneSets}/${it.totalSets} set" }.orEmpty()
+        noteView.text = if (browse != null) cur?.secondary.orEmpty().joinToString(" · ", transform = figure.map::nameOf) else ses?.let { "$planName · ${it.doneSets}/${it.totalSets} set" }.orEmpty()
         captionView.text = picked?.let(figure.map::nameOf) ?: "Kasa dokun · Plan için\ntelefonda Wellness'i aç"
         captionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (picked == null) 9f else 13f)
-        captionView.visibility = if (ses == null) View.VISIBLE else View.GONE
+        captionView.visibility = if (ses == null && cur == null) View.VISIBLE else View.GONE
         kgView.text = ses?.kg?.let { "${kg(it)} kg" } ?: "— kg"
         repsView.text = "× ${ses?.reps ?: 0}"
         kgView.setTextColor(if (editReps) Color.WHITE else YELLOW)
         repsView.setTextColor(if (editReps) YELLOW else Color.WHITE)
-        listOf(kgView, repsView).forEach { it.visibility = if (cur == null) View.GONE else View.VISIBLE }
-        ring.sets(ses?.setNo?.minus(1) ?: 0, if (cur == null || mode == Mode.BODY) 0 else maxOf(cur.totalSets, ses.setNo))
+        listOf(kgView, repsView).forEach { it.visibility = if (cur == null || browse != null) View.GONE else View.VISIBLE }
+        val dots = if (ses == null || cur == null || browse != null || mode == Mode.BODY) 0 else maxOf(cur.totalSets, ses.setNo)
+        ring.sets(ses?.setNo?.minus(1) ?: 0, dots)
         playButton.text = if (motion.playing) PAUSE else PLAY
         playButton.visibility = if (motion.ready && mode != Mode.BODY && cur != null) View.VISIBLE else View.GONE
         motion.visibility = if (mode == Mode.MOTION) View.VISIBLE else View.GONE
@@ -346,9 +364,9 @@ class MainActivity : Activity() {
     /** Yakinda: calisan kirmizi, yardimci turuncu. Tam boyda: yapilan kirmizi, kalan yesil, siradaki mavi. */
     private fun drawFigure() {
         val ses = session
-        val cur = ses?.current
+        val cur = item
         val tints = LinkedHashMap<String, Int>()
-        if (mode == Mode.MUSCLE && cur != null) {
+        if (cur != null && (mode == Mode.MUSCLE || browse != null)) {
             cur.secondary.forEach { tints[it] = NEON_ORANGE }
             cur.primary.forEach { tints[it] = NEON_RED }
         } else if (ses != null) {
@@ -361,8 +379,8 @@ class MainActivity : Activity() {
         val focus = if (mode == Mode.MUSCLE) cur?.primary.orEmpty() else listOfNotNull(picked)
         // Plansiz bakista figur dokunulan yuzde kalir.
         val seen = picked?.let { figure.map.has(figure.side, it) } ?: true
-        val side = if (ses == null && seen) figure.side else figure.map.sideOf(cur?.primary ?: listOfNotNull(picked))
-        figure.pickAny = ses == null
+        val side = if (ses == null && cur == null && seen) figure.side else figure.map.sideOf(cur?.primary ?: listOfNotNull(picked))
+        figure.pickAny = ses == null && cur == null
         figure.spinnable = mode == Mode.BODY
         figureJob?.cancel()
         figureJob = scope.launch {
@@ -373,7 +391,7 @@ class MainActivity : Activity() {
     /** Yakindayken bilgiyi acar; tam boyda dokunulan kasin hareketine gider, bosa dokununca geri yaklasir. */
     private fun tapFigure(muscle: String?) {
         val ses = session
-        if (ses == null) {
+        if (ses == null && browse == null) {
             picked = muscle.takeIf { it != picked }
             setMode(Mode.BODY)
             return
@@ -383,8 +401,8 @@ class MainActivity : Activity() {
             renderSession()
             return
         }
-        if (muscle == null || !ses.selectMuscle(muscle)) {
-            if (!ses.done) setMode(Mode.MUSCLE)
+        if (ses == null || browse != null || muscle == null || !ses.selectMuscle(muscle)) {
+            if (item != null) setMode(Mode.MUSCLE)
             return
         }
         vibrate(40)
@@ -439,15 +457,84 @@ class MainActivity : Activity() {
         }
         // Yan tus "son uygulamalar"a ayarliysa set buradan da biter.
         if (!ses.done) pill(column, "Set bitti", GREEN) { closeList(); finishSet() }
+        pill(column, "Tüm hareketler", DARK) { openLibrary() }
         pill(column, "Ana ekran", DARK) { show(PAGE_HOME) }
         lateinit var stop: TextView
         stop = pill(column, "Seansı bitir", RED) { stopSession(stop) }
+        raiseList()
+    }
+
+    /** Doldurulan listeyi alttan getirir; zaten acikken yalniz icerigi degisir. */
+    private fun raiseList() {
         list.scrollTo(0, 0)
+        if (listOpen) return
         listOpen = true
         list.visibility = View.VISIBLE
         list.translationY = pages.height.toFloat()
         list.animate().translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).withEndAction(null).start()
         syncBack()
+    }
+
+    // ---- Kutuphane: solda bolgeler, sagda aletler -> hareketleri -> hareket ------------------
+
+    private val library by lazy { Library(assets.open("library.json").use { it.readBytes().decodeToString() }) }
+    private var libraryOpen = false
+    private var libraryFromHome = false
+    private var group: Library.Group? = null
+
+    private fun openLibrary() {
+        val column = list.getChildAt(0) as LinearLayout
+        column.removeAllViews()
+        line(column, "Hareketler", sizeSp = 13f, bold = true)
+        val sides = row(column).apply { gravity = Gravity.TOP }
+        for ((title, groups) in listOf("bölge" to library.regions, "alet" to library.gear)) {
+            val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            sides.addView(side, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            line(side, title, sizeSp = 10f, color = LIGHT)
+            groups.forEach { g ->
+                pill(side, "${g.name} ${g.items.size}", if (g === group) LIST_NOW else DARK) { openGroup(g) }.apply {
+                    (layoutParams as LinearLayout.LayoutParams).setMargins(dp(3), dp(6), dp(3), 0)
+                }
+            }
+        }
+        libraryOpen = true
+        group = null
+        raiseList()
+    }
+
+    private fun openGroup(g: Library.Group? = group) {
+        val column = list.getChildAt(0) as LinearLayout
+        column.removeAllViews()
+        group = g ?: return
+        line(column, g.name.replaceFirstChar { it.titlecase(TR) }, sizeSp = 13f, bold = true)
+        g.items.forEach { move ->
+            pill(column, move.name, if (move.id == browse?.id) LIST_NOW else DARK) { openMove(move) }.apply {
+                maxLines = 2
+                setPadding(dp(12), 0, dp(12), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                layoutParams.height = dp(48)
+            }
+        }
+        libraryOpen = true
+        raiseList()
+    }
+
+    private fun openMove(move: PlanItem) {
+        browse = move
+        closeList()
+        openExercise()
+    }
+
+    /** Bir geri: hareketler -> bolge/alet -> geldigi yer. */
+    private fun listBack() = when {
+        !libraryOpen -> closeList()
+        group != null -> openLibrary()
+        else -> {
+            browse = null
+            closeList()
+            if (libraryFromHome) show(PAGE_HOME)
+            openExercise()
+        }
     }
 
     // Dinlenme sureleri: daireye dokun (mavi), bezelle ayarla. Seans kaydi silinirken gitmesin diye ayri dosyada.
@@ -472,6 +559,7 @@ class MainActivity : Activity() {
     private fun closeList() {
         if (!listOpen) return
         listOpen = false
+        libraryOpen = false
         list.animate().translationY(pages.height.toFloat()).setDuration(200)
             .withEndAction { list.visibility = View.GONE }.start()
         syncBack()
@@ -479,6 +567,12 @@ class MainActivity : Activity() {
 
     /** Sola kaydir: hareket set sayilmadan atlanir. Saga kaydir: onceki hareket. */
     private fun moveExercise(forward: Boolean) {
+        val moves = group?.items
+        if (browse != null && moves != null) {
+            openMove(moves[(moves.indexOf(browse) + if (forward) 1 else -1).mod(moves.size)])
+            showInfo(NEXT_MS)
+            return
+        }
         val ses = session ?: return
         if (forward) ses.skip() else ses.previous()
         if (ses.done) endRest()
@@ -670,15 +764,16 @@ class MainActivity : Activity() {
             inAnimation = AlphaAnimation(0f, 1f).apply { duration = 250 }
             outAnimation = AlphaAnimation(1f, 0f).apply { duration = 150 }
         }
-        pages.addView(page(top = 22, bottom = 16) { c ->
+        pages.addView(page(top = 12, bottom = 6) { c ->
             shimmer(line(c, "Bugün", sizeSp = 20f, bold = true))
             line(c, LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", TR)), sizeSp = 11f, color = GRAY)
             val r1 = row(c)
-            seansButton = circle(r1, "Seans", GREEN, 60) { show(PAGE_SEANS) }
-            circle(r1, "Gün", BLUE, 60) { show(PAGE_GUN) }
+            circle(r1, "Seans", GREEN, 56) { libraryFromHome = false; show(PAGE_SEANS) }
+            circle(r1, "Gün", BLUE, 56) { show(PAGE_GUN) }
             val r2 = row(c)
-            circle(r2, "Yürüyüş", ORANGE, 60) { show(PAGE_WALK) }
-            circle(r2, "⚙", DARK, 40) { openDrawer() }
+            circle(r2, "Hareket", VIOLET, 56) { libraryFromHome = true; show(PAGE_SEANS); openLibrary() }
+            circle(r2, "Yürüyüş", ORANGE, 56) { show(PAGE_WALK) }
+            circle(row(c), "⚙", DARK, 30) { openDrawer() }
         })
         pages.addView(sessionPage())
         pages.addView(page { c ->
@@ -845,8 +940,9 @@ class MainActivity : Activity() {
     /** Geri: once cekmece, sonra giris ekrani; giristeyken sistem uygulamayi kapatir. */
     private fun handleBack(): Boolean = when {
         drawerOpen -> { closeDrawer(); true }
-        listOpen -> { closeList(); true }
-        pages.displayedChild == PAGE_SEANS && mode == Mode.BODY && session?.done == false -> { setMode(Mode.MUSCLE); true }
+        listOpen -> { listBack(); true }
+        pages.displayedChild == PAGE_SEANS && mode == Mode.BODY && item != null -> { setMode(Mode.MUSCLE); true }
+        pages.displayedChild == PAGE_SEANS && browse != null -> { openGroup(); true }
         pages.displayedChild == PAGE_SEANS && session?.done == false -> { backFinishesSet(); true }
         pages.displayedChild != PAGE_HOME -> { show(PAGE_HOME); true }
         else -> false
@@ -1011,6 +1107,7 @@ class MainActivity : Activity() {
         const val GREEN = 0xFF2E7D32.toInt()
         const val BLUE = 0xFF1565C0.toInt()
         const val ORANGE = 0xFFE65100.toInt()
+        const val VIOLET = 0xFF6A1B9A.toInt()
         const val RED = 0xFFC62828.toInt()
         const val DARK = 0xFF37474F.toInt()
         const val LIGHT = 0xFFCFD8DC.toInt()
