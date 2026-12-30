@@ -12,7 +12,7 @@ export function MuscleCorners({ heat, left, right, className, onPick }: {
   left: Corner[]
   right: Corner[]
   className: string
-  onPick: (muscle: string, x: number, y: number) => void
+  onPick: (muscle: string, x: number) => void
 }) {
   const [open, setOpen] = useState<'left' | 'right' | null>(null)
   const close = (): void => setOpen(null)
@@ -42,7 +42,7 @@ export function MuscleCorners({ heat, left, right, className, onPick }: {
                       {g.muscles.map((m) => (
                         <li key={m}>
                           <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-field px-2 text-left text-sm active:bg-glass-strong"
-                            onClick={(e) => { const at = e.currentTarget.getBoundingClientRect(); close(); onPick(m, at.x + at.width / 2, at.y + at.height / 2) }}>
+                            onClick={(e) => { const at = e.currentTarget.getBoundingClientRect(); close(); onPick(m, at.x + at.width / 2) }}>
                             <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[g.tone]}`} />
                             {muscleTitle(m)}
                           </button>
