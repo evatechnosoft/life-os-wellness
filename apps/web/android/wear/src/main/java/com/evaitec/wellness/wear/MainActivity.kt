@@ -491,15 +491,15 @@ class MainActivity : Activity() {
     private fun openLibrary() {
         val column = list.getChildAt(0) as LinearLayout
         column.removeAllViews()
-        val segment = row(column).apply { background = fill(SEGMENT, 18) }
+        val segment = libraryRow(column).apply { background = fill(SEGMENT, 15) }
         for ((title, gear) in listOf("Bölge" to false, "Alet" to true)) {
             val part = tappable(title, if (gear == byGear) BLUE else Color.TRANSPARENT, GradientDrawable.RECTANGLE, 12f) { byGear = gear; openLibrary() }
             part.isSelected = gear == byGear
-            segment.addView(part, LinearLayout.LayoutParams(0, dp(34), 1f))
+            segment.addView(part, LinearLayout.LayoutParams(0, dp(30), 1f))
         }
         (if (byGear) library.gear else library.regions).chunked(2).forEach { pair ->
-            val tiles = row(column).apply { gravity = Gravity.START }
-            pair.forEach { g -> tiles.addView(tile(g), LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(dp(2), 0, dp(2), 0) }) }
+            val tiles = libraryRow(column)
+            pair.forEach { g -> tiles.addView(tile(g), LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(2), 0, dp(2), 0) }) }
             // Tek kalan kutu tum satira yayilmasin.
             if (pair.size == 1) tiles.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
         }
@@ -508,17 +508,26 @@ class MainActivity : Activity() {
         raiseList()
     }
 
-    /** Grup kutusu: solda ad, sagda kendi kutusunda adet. */
+    private fun libraryRow(column: LinearLayout) = row(column).apply {
+        (layoutParams as LinearLayout.LayoutParams).setMargins(dp(5), dp(1), dp(5), 0)
+    }
+
+    /** Her grubun kendi rengi; kutusu da hareketleri de ayni renkte. */
+    private fun colourOf(g: Library.Group) = GROUP_COLOURS[maxOf(library.regions.indexOf(g), library.gear.indexOf(g)) % GROUP_COLOURS.size]
+
+    /** Grup kutusu: solda ad, sagda sari yuvarlakta adet. Ince gorunur, dokunma alani aradaki boslugu da kapsar. */
     private fun tile(g: Library.Group) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        background = RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), fill(if (g === group) LIST_NOW else DARK, 10), null)
+        val box = fill(colourOf(g), 9).apply { if (g === group) setStroke(dp(2), YELLOW) }
+        background = InsetDrawable(RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), box, null), 0, dp(3), 0, dp(3))
         setPadding(dp(8), 0, dp(5), 0)
         val name = line(this, g.name, sizeSp = 11f, bold = true)
         name.gravity = Gravity.START
         name.layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
         val count = line(this, "${g.items.size}", sizeSp = 10f, bold = true)
-        count.background = fill(0x66000000, 6)
-        count.layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
+        count.setTextColor(Color.BLACK)
+        count.background = fill(YELLOW, 9)
+        count.layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
         setOnClickListener { openGroup(g) }
     }
 
@@ -530,10 +539,14 @@ class MainActivity : Activity() {
         group = g ?: return
         line(column, g.name.replaceFirstChar { it.titlecase(TR) }, sizeSp = 13f, bold = true)
         g.items.forEach { move ->
-            pill(column, move.name, if (move.id == browse?.id) LIST_NOW else DARK) { openMove(move) }.apply {
+            pill(column, move.name, colourOf(g)) { openMove(move) }.apply {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
-                ((background as RippleDrawable).getDrawable(0) as GradientDrawable).cornerRadius = dp(10).toFloat()
+                ((background as RippleDrawable).getDrawable(0) as GradientDrawable).apply {
+                    cornerRadius = dp(9).toFloat()
+                    if (move.id == browse?.id) setStroke(dp(2), YELLOW)
+                }
+                layoutParams.height = dp(34)
                 setPadding(dp(10), 0, dp(10), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             }
@@ -1138,6 +1151,8 @@ class MainActivity : Activity() {
         const val DARK = 0xFF37474F.toInt()
         const val LIGHT = 0xFFCFD8DC.toInt()
         const val SEGMENT = 0xFF20272B.toInt()
+        /** Beyaz yazi hepsinde okunur (en az 5:1). */
+        val GROUP_COLOURS = intArrayOf(RED, BLUE, 0xFFC2410C.toInt(), VIOLET, GREEN, 0xFF00695C.toInt(), DARK)
         const val LIST_NOW = 0xFF1565C0.toInt()
         const val LIST_DONE = 0xFF8E1F28.toInt()
         // Telefondaki varsayilan kas renkleri (lib/muscleColors.ts).
