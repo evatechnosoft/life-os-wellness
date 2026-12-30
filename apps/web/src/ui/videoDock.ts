@@ -20,9 +20,14 @@ let playing: string | null = null
 
 export const isPlaying = (id: string): boolean => playing === id
 
+/** Sessiz ve donen video. `playlist` ayni kimlikle: YouTube tek videoyu ancak boyle donduruyor. */
+export const videoFrame = (ex: Exercise): HTMLIFrameElement | null =>
+  ex.video ? youtubeFrame(ex.video, ex.name, { autoplay: 1, mute: 1, loop: 1, playlist: ex.video, playsinline: 1, rel: 0 }) : null
+
 /** Hareketi kosedeki kucuk pencerede sessiz ve donguyle oynatir; pencere suruklenir, buyutulur. */
 export function playExercise(ex: Exercise | null): void {
-  if (!ex?.video) return
+  const frame = ex && videoFrame(ex)
+  if (!frame) return
   if (host === null || dock === null) {
     host = document.body.appendChild(document.createElement('div'))
     dock = makeDock(host, {
@@ -31,9 +36,6 @@ export function playExercise(ex: Exercise | null): void {
       },
     })
   }
-  // `playlist` ayni kimlikle: YouTube tek videoyu ancak boyle donduruyor.
-  const frame = youtubeFrame(ex.video, ex.name, { autoplay: 1, mute: 1, loop: 1, playlist: ex.video, playsinline: 1, rel: 0 })
-  if (frame === null) return
   dock.player?.dispose()
   dock.mount(youtubePlayer(frame), ex.name)
   // Eva'da cubuk tutamaca dokununca acilir; burada kapat dugmesi hep gorunsun.

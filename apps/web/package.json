@@ -19,7 +19,8 @@
     "dexie-react-hooks": "^1.1.7",
     "firebase": "^12.19.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.1",
@@ -27,6 +28,7 @@
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-basic-ssl": "^2.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^3.2.7",

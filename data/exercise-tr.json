@@ -363,12 +363,12 @@
     "Machine_Triceps_Extension": {
       "name": "Triceps (makine)",
       "load": [],
-      "cue": "Dirsek minderde sabit kalsın.",
+      "cue": "Sırtın dayalı, dirsekler geride kalsın; üstte dirsek 90°, altta kilitleme.",
       "focus": [],
       "instructions": [
-        "Ağırlığı seç, koltuğu üst kolların pede tam oturacak şekilde ayarla.",
-        "Kolları pede yasla, kulpları tut; dirsekler sabit.",
-        "Nefes vererek kolunu düzleştirip kulpları aşağı it, bir an bekle.",
+        "Ağırlığı seç, koltuğu kulplar kaburga hizasında kalacak şekilde ayarla.",
+        "Sırtını yasla, yanlardaki kulpları tut; dirsekler arkaya baksın.",
+        "Nefes vererek kulpları kalçanın yanına kadar aşağı it, bir an bekle.",
         "Nefes alarak yavaşça geri bırak; ağırlığı set bitene kadar yığına bırakma."
       ],
       "variant": {
@@ -380,11 +380,11 @@
     "Machine_Bicep_Curl": {
       "name": "Biseps curl (makine)",
       "load": [],
-      "cue": "Koltuğu dirsek mindere denk gelecek şekilde ayarla.",
+      "cue": "Koltuğu dirseğin yan pedin ortasına denk gelecek şekilde ayarla; sırtın dayalı kalsın.",
       "focus": [],
       "instructions": [
-        "Ağırlığı seç, koltuğu üst kolların pede tam oturacak şekilde ayarla.",
-        "Kolları pede yasla, kulpları tut.",
+        "Ağırlığı seç, koltuğu dirseklerin yan pedlere denk gelecek şekilde ayarla.",
+        "Sırtını yasla, dirsekleri yan pedlere daya, kulpları tut.",
         "Nefes vererek dirseği bükerek kulpları yukarı çek, tepede bir an bekle.",
         "Nefes alarak yavaşça indir; ağırlığı set bitene kadar yığına bırakma."
       ],

@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useBack } from '../lib/back'
 import { alternatives, EXERCISES, type Exercise as ExerciseData, find, search } from '../lib/exercises'
 import { Chip } from './Chip'
 import { Exercise } from './Exercise'
-import { playExercise } from './videoDock'
 
 /** Salonda sorulan gercek soru: "hangi aletle?" Liste once ona gore daralir. */
 const EQUIPMENT = [
@@ -64,9 +63,9 @@ function Swaps({ ex }: { ex: ExerciseData }) {
 /**
  * Hareket kutuphanesi (PLAN-COACH S2). Katalog derlemeye gomulu, gorseller
  * ilk gosterimde inip IndexedDB'de kaliyor - ikinci acilis cevrimdisi calisir.
- * `from`: baska ekrandan secilen hareket; onun sayfasiyla acilir, geri o ekrana doner.
+ * `from`: baska ekrandan secilen hareket; onun sayfasiyla acilir, telefonun geri tusu o ekrana doner.
  */
-export function Exercises({ from, onBack }: { from: string | null; onBack: () => void }) {
+export function Exercises({ from }: { from: string | null }) {
   const [query, setQuery] = useState('')
   const [equipment, setEquipment] = useState<(typeof EQUIPMENT)[number]['id']>('all')
   const [muscle, setMuscle] = useState<(typeof MUSCLE)[number]['id']>('all')
@@ -90,25 +89,12 @@ export function Exercises({ from, onBack }: { from: string | null; onBack: () =>
   )
 
   useBack(open !== null && from === null, () => setOpen(null))
+  // Uzun listenin altindan acilan hareket basindan gorunsun.
+  useEffect(() => { if (open !== null) window.scrollTo(0, 0) }, [open])
   const picked = open === null ? null : find(open)
 
   if (picked !== null) {
-    return (
-      <div>
-        <div className="mt-3 flex justify-between gap-2">
-          <button type="button" onClick={() => (from === null ? setOpen(null) : onBack())}
-            className="min-h-11 rounded-pill bg-glass-strong px-4 text-sm">
-            {from === null ? '← Listeye dön' : '← Geri'}
-          </button>
-          {picked.video && (
-            <button type="button" onClick={() => playExercise(picked)} className="min-h-11 rounded-pill bg-a1 px-4 text-sm font-medium text-solid">
-              Videoyu oynat
-            </button>
-          )}
-        </div>
-        <Exercise ex={picked} onPick={setOpen} />
-      </div>
-    )
+    return <Exercise ex={picked} onPick={setOpen} />
   }
 
   return (

@@ -1,4 +1,4 @@
-import { type Frame, FRAMES, readIds } from './muscleFrame'
+import { type Frame, FRAMES, readCores, readIds } from './muscleFrame'
 
 /** `body-07.webp` ve `id-07.webp`: ayni acinin govdesi ve kas numaralari. */
 const URLS = Object.fromEntries(
@@ -8,7 +8,7 @@ const URLS = Object.fromEntries(
 )
 const url = (kind: 'body' | 'id', frame: number): string => URLS[`${kind}-${String(frame).padStart(2, '0')}`]!
 
-export type FigureFrame = Frame & { image: HTMLImageElement }
+export type FigureFrame = Frame
 
 /** Cozulmus bir aci ~2 MB; tam tur bellekte durmasin. */
 const KEEP = 14
@@ -29,7 +29,7 @@ async function decode(frame: number): Promise<FigureFrame> {
   const ids = readIds(ctx.getImageData(0, 0, width, height).data)
   ctx.clearRect(0, 0, width, height)
   ctx.drawImage(image, 0, 0)
-  return { image, width, height, ids, body: ctx.getImageData(0, 0, width, height).data }
+  return { width, height, ids, cores: readCores(ids, width), body: ctx.getImageData(0, 0, width, height).data }
 }
 
 export function figureFrame(frame: number): Promise<FigureFrame> {
