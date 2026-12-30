@@ -181,6 +181,7 @@ export function Eva({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div
+        data-chat-box
         className={`mt-4 flex gap-2 rounded-pill border border-edge-soft bg-glass p-1.5 backdrop-blur ${
           compact ? '' : 'sticky bottom-20'
         }`}
