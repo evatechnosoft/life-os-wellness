@@ -25,6 +25,10 @@ data class Summary(
         (plan.takeIf { date == today.toString() && it.isNotEmpty() } ?: week[today.dayOfWeek.value % 7])
             ?.takeIf { it.isNotEmpty() }
 
+    /** Bugun ya da siradaki salon gunu: dinlenme gununde de kaslar gorunsun, istenirse o seans yapilsin. */
+    fun nextPlan(today: LocalDate): Pair<LocalDate, List<PlanItem>>? =
+        (0L..6L).firstNotNullOfOrNull { d -> today.plusDays(d).let { day -> planFor(day)?.let { day to it } } }
+
     companion object {
         /** Bozuk JSON -> null; eksik alan -> o alan null. */
         fun parse(json: String): Summary? {

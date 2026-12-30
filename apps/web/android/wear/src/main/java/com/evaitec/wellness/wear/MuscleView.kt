@@ -6,11 +6,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
@@ -21,49 +21,68 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * Tam ekran kas figuru. 3B degil: telefondaki modelden uretilmis govde + kas basina beyaz katman
- * (assets/figure, ureten ~/.ai/work/muscle-figure/app-test/watch_layers.*); renk burada carpilir.
+ * Tam ekran kas figuru, telefondaki 3B modelden uretilmis goruntulerle (assets/figure, ureten
+ * ~/.ai/work/muscle-figure/app-test/watch_layers.*). Onden ve arkadan dururken keskin katmanlar
+ * (govde + kas basina beyaz katman, renk burada carpilir), donerken [Turntable] kareleri.
  */
 class MuscleView(context: Context) : View(context) {
 
     val map: FigureMap by lazy { FigureMap(asset("figure.json") { it.readBytes().decodeToString() }) }
-    var side = FigureMap.FRONT
-        private set
+
+    /** Bize bakan yuz. */
+    val side: String get() = FigureMap.facing(angle)
 
     /** Dokunulan boyali kas; gri kas ya da bos yer null. */
     var onTap: (String?) -> Unit = {}
+
+    /** Gri kas da secilir (plansiz bakis). */
+    var pickAny = false
+
+    /** Parmak figuru cevirir. */
+    var spinnable = false
 
     private class Camera(val x: Float, val y: Float, val zoom: Float, val anchor: Float)
 
     private var camera: Camera? = null
     private var box: FigureMap.Box? = null
-    private var painted: Set<String> = emptySet()
+    private var tints: Map<String, Int> = emptyMap()
+
+    // Duran yuzun keskin goruntusu.
     private var picture: Bitmap? = null
+    private var pictureSide = FigureMap.FRONT
+
+    // Kameranin figurun cevresindeki yeri (derece): 0 on, 180 arka.
+    private var angle = 0f
+    private val table by lazy { asset("turn.bin") { Turntable(map, it) } }
+    private var canTurn = false
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val move = ValueAnimator.ofFloat(0f, 1f).apply { interpolator = DecelerateInterpolator(1.6f) }
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var down = 0f to 0f
+    private var lastX = 0f
+    private var dragging = false
+    private var speed: VelocityTracker? = null
 
-    /** Figuru boyar ve [focus] kaslarina yaklasir; focus bos ya da gorunmuyorsa tam boy. */
-    suspend fun show(newSide: String, tints: Map<String, Int>, focus: List<String>) {
-        val next = withContext(Dispatchers.Default) { compose(newSide, tints) }
-        val swap = {
-            picture = next
-            side = newSide
-            painted = tints.keys
-            box = map.boxOf(newSide, focus)
-            moveTo(target(box))
+    /** Figuru boyar, [newSide] yuzune cevirir ve [focus] kaslarina yaklasir; focus bos ya da gorunmuyorsa tam boy. */
+    suspend fun show(newSide: String, newTints: Map<String, Int>, focus: List<String>) {
+        picture = withContext(Dispatchers.Default) { compose(newSide, newTints) }
+        pictureSide = newSide
+        tints = newTints
+        box = map.boxOf(newSide, focus)
+        val to = FigureMap.angleOf(newSide, angle)
+        if (!canTurn) angle = to
+        moveTo(target(box), to)
+        if (!canTurn) {
+            withContext(Dispatchers.IO) { table }
+            canTurn = true
         }
-        if (newSide == side || picture == null) {
-            animate().scaleX(1f).setDuration(TURN_MS).start()
-            swap()
-        } else {
-            // Yarim donus: incelip arka yuzle acilir.
-            animate().scaleX(0f).setDuration(TURN_MS).withEndAction {
-                swap()
-                animate().scaleX(1f).setDuration(TURN_MS).start()
-            }.start()
-        }
+    }
+
+    /** Bezel ve parmagin birakilisi: figur [degrees] daha doner. */
+    fun spin(degrees: Float, ms: Long = SPIN_MS) {
+        if (!canTurn) return
+        val from = if (move.isRunning) goal else angle
+        moveTo(target(box), from + degrees, ms)
     }
 
     private suspend fun compose(side: String, tints: Map<String, Int>): Bitmap = withContext(Dispatchers.IO) {
@@ -91,24 +110,32 @@ class MuscleView(context: Context) : View(context) {
         return Camera((box.left + box.right) / 2, (box.top + box.bottom) / 2, fit.coerceIn(full * 1.4f, full * 4f), 0.44f)
     }
 
-    /** Ekran acilirken: tam boydan baslayip secili kasa yaklasir. */
+    /** Ekran acilirken: tam boydan, yandan donerek secili kasa yaklasir. */
     fun approach() {
         camera = target(null)
-        moveTo(target(box))
+        val to = FigureMap.angleOf(pictureSide, angle)
+        if (canTurn) angle = to - 120f
+        moveTo(target(box), to)
     }
 
     // Gizli sayfada boy 0 gelir; hedef ancak yerlesince hesaplanir.
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = approach()
 
-    private fun moveTo(to: Camera) {
+    // Suren donusun varacagi yer; arka arkaya bezel tiklari buna eklenir.
+    private var goal = 0f
+
+    private fun moveTo(to: Camera, toAngle: Float, ms: Long = if (toAngle == angle) MOVE_MS else TURN_MS) {
         move.cancel()
         move.removeAllUpdateListeners()
         val from = camera ?: target(null)
-        move.duration = MOVE_MS
+        val fromAngle = angle
+        goal = toAngle
+        move.duration = ms
         move.addUpdateListener {
             val t = it.animatedValue as Float
             fun mix(a: Float, b: Float) = a + (b - a) * t
             camera = Camera(mix(from.x, to.x), mix(from.y, to.y), mix(from.zoom, to.zoom), mix(from.anchor, to.anchor))
+            angle = mix(fromAngle, toAngle)
             invalidate()
         }
         move.start()
@@ -119,7 +146,13 @@ class MuscleView(context: Context) : View(context) {
         val c = camera ?: return
         canvas.translate(width / 2f, height * c.anchor)
         canvas.scale(c.zoom, c.zoom)
-        canvas.drawBitmap(pic, -c.x, -c.y, paint)
+        canvas.translate(-c.x, -c.y)
+        if (!canTurn || map.stepAt(angle) == map.stepAt(FigureMap.angleOf(pictureSide, angle))) {
+            canvas.drawBitmap(pic, 0f, 0f, paint)
+        } else {
+            canvas.scale(map.width / map.turnWidth.toFloat(), map.height / map.turnHeight.toFloat())
+            canvas.drawBitmap(table.picture(map.stepAt(angle), tints), 0f, 0f, paint)
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -130,8 +163,30 @@ class MuscleView(context: Context) : View(context) {
     @SuppressLint("ClickableViewAccessibility") // performClick asagida cagriliyor
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.action) {
-            MotionEvent.ACTION_DOWN -> down = event.x to event.y
-            MotionEvent.ACTION_UP -> if (event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() && abs(event.x - down.first) < slop && abs(event.y - down.second) < slop) {
+            MotionEvent.ACTION_DOWN -> {
+                down = event.x to event.y
+                dragging = false
+                speed = VelocityTracker.obtain()
+            }
+            MotionEvent.ACTION_MOVE -> if (spinnable && canTurn) {
+                if (!dragging && abs(event.x - down.first) > slop) {
+                    dragging = true
+                    lastX = event.x
+                    move.cancel()
+                }
+                if (dragging) {
+                    speed?.addMovement(event)
+                    angle -= (event.x - lastX) * degreesPerPx
+                    lastX = event.x
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> endDrag()
+            MotionEvent.ACTION_UP -> if (dragging) {
+                speed?.computeCurrentVelocity(1000)
+                spin((-(speed?.xVelocity ?: 0f) * degreesPerPx * COAST_SEC).coerceIn(-270f, 270f), COAST_MS)
+                endDrag()
+            } else if (abs(event.x - down.first) < slop && abs(event.y - down.second) < slop) {
                 performClick()
                 onTap(muscleAt(event.x, event.y))
             }
@@ -139,26 +194,35 @@ class MuscleView(context: Context) : View(context) {
         return true
     }
 
-    private val ids = HashMap<String, Bitmap>()
+    /** Ekrani bir kez boydan boya gecen parmak figuru yarim turdan biraz fazla cevirir. */
+    private val degreesPerPx: Float get() = 220f / width
+
+    private fun endDrag() {
+        dragging = false
+        speed?.recycle()
+        speed = null
+    }
 
     /** Dokunulan noktadaki, yoksa parmak kalinligi icindeki en yakin boyali kas. */
     private fun muscleAt(x: Float, y: Float): String? {
-        val c = camera ?: return null
-        val grid = ids.getOrPut(side) { asset("${side}_ids.png") { BitmapFactory.decodeStream(it) } }
-        val cell = map.width / grid.width.toFloat()
+        val c = camera?.takeIf { canTurn } ?: return null
+        val step = map.stepAt(angle)
+        val cell = map.width / map.turnWidth.toFloat()
         val gx = (((x - width / 2f) / c.zoom + c.x) / cell).toInt()
         val gy = (((y - height * c.anchor) / c.zoom + c.y) / cell).toInt()
         val reach = (12 * resources.displayMetrics.density / c.zoom / cell).toInt()
         return (-reach..reach).flatMap { dy -> (-reach..reach).map { dx -> dx to dy } }
-            .filter { (dx, dy) -> gx + dx in 0 until grid.width && gy + dy in 0 until grid.height }
             .sortedBy { (dx, dy) -> dx * dx + dy * dy }
             .firstNotNullOfOrNull { (dx, dy) ->
-                map.muscles.getOrNull(Color.red(grid.getPixel(gx + dx, gy + dy)) - 1)?.takeIf { it in painted }
+                table.muscleAt(step, gx + dx, gy + dy)?.takeIf { pickAny || it in tints }
             }
     }
 
     private companion object {
-        const val TURN_MS = 140L
         const val MOVE_MS = 650L
+        const val TURN_MS = 900L
+        const val SPIN_MS = 180L
+        const val COAST_MS = 700L
+        const val COAST_SEC = 0.25f
     }
 }

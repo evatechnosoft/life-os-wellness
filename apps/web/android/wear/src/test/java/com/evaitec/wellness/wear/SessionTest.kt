@@ -162,4 +162,16 @@ class SessionTest {
         s.skip()
         assertTrue(s.done)
     }
+
+    @Test
+    fun `figure turns the short way and every angle has a frame`() {
+        val map = FigureMap(File("src/main/assets/figure/figure.json").readText())
+        assertEquals(180f, FigureMap.angleOf(FigureMap.BACK, 40f))
+        assertEquals(-180f, FigureMap.angleOf(FigureMap.BACK, -40f))
+        assertEquals(360f, FigureMap.angleOf(FigureMap.FRONT, 200f))
+        assertEquals(FigureMap.BACK, FigureMap.facing(-200f))
+        assertEquals(map.stepAt(180f), map.stepAt(-180f))
+        assertEquals(0, map.stepAt(359f))
+        assertEquals("kanat", map.nameOf("lats"))
+    }
 }

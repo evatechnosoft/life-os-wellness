@@ -1,8 +1,10 @@
 package com.evaitec.wellness.wear
 
 import org.json.JSONObject
+import kotlin.math.cos
+import kotlin.math.roundToInt
 
-/** assets/figure/figure.json: kaslarin hazir figur gorselindeki yeri. Saf, JUnit ile sinanir. */
+/** assets/figure/figure.json: kaslarin hazir figur gorselindeki yeri ve donusun acilari. Saf, JUnit ile sinanir. */
 class FigureMap(json: String) {
     data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
@@ -10,8 +12,22 @@ class FigureMap(json: String) {
     val width = root.getInt("width")
     val height = root.getInt("height")
 
-    /** *_ids.png pikseli n -> muscles[n - 1]; 0 = kas yok. */
-    val muscles: List<String> = root.getJSONArray("muscles").let { a -> List(a.length()) { a.getString(it) } }
+    /** turn.bin'deki kas numarasi n -> muscles[n - 1]; 0 = kas yok. */
+    val muscles: List<String> = strings("muscles")
+    private val names = strings("names")
+
+    private val turn = root.getJSONObject("turn")
+    val turnWidth = turn.getInt("width")
+    val turnHeight = turn.getInt("height")
+    val steps = turn.getInt("steps")
+
+    private fun strings(key: String) = root.getJSONArray(key).let { a -> List(a.length()) { a.getString(it) } }
+
+    /** Kasin Turkce adi. */
+    fun nameOf(muscle: String): String = names.getOrNull(muscles.indexOf(muscle)) ?: muscle
+
+    /** Derecenin en yakin karesi: 0 on, 180 arka; eksi ve 360 ustu de olur. */
+    fun stepAt(angle: Float): Int = (angle * steps / 360f).roundToInt().mod(steps)
 
     private fun entry(side: String, muscle: String) = root.getJSONObject("sides").getJSONObject(side).optJSONArray(muscle)
 
@@ -36,5 +52,14 @@ class FigureMap(json: String) {
     companion object {
         const val FRONT = "front"
         const val BACK = "back"
+
+        /** [from]dan [side] yuzune en kisa donusun vardigi derece (tur sayisi korunur). */
+        fun angleOf(side: String, from: Float): Float {
+            val base = if (side == BACK) 180f else 0f
+            return base + 360f * ((from - base) / 360f).roundToInt()
+        }
+
+        /** Bu derecede bize bakan yuz. */
+        fun facing(angle: Float): String = if (cos(Math.toRadians(angle.toDouble())) < 0) BACK else FRONT
     }
 }

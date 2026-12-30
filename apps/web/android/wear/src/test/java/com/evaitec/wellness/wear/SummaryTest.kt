@@ -38,6 +38,16 @@ class SummaryTest {
     }
 
     @Test
+    fun `a rest day shows the next gym day`() {
+        val s = Summary.parse("""{"date":"2026-12-29","plan":[],"week":{"1":[{"id":"Leg_Press"}],"3":[{"id":"Butterfly"}]}}""")!!
+        val (day, plan) = s.nextPlan(LocalDate.of(2026, 12, 31))!! // persembe
+        assertEquals(LocalDate.of(2027, 1, 4), day)
+        assertEquals("Leg_Press", plan.single().id)
+        assertEquals(LocalDate.of(2026, 12, 30), s.nextPlan(LocalDate.of(2026, 12, 30))!!.first)
+        assertNull(Summary.parse("{}")!!.nextPlan(LocalDate.of(2026, 12, 31)))
+    }
+
+    @Test
     fun `missing and null fields become null, plan defaults`() {
         val s = Summary.parse("""{"date":"2026-10-05","protein_g":null,"plan":[{"id":"Butterfly"},{"name":"idsiz"}]}""")!!
         assertNull(s.proteinG)
