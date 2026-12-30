@@ -63,7 +63,7 @@ import kotlin.math.abs
  *             Dokun = bilgi (set, kg x tekrar, nabiz; bezel sari degeri degistirir); basili tut = tam boy, orada
  *             kaydir ya da bezel = figuru cevir, kasa dokun = o kasin hareketi; sola/saga kaydir = sonraki/onceki; yukari/asagi kaydir = gunun
  *             listesi; bezel ve oynat dugmesi = hareketi yapan figur
- *             Hareketler: butun kutuphane, solda bolge sagda alet listesi; secilen hareket yalniz izlenir, set yazmaz
+ *             Hareketler: butun kutuphane, ustte Bolge | Alet secici, altinda adetli kutular; secilen hareket yalniz izlenir, set yazmaz
  *  2 Gun     - protein / hedef, 7-gun kcal ort., 7-gun kilo farki, adim (telefonun yazdigi /wellness/summary)
  *  3 Yuruyus - sure + nabiz bolgesi; kayit Samsung'dan gelir, burada yalniz takip (cift kayit olmasin)
  *  Cekmece   - eski teknik satirlar: ham bpm, durum, ornek araligi, gonder, guncelle
@@ -178,7 +178,10 @@ class MainActivity : Activity() {
                     return false
                 }
                 if (drawerOpen || abs(dx) < FLING_PX || pages.displayedChild == PAGE_HOME) return false
-                if (listOpen) { listBack(); return true }
+                if (listOpen) {
+                    if (libraryOpen && group == null) { byGear = !byGear; openLibrary() } else listBack()
+                    return true
+                }
                 // Tam boy figurde kaydirmak onu cevirir (MuscleView).
                 if (pages.displayedChild == PAGE_SEANS && mode == Mode.BODY) return true
                 // Seansta sola = sonraki hareket, saga = onceki; diger sayfalarda giris ekranina doner.
@@ -335,7 +338,7 @@ class MainActivity : Activity() {
         noteView.text = if (browse != null) cur?.secondary.orEmpty().joinToString(" · ", transform = figure.map::nameOf) else ses?.let { "$planName · ${it.doneSets}/${it.totalSets} set" }.orEmpty()
         captionView.text = picked?.let(figure.map::nameOf) ?: "Kasa dokun · Plan için\ntelefonda Wellness'i aç"
         captionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (picked == null) 9f else 13f)
-        captionView.visibility = if (ses == null && cur == null) View.VISIBLE else View.GONE
+        captionView.visibility = if (ses == null && cur == null && !listOpen) View.VISIBLE else View.GONE
         kgView.text = ses?.kg?.let { "${kg(it)} kg" } ?: "— kg"
         repsView.text = "× ${ses?.reps ?: 0}"
         kgView.setTextColor(if (editReps) Color.WHITE else YELLOW)
@@ -470,39 +473,56 @@ class MainActivity : Activity() {
         list.scrollTo(0, 0)
         if (listOpen) return
         listOpen = true
+        captionView.visibility = View.GONE
         list.visibility = View.VISIBLE
         list.translationY = pages.height.toFloat()
         list.animate().translationY(0f).setDuration(260).setInterpolator(DecelerateInterpolator()).withEndAction(null).start()
         syncBack()
     }
 
-    // ---- Kutuphane: solda bolgeler, sagda aletler -> hareketleri -> hareket ------------------
+    // ---- Kutuphane: Bolge | Alet -> kutular -> hareketleri -> hareket ------------------------
 
     private val library by lazy { Library(assets.open("library.json").use { it.readBytes().decodeToString() }) }
     private var libraryOpen = false
     private var libraryFromHome = false
+    private var byGear = false
     private var group: Library.Group? = null
 
     private fun openLibrary() {
         val column = list.getChildAt(0) as LinearLayout
         column.removeAllViews()
-        line(column, "Hareketler", sizeSp = 13f, bold = true)
-        val sides = row(column).apply { gravity = Gravity.TOP }
-        for ((title, groups) in listOf("bölge" to library.regions, "alet" to library.gear)) {
-            val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            sides.addView(side, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            line(side, title, sizeSp = 10f, color = LIGHT)
-            groups.forEach { g ->
-                pill(side, "${g.name} ${g.items.size}", if (g === group) LIST_NOW else DARK) { openGroup(g) }.apply {
-                    (layoutParams as LinearLayout.LayoutParams).setMargins(dp(3), dp(6), dp(3), 0)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                }
-            }
+        val segment = row(column).apply { background = fill(SEGMENT, 18) }
+        for ((title, gear) in listOf("Bölge" to false, "Alet" to true)) {
+            val part = tappable(title, if (gear == byGear) BLUE else Color.TRANSPARENT, GradientDrawable.RECTANGLE, 12f) { byGear = gear; openLibrary() }
+            part.isSelected = gear == byGear
+            segment.addView(part, LinearLayout.LayoutParams(0, dp(34), 1f))
+        }
+        (if (byGear) library.gear else library.regions).chunked(2).forEach { pair ->
+            val tiles = row(column).apply { gravity = Gravity.START }
+            pair.forEach { g -> tiles.addView(tile(g), LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(dp(2), 0, dp(2), 0) }) }
+            // Tek kalan kutu tum satira yayilmasin.
+            if (pair.size == 1) tiles.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
         }
         libraryOpen = true
         group = null
         raiseList()
     }
+
+    /** Grup kutusu: solda ad, sagda kendi kutusunda adet. */
+    private fun tile(g: Library.Group) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), fill(if (g === group) LIST_NOW else DARK, 10), null)
+        setPadding(dp(8), 0, dp(5), 0)
+        val name = line(this, g.name, sizeSp = 11f, bold = true)
+        name.gravity = Gravity.START
+        name.layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+        val count = line(this, "${g.items.size}", sizeSp = 10f, bold = true)
+        count.background = fill(0x66000000, 6)
+        count.layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
+        setOnClickListener { openGroup(g) }
+    }
+
+    private fun fill(color: Int, radiusDp: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radiusDp).toFloat() }
 
     private fun openGroup(g: Library.Group? = group) {
         val column = list.getChildAt(0) as LinearLayout
@@ -513,6 +533,7 @@ class MainActivity : Activity() {
             pill(column, move.name, if (move.id == browse?.id) LIST_NOW else DARK) { openMove(move) }.apply {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
+                ((background as RippleDrawable).getDrawable(0) as GradientDrawable).cornerRadius = dp(10).toFloat()
                 setPadding(dp(10), 0, dp(10), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             }
@@ -562,6 +583,7 @@ class MainActivity : Activity() {
         if (!listOpen) return
         listOpen = false
         libraryOpen = false
+        renderSession()
         list.animate().translationY(pages.height.toFloat()).setDuration(200)
             .withEndAction { list.visibility = View.GONE }.start()
         syncBack()
@@ -884,7 +906,7 @@ class MainActivity : Activity() {
 
         list = page(top = 24, bottom = 40) {}.apply {
             // Dar sutun: yanlarda figur gorunur, dugmeler yuvarlak kenarda kesilmez.
-            getChildAt(0).setPadding(dp(30), dp(24), dp(30), dp(40))
+            getChildAt(0).setPadding(dp(30), dp(20), dp(30), dp(36))
             setBackgroundColor(0xCC000000.toInt())
             visibility = View.GONE
         }
@@ -1115,6 +1137,7 @@ class MainActivity : Activity() {
         const val RED = 0xFFC62828.toInt()
         const val DARK = 0xFF37474F.toInt()
         const val LIGHT = 0xFFCFD8DC.toInt()
+        const val SEGMENT = 0xFF20272B.toInt()
         const val LIST_NOW = 0xFF1565C0.toInt()
         const val LIST_DONE = 0xFF8E1F28.toInt()
         // Telefondaki varsayilan kas renkleri (lib/muscleColors.ts).
