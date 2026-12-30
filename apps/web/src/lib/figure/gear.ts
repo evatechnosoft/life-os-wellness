@@ -89,7 +89,7 @@ export const chair = (top: number, z: number, lean: number, head = true): Prop[]
 }
 /** Bacak makinelerinin koltugu: uzun ped, iki yanda gumus ayak. */
 export const legChair = (top: number, z: number, lean: number): Prop[] => [
-  box([0, top - 0.04, z + 0.1], [0.4, 0.08, 0.5]),
+  box([0, top - 0.04, z + 0.12], [0.4, 0.08, 0.54]),
   { kind: 'back', at: onBody([0, top + 0.14, z], -lean, 0, 0.26, -0.165), size: [0.34, 0.68, 0.06], tilt: -lean, tone: 'pad' },
   ...both((s) => [
     ...pipe([[s * 0.17, 0.02, z + 0.26], [s * 0.15, top - 0.1, z + 0.16], [s * 0.15, top - 0.1, z - 0.2], [s * 0.17, 0.02, z - 0.34]], 0.028),

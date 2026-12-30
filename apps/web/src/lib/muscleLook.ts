@@ -26,7 +26,7 @@ export function parseLook(raw: string | null): MuscleLook {
 
 /** Yogunluk rengi: 0 acik ton, 0,5 rengin kendisi, 1 en koyu ton. `model.ts` golgelendiricisi ayni gecisi yapar. */
 export function ramp(channel: number, amount: number): number {
-  return amount < 0.5 ? channel + (255 - channel) * 0.65 * (1 - 2 * amount) : channel * (1 - 0.5 * (2 * amount - 1))
+  return amount < 0.5 ? channel + (255 - channel) * 0.3 * (1 - 2 * amount) : channel * (1 - 0.5 * (2 * amount - 1))
 }
 
 // Tema gibi telefona aittir, sunucuya gitmez.

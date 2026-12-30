@@ -135,7 +135,7 @@ export class Stage {
     this.renderer.toneMappingExposure = 1.1
     const room = new PMREMGenerator(this.renderer)
     this.scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.8
+    this.scene.environmentIntensity = 0.55
     room.dispose()
     for (const [color, power, x, y, z] of [[0xfff2e4, 2.6, -1.6, 2.6, 3], [0xbfdcff, 3.4, -2.6, 1.6, -2.4], [0xbfdcff, 3.4, 2.6, 1.6, -2.4]] as const) {
       const light = new DirectionalLight(color, power)

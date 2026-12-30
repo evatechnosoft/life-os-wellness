@@ -119,12 +119,12 @@ export class Figure {
           float shade = vPaint.a * vPaint.a;
           float lit = smoothstep(0.0, 0.25, vTint.a);
           float amount = vTint.a * mix(${EDGE}, 1.0, vCore);
-          vec3 tone = amount < 0.5 ? 0.85 * mix(vTint.rgb, vec3(1.0), 0.22 * (1.0 - 2.0 * amount)) : vTint.rgb * mix(0.85, 0.2, 2.0 * amount - 1.0);
+          vec3 tone = amount < 0.5 ? 0.72 * mix(vTint.rgb, vec3(1.0), 0.1 * (1.0 - 2.0 * amount)) : vTint.rgb * mix(0.72, 0.26, 2.0 * amount - 1.0);
           float own = lit * uLook.x;
-          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.9, tone, own) * mix(0.3, 1.0, max(shade, uLook.y * (1.0 - lit)));
+          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.5, tone, own) * mix(0.12, 1.0, max(shade, uLook.y * (1.0 - lit)));
           float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
           diffuseColor.a = mix(1.0, max(own, 0.2 + 0.8 * rim * rim), uLook.y);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = max(1.0 - vGloss * 0.95, mix(0.62, 0.3, uLook.y * (1.0 - lit)));')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = max(1.0 - vGloss * 0.95, mix(0.42, 0.3, uLook.y * (1.0 - lit)));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - lit);')
     }
     this.mesh = new SkinnedMesh(model.geometry, material)

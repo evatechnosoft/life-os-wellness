@@ -43,7 +43,7 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
 /**
  * Gunun ust serildi: yalniz okunur "glance". Ortada kas figuru - set girildikce yanar,
  * dinlenme gununde son 7 gunu gosterir. Parmakla doner; kasa dokununca o kasin hareketleri acilir.
- * Yanlarda kilo, protein, uyku, adim.
+ * Altinda kas adlari, kilo, protein, uyku, adim.
  * Giris alani yok (alt sayfada).
  */
 export function DayHeader({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
@@ -100,39 +100,37 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
           <span className={`shrink-0 text-[13px] tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
         </div>
 
-        <div className="figure-stage -mx-4 mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
-          <div className="space-y-5">
-            <Stat
-              label="7 gün ort."
-              value={avg != null ? `${nf1.format(avg)} kg` : '—'}
-              hint={delta != null ? `${delta > 0 ? '+' : ''}${nf1.format(delta)} kg/hf` : undefined}
-              hintTone={delta != null && delta < 0 ? 'text-work' : 'text-ink-faint'}
-            />
-            <Stat label="Protein" value={`${protein} g`} hint={`hedef ${goals.protein_g}`} pct={(protein / goals.protein_g) * 100} />
-            {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
-          </div>
-
+        {/* Figur ekrani doldurur; sayilar ve kas adlari asagi inince gelir. */}
+        <div className="figure-stage -mx-4 mt-2 flex justify-center">
           <SpinFigure
             heat={heat}
             picked={tap?.muscle ?? null}
             label="Kas figürü. Hareket listesini aç"
             note={showDay ? undefined : 'Son 7 gün'}
-            className="h-[320px]"
+            className="h-[74svh] max-h-[860px] min-h-[420px]"
             onTap={(muscle, x, y) => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))}
           />
-
-          <div className="space-y-5 text-right">
-            {total > 0 && <Stat label="Set" value={`${done}/${total}`} pct={(done / total) * 100} />}
-            <Stat label="Uyku" value={sleep != null ? `${Math.floor(sleep / 60)}s ${Math.round(sleep % 60)}d` : '—'} />
-            <Stat label="Adım" value={log?.steps != null ? log.steps.toLocaleString('tr-TR') : '—'} />
-            {hr != null && <Stat label="Nabız" value={`${Math.round(hr)}`} />}
-          </div>
         </div>
 
         <div className="relative mt-1 space-y-1.5">
           <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, 'work')} />
           <MuscleKey tone="due" label={showDay ? 'Çalışacak' : 'Sırası gelen'} names={muscleNames(heat, 'due')} />
           <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, 'assist')} />
+        </div>
+
+        <div className="relative mt-4 grid grid-cols-3 gap-x-4 gap-y-3">
+          <Stat
+            label="7 gün ort."
+            value={avg != null ? `${nf1.format(avg)} kg` : '—'}
+            hint={delta != null ? `${delta > 0 ? '+' : ''}${nf1.format(delta)} kg/hf` : undefined}
+            hintTone={delta != null && delta < 0 ? 'text-work' : 'text-ink-faint'}
+          />
+          <Stat label="Protein" value={`${protein} g`} hint={`hedef ${goals.protein_g}`} pct={(protein / goals.protein_g) * 100} />
+          {total > 0 && <Stat label="Set" value={`${done}/${total}`} pct={(done / total) * 100} />}
+          <Stat label="Uyku" value={sleep != null ? `${Math.floor(sleep / 60)}s ${Math.round(sleep % 60)}d` : '—'} />
+          <Stat label="Adım" value={log?.steps != null ? log.steps.toLocaleString('tr-TR') : '—'} />
+          {hr != null && <Stat label="Nabız" value={`${Math.round(hr)}`} />}
+          {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
         </div>
       </section>
 

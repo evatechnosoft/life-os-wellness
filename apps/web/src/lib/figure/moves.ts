@@ -38,7 +38,7 @@ const UNDER: V3 = [1, 0, 0]
 /** Avuclar birbirine bakar; `degrees` on kolun yonu. */
 const neutral = (degrees: number): V3 => dir(degrees + 90)
 
-const SHIN = 0.379
+const SHIN = 0.38
 const FOREARM = 0.315
 /** Diz sabit, baldir doner: `degrees` baldirin yonu, `point` ayak ucunun uzanmasi. */
 const shank = (knee: V3, degrees: number, point = 0): Pick<Foot, 'at' | 'toe' | 'up'> => ({
@@ -58,6 +58,12 @@ const FEET = flat(0.11, 0)
 const SEAT = 0.475
 const SIT: V3 = [0, 0.62, 0]
 const SITTING = flat(0.13, 0.4)
+const THIGH = 0.4342
+/** Uyluk pedde yatarken dizin yeri: kalcadan olculur, yoksa bacak uzaninca diz havaya kalkar. */
+const seatedKnee = (lean: number): V3 => {
+  const [, y, z] = onBody(SIT, -lean, 0, -0.046, 0.017)
+  return [0.083, y, z + THIGH]
+}
 /** Oturan figurun omuz yeri. */
 const seatedShoulder = (lean: number): V3 => onBody(SIT, -lean, 0.165, 0.455, 0.012)
 
@@ -155,7 +161,7 @@ const curl = (thumb: (a: number) => V3, tools: (g: Grips, a: number) => Prop[]):
   view: [44, 6],
   pose: (t) => {
     const a = mix(-82, 58, t)
-    return { at: STAND, foot: FEET, hand: { at: polar([0.21, 1.12, 0.03], FOREARM, a), elbow: [0.1, -0.4, -1], thumb: thumb(a) } }
+    return { at: STAND, foot: FEET, hand: { at: polar([0.21, 1.12, 0.03], FOREARM, a), elbow: [0.05, -1, -0.2], thumb: thumb(a) } }
   },
   props: (t, g) => tools(g, mix(-82, 58, t)),
 })
@@ -532,14 +538,15 @@ export const MOVES: Record<string, Move> = {
     view: [62, 8],
     pose: (t) => ({
       at: SIT, tilt: -12, head: [8, 0], hand: { at: [0.27, 0.5, 0.02], elbow: [0.5, 0, -1], thumb: FORWARD },
-      foot: { ...shank([0.09, 0.57, 0.44], mix(-98, 2, t), 15), knee: UP },
+      foot: { ...shank(seatedKnee(12), mix(-98, -5, t), 15), knee: UP },
     }),
     props: (t) => {
-      const a = mix(-98, 2, t)
-      const pad = polar(polar([0, 0.57, 0.44], 0.32, a), 0.095, a + 90)
+      const a = mix(-98, -5, t)
+      const [, y, z] = seatedKnee(12)
+      const pad = polar(polar([0, y, z], 0.32, a), 0.095, a + 90)
       return [
         ...legChair(SEAT, 0.03, 12), sideTower(t, -0.05), ...pipe([[-0.6, 0.12, -0.05], [0, 0.12, -0.05]], 0.03), ...roller(pad[1], pad[2]),
-        rod([0.27, 0.55, 0.42], [0.27, pad[1], pad[2]], 0.018, 'steel'), rod([0.2, pad[1], pad[2]], [0.28, pad[1], pad[2]], 0.018, 'steel'),
+        rod([0.27, y, z], [0.27, pad[1], pad[2]], 0.018, 'steel'), rod([0.2, pad[1], pad[2]], [0.28, pad[1], pad[2]], 0.018, 'steel'),
       ]
     },
   },
@@ -693,14 +700,15 @@ export const MOVES: Record<string, Move> = {
     view: [66, 8],
     pose: (t) => ({
       at: SIT, tilt: -14, head: [10, 0], hand: { at: [0.24, 0.7, 0.24], elbow: [0.6, 0, -1], thumb: [-0.6, 0, 1] },
-      foot: { ...shank([0.09, 0.575, 0.45], mix(-4, -104, t), 5), knee: UP },
+      foot: { ...shank(seatedKnee(14), mix(-5, -104, t), 5), knee: UP },
     }),
     props: (t) => {
-      const a = mix(-4, -104, t)
-      const pad = polar(polar([0, 0.575, 0.45], 0.32, a), 0.095, a - 90)
+      const a = mix(-5, -104, t)
+      const [, y, z] = seatedKnee(14)
+      const pad = polar(polar([0, y, z], 0.32, a), 0.095, a - 90)
       return [
         ...legChair(SEAT, 0.03, 14), sideTower(t, -0.05), ...pipe([[-0.6, 0.12, -0.05], [0, 0.12, -0.05]], 0.03), ...roller(0.71, 0.33, 0.22), ...pipe([[0.25, 0.71, 0.33], [0.29, 0.62, 0.4], [0.29, 0.5, 0.34]], 0.02), ...roller(pad[1], pad[2]),
-        rod([0.27, 0.56, 0.44], [0.27, pad[1], pad[2]], 0.018, 'steel'), rod([0.2, pad[1], pad[2]], [0.28, pad[1], pad[2]], 0.018, 'steel'),
+        rod([0.27, y, z], [0.27, pad[1], pad[2]], 0.018, 'steel'), rod([0.2, pad[1], pad[2]], [0.28, pad[1], pad[2]], 0.018, 'steel'),
       ]
     },
   },
