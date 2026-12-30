@@ -48,6 +48,18 @@ test('a muscle is darkest in its middle and lightens evenly to its edge', () => 
   expect(red(30)).toBeLessThan(red(21))
 })
 
+test('the border of a lit muscle fades into its unlit neighbour, but not into the empty outside', () => {
+  const near: Frame = { ...frame, ids: frame.ids.slice(), body: frame.body.slice() }
+  for (let y = 20; y < 40; y++) {
+    near.ids.fill(id('lats'), y * 100 + 40, y * 100 + 60)
+    near.body.fill(0, (y * 100 + 10) * 4, (y * 100 + 20) * 4)
+  }
+  near.cores = readCores(near.ids, 100)
+  const lit = paintLit(near, { chest: { rgb: [255, 0, 0], alpha: 1, amount: 1 } })
+  const alpha = (x: number): number => lit[(30 * 100 + x) * 4 + 3]!
+  expect([alpha(20), alpha(30), alpha(39), alpha(40), alpha(41)]).toEqual([128, 128, 85, 43, 0])
+})
+
 test('glass thins the body, the solid look keeps it whole', () => {
   expect(paintBody(frame, false)[3]).toBe(128)
   expect(paintBody(frame, true)[3]).toBeLessThan(80)

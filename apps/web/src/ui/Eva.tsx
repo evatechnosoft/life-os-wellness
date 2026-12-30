@@ -27,6 +27,7 @@ export function Eva({ compact = false }: { compact?: boolean }) {
   const [models, setModels] = useState<string[]>([])
   const [model, setModel] = useState(chosenModel)
   const bottom = useRef<HTMLDivElement>(null)
+  const talked = useRef(false)
 
   // Model secimi yalniz tam ekranda ve sunucu varken; tek alias varsa secici gorunmez.
   useEffect(() => {
@@ -49,6 +50,9 @@ export function Eva({ compact = false }: { compact?: boolean }) {
   }, [])
 
   useEffect(() => {
+    // Bugun sayfasinda eski mesajlar yuklenince sayfa asagi kaymasin; yalniz yeni konusmada kayar.
+    if (busy !== null) talked.current = true
+    if (compact && !talked.current) return
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages.length, busy])
 

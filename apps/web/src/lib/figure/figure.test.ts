@@ -62,6 +62,16 @@ describe('hareketler', () => {
     }
   })
 
+  it.each(['Leg_Extensions', 'Seated_Leg_Curl'])('%s: uyluk pedde kalir, yalniz baldir doner', (id) => {
+    const knee = (t: number): Vector3 => new Vector3(...joints.shinL!).applyMatrix4(solve(MOVES[id]!.pose(t), joints).bones.shinL!)
+    for (const t of TIMES) expect(knee(t).distanceTo(knee(0))).toBeLessThan(0.005)
+  })
+
+  it.each(['Hammer_Curls', 'EZ-Bar_Curl'])('%s: dirsek govdenin yaninda kalir', (id) => {
+    const elbow = (t: number): Vector3 => new Vector3(...joints.foreL!).applyMatrix4(solve(MOVES[id]!.pose(t), joints).bones.foreL!)
+    for (const t of TIMES) expect(elbow(t).distanceTo(elbow(0))).toBeLessThan(0.05)
+  })
+
   it('dongu basladigi durusta biter', () => {
     for (const move of Object.values(MOVES).filter((m) => m.loop)) {
       const [a, b] = [solve(move.pose(0), joints), solve(move.pose(1), joints)]
