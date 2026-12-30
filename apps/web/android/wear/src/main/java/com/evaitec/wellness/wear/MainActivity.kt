@@ -194,7 +194,10 @@ class MainActivity : Activity() {
             pages.displayedChild != PAGE_SEANS || drawerOpen
         ) return super.dispatchGenericMotionEvent(ev)
         val turn = -ev.getAxisValue(MotionEvent.AXIS_SCROLL)
-        if (listOpen) {
+        val rest = editRest
+        if (listOpen && rest != null) {
+            setRestSec(rest, restSec(rest) + if (turn > 0) Rest.STEP else -Rest.STEP)
+        } else if (listOpen) {
             list.smoothScrollBy(0, (turn * dp(48)).toInt())
         } else if (info.visibility == View.VISIBLE) {
             change(if (turn > 0) 1 else -1)
@@ -389,6 +392,15 @@ class MainActivity : Activity() {
         val column = list.getChildAt(0) as LinearLayout
         column.removeAllViews()
         line(column, "Bugün · ${ses.doneSets}/${ses.totalSets} set", sizeSp = 13f, bold = true)
+        line(column, "dinlenme (sn)", sizeSp = 10f, color = LIGHT)
+        val rests = row(column)
+        restViews = Rest.entries.associateWith { r ->
+            circle(rests, "", DARK, 54) { editRest = if (editRest == r) null else r; renderRests() }.apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            }
+        }
+        editRest = null
+        renderRests()
         ses.plan.forEachIndexed { i, item ->
             val sets = ses.doneSetsOf(i)
             val color = when { i == ses.index -> LIST_NOW; sets >= item.totalSets -> LIST_DONE; else -> DARK }
@@ -413,6 +425,25 @@ class MainActivity : Activity() {
         syncBack()
     }
 
+    // Dinlenme sureleri: daireye dokun (mavi), bezelle ayarla. Seans kaydi silinirken gitmesin diye ayri dosyada.
+    private val restPrefs by lazy { getSharedPreferences("rest", MODE_PRIVATE) }
+    private var restViews: Map<Rest, TextView> = emptyMap()
+    private var editRest: Rest? = null
+
+    private fun restSec(r: Rest): Int = restPrefs.getInt(r.name, r.seconds)
+
+    private fun setRestSec(r: Rest, seconds: Int) {
+        restPrefs.edit().putInt(r.name, seconds.coerceIn(Rest.RANGE)).apply()
+        vibrate(20)
+        renderRests()
+    }
+
+    private fun renderRests() = restViews.forEach { (r, view) ->
+        view.text = "${r.label}\n${restSec(r)}"
+        view.setTextColor(if (r == editRest) YELLOW else Color.WHITE)
+        ((view.background as RippleDrawable).getDrawable(0) as GradientDrawable).setColor(if (r == editRest) BLUE else DARK)
+    }
+
     private fun closeList() {
         if (!listOpen) return
         listOpen = false
@@ -425,7 +456,7 @@ class MainActivity : Activity() {
     private fun moveExercise(forward: Boolean) {
         val ses = session ?: return
         if (forward) ses.skip() else ses.previous()
-        endRest()
+        if (ses.done) endRest()
         vibrate(60)
         openExercise()
     }
@@ -461,19 +492,20 @@ class MainActivity : Activity() {
         prefs.edit().clear().putString(sessionDate.toString(), ses.progress()).apply()
         lastSetAt = System.currentTimeMillis()
         if (ses.current === cur) setMode(Mode.MUSCLE) else openExercise()
-        if (ses.done) endRest() else startRest()
+        if (ses.done) endRest() else startRest(cur)
         // Sirada ne var: kisa gorunur, sonra yine yalniz figur.
         if (!ses.done) showInfo(NEXT_MS)
     }
 
-    /** Dinlenme kenardaki halkada akar; bitince titrer. */
-    private fun startRest() {
+    /** Dinlenme kenardaki halkada akar; bitince titrer. Arada baska harekete gecilir ya da ayar degisirse sure de degisir. */
+    private fun startRest(from: PlanItem) {
         restJob?.cancel()
         val start = System.currentTimeMillis()
         restJob = scope.launch {
             while (true) {
-                val left = Session.restRemainingSec(start, System.currentTimeMillis())
-                ring.rest = left / Session.REST_SEC.toFloat()
+                val total = restSec(Rest.between(from, session?.current ?: break))
+                val left = Session.restRemainingSec(start, System.currentTimeMillis(), total)
+                ring.rest = left / total.toFloat()
                 if (left <= 0) break
                 delay(1000)
             }
