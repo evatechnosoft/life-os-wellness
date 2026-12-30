@@ -1,17 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { lastDates, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
-import { hasTraining, muscleHeat, muscleNames, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
+import { hasTraining, type Heat, muscleHeat, muscleNames, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
 import { muscleTodo } from '../lib/muscleTodo'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, useDayPlan, useWorkoutPlan } from '../lib/workoutPlan'
 import { GraffitiTag } from './GraffitiTag'
-import { MuscleKey, SpinFigure } from './MuscleFigure'
+import { MuscleFigure, MuscleKey } from './MuscleFigure'
 import { MusclePopup } from './MusclePopup'
+
+/** Ilk ekrani doldurur. */
+const FIGURE = 'h-[74svh] max-h-[860px] min-h-[420px]'
+// 3D kitapligi acilisi bekletmesin; gelene kadar (ve gelmezse) ayni yerde duz goruntu durur.
+const BodyFigure = lazy(() => import('./BodyFigure').catch(() => ({ default: Still })))
+const Still = ({ heat }: { heat: Heat }) => <MuscleFigure heat={heat} frame={0} className={`mx-auto mb-11 scale-90 ${FIGURE}`} />
 
 /** Grafiti temasinda figurun arkasindaki yazi: gunun isi. */
 const TAG = { lift: 'GÜÇ', swim: 'YÜZ', rest: 'YÜRÜ' } as const
@@ -101,15 +107,17 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
         </div>
 
         {/* Figur ekrani doldurur; sayilar ve kas adlari asagi inince gelir. */}
-        <div className="figure-stage -mx-4 mt-2 flex justify-center">
-          <SpinFigure
-            heat={heat}
-            picked={tap?.muscle ?? null}
-            label="Kas figürü. Hareket listesini aç"
-            note={showDay ? undefined : 'Son 7 gün'}
-            className="h-[74svh] max-h-[860px] min-h-[420px]"
-            onTap={(muscle, x, y) => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))}
-          />
+        <div className="-mx-4 mt-2">
+          <Suspense fallback={<Still heat={heat} />}>
+            <BodyFigure
+              heat={heat}
+              picked={tap?.muscle ?? null}
+              label="Kas figürü. Hareket listesini aç"
+              note={showDay ? undefined : 'Son 7 gün'}
+              className={FIGURE}
+              onTap={(muscle, x, y) => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))}
+            />
+          </Suspense>
         </div>
 
         <div className="relative mt-1 space-y-1.5">

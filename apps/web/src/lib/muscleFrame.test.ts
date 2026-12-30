@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import regions from '../data/muscleRegions.json'
-import { type Frame, muscleAt, paintBody, paintLit, readCores, readIds } from './muscleFrame'
+import { type Frame, paintBody, paintLit, readCores, readIds } from './muscleFrame'
 import { muscleTitle } from './muscleHeat'
 
 const id = (muscle: string): number => regions.indexOf(muscle) + 1
@@ -13,19 +13,6 @@ for (let y = 20; y < 40; y++) {
   frame.ids.fill(id('lats'), y * 100 + 60, y * 100 + 80)
 }
 frame.cores = readCores(frame.ids, 100)
-
-test('a tap finds the muscle under it, or the nearest one within a finger', () => {
-  expect(muscleAt(frame, 0.3, 0.3)).toBe('chest')
-  expect(muscleAt(frame, 0.7, 0.3)).toBe('lats')
-  expect(muscleAt(frame, 0.44, 0.3)).toBe('chest')
-  expect(muscleAt(frame, 0.56, 0.3)).toBe('lats')
-})
-
-test('empty space and points outside the figure are no muscle', () => {
-  expect(muscleAt(frame, 0.5, 0.3)).toBeNull()
-  expect(muscleAt(frame, 0.3, 0.9)).toBeNull()
-  expect(muscleAt(frame, 1.4, 0.3)).toBeNull()
-})
 
 test('only the named muscle is painted, in its colour and strength', () => {
   const lit = paintLit(frame, { chest: { rgb: [255, 0, 0], alpha: 0.5, amount: 0.5 } })

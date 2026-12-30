@@ -1,5 +1,5 @@
 import type { Workout } from './db'
-import { type Exercise, find } from './exercises'
+import { find } from './exercises'
 import type { PlanExercise } from './workoutPlan'
 
 /** `work`: hareketin ana kasi. `assist`: yalniz yardim eden kas - calismis sayilmaz, ayri renkte durur. */
@@ -16,6 +16,12 @@ export interface MuscleState {
 export type Tone = Role | 'due' | 'load'
 
 export const toneOf = ({ role, done }: MuscleState): Tone => (role === 'work' && done === 0 ? 'due' : role)
+
+/** Tek set bile acikca yanar, plan bitince en koyu tonuna varir; sirasi gelmeyen yardimci aciktir. */
+export function strength(state: MuscleState): number {
+  if (toneOf(state) === 'due') return 0.8
+  return state.done === 0 ? 0.6 : 0.7 + 0.3 * state.done
+}
 
 /** Kas adi (katalogdaki upstream ad) -> durumu. Listede olmayan kas sonuktur. */
 export type Heat = Record<string, MuscleState>
@@ -110,16 +116,6 @@ export function weekHeat(workouts: Workout[], full: number): Heat {
   const heat = muscleHeat(workouts, [], full)
   if (hasTraining(workouts)) for (const m of missed(workouts)) heat[m] = { role: 'work', done: 0 }
   return heat
-}
-
-/** Tek hareketin kaslari: ana kas, etkilenenler ve yuk binen yer, tam parlak. */
-export function exerciseHeat(ex: Exercise): Heat {
-  const state = (role: MuscleState['role']) => (m: string) => [m, { role, done: 1 }] as const
-  return Object.fromEntries([
-    ...ex.load.filter((m) => m in NAMES).map(state('load')),
-    ...ex.secondary.map(state('assist')),
-    ...ex.primary.map(state('work')),
-  ])
 }
 
 /** Secilen bolgelerin kaslari, tam parlak. */

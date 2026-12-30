@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import type { Workout } from './db'
-import { EXERCISES } from './exercises'
-import { muscleTodo } from './muscleTodo'
+import { EXERCISES, find } from './exercises'
+import { muscleTodo, nearMoves, nearMuscles } from './muscleTodo'
 import type { WorkoutPlan } from './workoutPlan'
 
 const PRESS = EXERCISES.find((e) => e.primary.join() === 'chest' && e.secondary.includes('triceps'))!.id
@@ -49,5 +49,29 @@ describe('muscleTodo', () => {
     const { items } = muscleTodo('middle back', TUESDAY, [], plan, [])
     expect(items[0]!.assist).toBe(false)
     expect(items.at(-1)!.assist).toBe(true)
+  })
+})
+
+describe('the list under an exercise', () => {
+  const circles = find('Standing_Hip_Circles')!
+
+  test('its own muscles come first, then the ones next to them, none twice', () => {
+    const near = nearMuscles(circles)
+    expect(near[0]).toBe('abductors')
+    expect(near).toEqual(expect.arrayContaining(['adductors', 'hip flexors', 'quadriceps', 'calves']))
+    expect(near).not.toContain('chest')
+    expect(new Set(near).size).toBe(near.length)
+  })
+
+  test('every exercise has something to show and never lists itself or an avoided one', () => {
+    for (const ex of EXERCISES) {
+      const near = nearMuscles(ex)
+      expect(near.length, ex.id).toBeGreaterThan(0)
+      for (const m of [null, ...near]) {
+        const moves = nearMoves(ex, m)
+        if (m !== null) expect(moves.length, `${ex.id} ${m}`).toBeGreaterThan(0)
+        expect(moves.some((t) => t.ex.id === ex.id || t.ex.avoid), ex.id).toBe(false)
+      }
+    }
   })
 })

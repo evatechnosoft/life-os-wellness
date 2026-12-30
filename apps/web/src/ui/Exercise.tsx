@@ -1,10 +1,12 @@
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
-import { alternatives, type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
-import { BACK } from '../lib/muscleFrame'
-import { exerciseHeat } from '../lib/muscleHeat'
-import { MuscleKey, SpinFigure } from './MuscleFigure'
+import { type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
+import { muscleTitle } from '../lib/muscleHeat'
+import { nearMoves, nearMuscles } from '../lib/muscleTodo'
+import { Chip } from './Chip'
+import { MoveList } from './MoveList'
+import { MuscleKey } from './MuscleFigure'
 import { VideoIcon, VideoPanel } from './VideoPanel'
 import { playExercise } from './videoDock'
 
@@ -75,9 +77,6 @@ const REGION_LABEL: Record<string, string> = {
   baldir: 'baldır',
   boyun: 'boyun',
 }
-
-/** Arkadan gorunen kaslar: figur o yuzle acilir. */
-const BEHIND = new Set(['lats', 'middle back', 'lower back', 'traps', 'triceps', 'glutes', 'hamstrings', 'calves'])
 
 const TINT: Record<'work' | 'assist' | 'load', string> = {
   work: 'var(--color-muscle-work)',
@@ -204,14 +203,19 @@ function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: 
 }
 
 /**
- * Tek hareketin karti: iki kare gecisli gorsel, renk kodlu vucut haritasi,
- * talimat ve yuk uyarisi. Renk tek basina bilgi tasimaz - her bolgenin
+ * Tek hareketin karti: hareketi yapan figur, altinda benzer ve yakin bolgelerin hareketleri,
+ * talimat ve yuk uyarisi. Figurde kasa dokununca liste o kasa gecer; `onPick` yoksa liste cikmaz. Renk tek basina bilgi tasimaz - her bolgenin
  * yazili karsiligi da basilir (PLAN-COACH S2).
  */
 export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void }) {
   const regions = regionsFor(ex)
-  const heat = exerciseHeat(ex)
-  const alts = alternatives(ex.id, { equipment: ['machine', 'dumbbell', 'cable', 'body only'] }).slice(0, 4)
+  const similar = nearMoves(ex, null)
+  /** Listesi acik bolge; baska harekete gecince basa doner. */
+  const [tapped, setTapped] = useState<{ ex: string; muscle: string | null } | null>(null)
+  const setArea = (muscle: string | null) => setTapped({ ex: ex.id, muscle })
+  const picked = tapped?.ex === ex.id ? tapped.muscle : null
+  const near = [...new Set([...nearMuscles(ex), ...(picked ? [picked] : [])])]
+  const area = picked ?? (similar.length > 0 ? null : (near[0] ?? null))
 
   /** Videosu acik hareket: baska harekete gecince kendiliginden kapanir. */
   const [watching, setWatching] = useState<string | null>(null)
@@ -226,19 +230,23 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
             <VideoPanel key={ex.id} ex={ex} onClose={() => setWatching(null)} onSmall={() => { setWatching(null); playExercise(ex) }} />
           ) : (
             <Suspense fallback={<div className="aspect-square" />}>
-              <MovingFigure key={ex.id} ex={ex} onVideo={onVideo} fallback={<Frames ex={ex} regions={regions} onVideo={onVideo} />} />
+              <MovingFigure key={ex.id} ex={ex} onVideo={onVideo} picked={picked} onMuscle={onPick && setArea} fallback={<Frames ex={ex} regions={regions} onVideo={onVideo} />} />
             </Suspense>
           )}
-          <div className="figure-stage -mx-3 grid grid-cols-[1fr_auto_1fr] items-start gap-2 px-3">
-            <div className="space-y-2 pt-6">
-              <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
-              <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
-            </div>
-            <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-72" />
-            <div className="pt-6">
-              <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
-            </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
+            <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
+            <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
           </div>
+          {onPick && (
+            <section aria-label="Benzer ve yakın hareketler">
+              <div className="flex flex-wrap gap-1.5">
+                {similar.length > 0 && <Chip label="Benzer" selected={area === null} onToggle={() => setArea(null)} />}
+                {near.map((m) => <Chip key={m} label={muscleTitle(m)} selected={area === m} onToggle={() => setArea(m)} />)}
+              </div>
+              <div className="-mx-2 mt-1"><MoveList items={area === null ? similar : nearMoves(ex, area)} onPick={onPick} /></div>
+            </section>
+          )}
         </div>
 
         <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-dim marker:text-ink-faint">
@@ -253,23 +261,6 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
           </p>
         )}
 
-        {alts.length > 0 && onPick !== undefined && (
-          <div className="mt-4">
-            <p className="mb-2 text-xs uppercase tracking-wide text-ink-faint">Makine doluysa</p>
-            <div className="flex flex-wrap gap-1.5">
-              {alts.map((alt) => (
-                <button
-                  key={alt.id}
-                  type="button"
-                  onClick={() => onPick(alt.id)}
-                  className="rounded-pill bg-glass-strong px-3 py-1.5 text-xs text-ink-dim"
-                >
-                  {alt.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         <p className="mt-4 text-xs text-ink-faint">{ex.name_en} · {ex.equipment_tr}</p>
       </div>
     </article>
