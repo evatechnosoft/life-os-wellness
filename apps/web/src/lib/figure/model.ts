@@ -2,11 +2,12 @@ import {
   Bone, BufferAttribute, BufferGeometry, type Color, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector2, Vector3, Vector4,
 } from 'three'
 
-import url from '../../assets/figure/figure.bin?url'
+import bodyUrl from '../../assets/figure/body.bin?url'
+import figureUrl from '../../assets/figure/figure.bin?url'
 import { EDGE } from '../muscleFrame'
 import { type Grips, type Pose, solve, type V3 } from './pose'
 
-/** `export_rig.py` cikisinin basligi. */
+/** `export_rig.py` / `export_body.py` cikisinin basligi. `bones` bossa model durur, bukulmez. */
 interface Head {
   verts: number
   tris: number
@@ -42,12 +43,20 @@ export function parseModel(buffer: ArrayBuffer): Model {
   const look = take(Uint8Array, 1, n * 8)
   const paint = new Uint8Array(n * 4)
   const kind = new Uint8Array(n * 4)
-  for (let i = 0; i < n; i++) { paint.set(look.subarray(i * 8, i * 8 + 4), i * 4); kind.set(look.subarray(i * 8 + 4, i * 8 + 8), i * 4) }
+  // Sinirdaki noktanin ikinci kasi ve onun payi (0..0,5): renkler birbirine yumusak gecer.
+  const mix = new Uint8Array(n * 4)
+  for (let i = 0; i < n; i++) {
+    paint.set(look.subarray(i * 8, i * 8 + 4), i * 4)
+    kind.set(look.subarray(i * 8 + 4, i * 8 + 6), i * 4)
+    mix.set(look.subarray(i * 8 + 6, i * 8 + 8), i * 4)
+  }
   markCores(kind, position, n)
   geometry.setAttribute('aPaint', new BufferAttribute(paint, 4, true))
   geometry.setAttribute('aKind', new BufferAttribute(kind, 4, true))
-  geometry.setAttribute('skinIndex', new BufferAttribute(take(Uint8Array, 1, n * 4), 4))
-  geometry.setAttribute('skinWeight', new BufferAttribute(take(Uint8Array, 1, n * 4), 4, true))
+  geometry.setAttribute('aMix', new BufferAttribute(mix, 4, true))
+  const still = head.bones.length === 0
+  geometry.setAttribute('skinIndex', new BufferAttribute(still ? new Uint8Array(n * 4) : take(Uint8Array, 1, n * 4), 4))
+  geometry.setAttribute('skinWeight', new BufferAttribute(still ? new Uint8Array(n * 4).map((_, i) => (i % 4 === 0 ? 255 : 0)) : take(Uint8Array, 1, n * 4), 4, true))
   geometry.setIndex(new BufferAttribute(n > 65535 ? take(Uint32Array, 4, head.tris * 3) : take(Uint16Array, 2, head.tris * 3), 1))
   return { geometry, head }
 }
@@ -75,24 +84,45 @@ function markCores(kind: Uint8Array, position: Float32Array, n: number): void {
   }
 }
 
-let loading: Promise<Model> | null = null
-export function loadModel(): Promise<Model> {
-  loading ??= fetch(url).then(async (r) => {
+/** `figure` hareket eder; `body` Bugun'de duran figur: kaslari tek puruzsuz yuzey, kemigi yok. */
+export type ModelName = 'figure' | 'body'
+const URLS: Record<ModelName, string> = { figure: figureUrl, body: bodyUrl }
+const loading = new Map<ModelName, Promise<Model>>()
+export function loadModel(name: ModelName): Promise<Model> {
+  const model = loading.get(name) ?? fetch(URLS[name]).then(async (r) => {
     if (!r.ok) throw new Error(`figure ${r.status}`)
     return parseModel(await r.arrayBuffer())
   })
+  loading.set(name, model)
   // Inmeyen model bir sonraki acilista yeniden denensin.
-  loading.catch(() => { loading = null })
-  return loading
+  model.catch(() => loading.delete(name))
+  return model
 }
 
 const MAX_MUSCLES = 24
+/** Dokunma cizimindeki kas numaralarinin arasi: kenarda karisan renk baska kas sanilmaz. */
+const ID_STEP = 10
+
+/** Kare bir okumada ortaya en yakin kasin numarasi; hic kas yoksa 0. */
+export function nearestId(rgba: Uint8Array, size: number): number {
+  const middle = (size - 1) / 2
+  let best = 0
+  let near = middle * middle + 1
+  for (let i = 0; i < size * size; i++) {
+    const id = rgba[i * 4]! / ID_STEP
+    const d = (i % size - middle) ** 2 + (Math.floor(i / size) - middle) ** 2
+    if (id > 0 && Number.isInteger(id) && d < near) { best = id; near = d }
+  }
+  return best
+}
 
 export class Figure {
   readonly mesh: SkinnedMesh
   private readonly look = { value: new Vector2(1, 0) }
   /** Yalniz ustu (+1) ya da alti (-1) yanan kasin numarasi ve yonu. */
   private readonly zone = { value: new Vector2(-1, 0) }
+  /** 0 normal, 1 yalniz yanan kaslarin duz rengi (hale), 2 kas numarasi (dokunma). */
+  readonly pass = { value: 0 }
   private readonly tints = Array.from({ length: MAX_MUSCLES }, () => new Vector4(0, 0, 0, 0))
 
   constructor(private readonly model: Model) {
@@ -102,19 +132,25 @@ export class Figure {
       shader.uniforms.uTint = uTint
       shader.uniforms.uLook = this.look
       shader.uniforms.uZone = this.zone
+      shader.uniforms.uPass = this.pass
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aPaint; attribute vec4 aKind; uniform vec4 uTint[${MAX_MUSCLES}]; uniform vec2 uZone;
-          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore;`)
+          attribute vec4 aPaint; attribute vec4 aKind; attribute vec4 aMix; uniform vec4 uTint[${MAX_MUSCLES}]; uniform vec2 uZone;
+          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; flat varying float vMuscle;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vTint = uTint[int(aKind.y * 255.0 + 0.5)];
+          vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vMuscle = floor(aKind.y * 255.0 + 0.5); vTint = uTint[int(aKind.y * 255.0 + 0.5)];
+          if (aMix.y > 0.0) {
+            vec4 other = uTint[int(aMix.x * 255.0 + 0.5)];
+            float a = mix(vTint.a, other.a, aMix.y);
+            vTint = vec4(mix(vTint.rgb * vTint.a, other.rgb * other.a, aMix.y) / max(a, 0.001), a);
+          }
           if (abs(aKind.y * 255.0 - uZone.x) < 0.5) {
             float part = smoothstep(0.35, 0.65, uZone.y > 0.0 ? aKind.w : 1.0 - aKind.w);
             vCore = part; vTint.a *= mix(0.1, 1.0, part);
           }`)
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; uniform vec2 uLook;`)
+          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; flat varying float vMuscle; uniform vec2 uLook; uniform float uPass;`)
         .replace('#include <color_fragment>', `
           float shade = vPaint.a * vPaint.a;
           float lit = smoothstep(0.0, 0.25, vTint.a);
@@ -126,10 +162,13 @@ export class Figure {
           diffuseColor.a = mix(1.0, max(own, 0.2 + 0.8 * rim * rim), uLook.y);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = max(1.0 - vGloss * 0.95, mix(0.42, 0.3, uLook.y * (1.0 - lit)));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - lit);')
+        .replace('#include <dithering_fragment>', `
+          if (uPass > 1.5) gl_FragColor = vec4(vec3(vMuscle * ${ID_STEP}.0 / 255.0), 1.0);
+          else if (uPass > 0.5) gl_FragColor = vec4(sqrt(vTint.rgb) * lit, 1.0);`)
     }
     this.mesh = new SkinnedMesh(model.geometry, material)
     this.mesh.frustumCulled = false
-    const bones = model.head.bones.map(() => {
+    const bones = (model.head.bones.length > 0 ? model.head.bones : ['still']).map(() => {
       const bone = new Bone()
       bone.matrixAutoUpdate = false
       return bone
@@ -151,6 +190,8 @@ export class Figure {
 
   /** Eklemlerin son yerleri; kadraj bundan cikar. */
   places(): Vector3[] {
+    const { min, max, bones } = this.model.head
+    if (bones.length === 0) return [min, max].map((v) => new Vector3(...v))
     const top = this.model.head.bones.indexOf('head')
     const crown = new Vector3(0, 1.74, 0).applyMatrix4(this.mesh.skeleton.bones[top]!.matrix)
     return [crown, ...this.model.head.bones.map((name, i) => {
@@ -169,6 +210,11 @@ export class Figure {
   /** Kasin yalniz `upper` ya da `lower` yarisi tam yanar. */
   setZone(muscle: string, part: 'upper' | 'lower'): void {
     this.zone.value.set(this.model.head.muscles.indexOf(muscle) + 1, part === 'upper' ? 1 : -1)
+  }
+
+  /** Butun kaslari sondurur. */
+  clear(): void {
+    for (const t of this.tints) t.set(0, 0, 0, 0)
   }
 
   tint(muscle: string, color: Color, amount: number): void {

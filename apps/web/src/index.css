@@ -170,20 +170,6 @@ dialog[open] > div {
 
 /* Kas isigi: set girilince yumusak yanar. */
 /* --- Graffiti: sprey isigi, Bangers basliklar, figurun arkasinda gunun yazisi --- */
-/* Figurun durdugu yer: buyuyen figur buradan tasmaz, yanindaki yazilar geri cekilir. */
-.figure-stage {
-  position: relative;
-  overflow: clip;
-
-  & > * {
-    transition: opacity 0.2s var(--ease-out);
-  }
-
-  &:has([data-zoomed]) > :not([data-zoomed]) {
-    opacity: 0.12;
-  }
-}
-
 .graffiti-tag {
   display: none;
 }

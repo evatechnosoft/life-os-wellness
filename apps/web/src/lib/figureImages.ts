@@ -1,6 +1,6 @@
-import { type Frame, FRAMES, readCores, readIds } from './muscleFrame'
+import { type Frame, readCores, readIds } from './muscleFrame'
 
-/** `body-07.webp` ve `id-07.webp`: ayni acinin govdesi ve kas numaralari. */
+/** `body-00.webp` ve `id-00.webp`: ayni acinin govdesi ve kas numaralari. */
 const URLS = Object.fromEntries(
   Object.entries(import.meta.glob<string>('../assets/muscles/*.webp', { eager: true, query: '?url', import: 'default' })).map(
     ([path, url]) => [path.split('/').at(-1)!.replace('.webp', ''), url],
@@ -10,8 +10,6 @@ const url = (kind: 'body' | 'id', frame: number): string => URLS[`${kind}-${Stri
 
 export type FigureFrame = Frame
 
-/** Cozulmus bir aci ~2 MB; tam tur bellekte durmasin. */
-const KEEP = 14
 const cache = new Map<number, Promise<FigureFrame>>()
 
 async function load(src: string): Promise<HTMLImageElement> {
@@ -34,15 +32,8 @@ async function decode(frame: number): Promise<FigureFrame> {
 
 export function figureFrame(frame: number): Promise<FigureFrame> {
   const hit = cache.get(frame) ?? decode(frame)
-  cache.delete(frame)
   cache.set(frame, hit)
-  // Yuklenemeyen aci bellekte kalmasin, sonraki istekte yeniden denensin.
+  // Yuklenemeyen goruntu bellekte kalmasin, sonraki istekte yeniden denensin.
   hit.catch(() => cache.delete(frame))
-  if (cache.size > KEEP) cache.delete(cache.keys().next().value!)
   return hit
-}
-
-/** Cevirmeden once butun acilar inmis olsun; cozme isi gorununce yapilir. */
-export function prefetchFigure(): void {
-  for (let i = 0; i < FRAMES; i++) for (const kind of ['body', 'id'] as const) new Image().src = url(kind, i)
 }

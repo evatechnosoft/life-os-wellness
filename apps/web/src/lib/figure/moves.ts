@@ -20,6 +20,8 @@ export interface Move {
   glow?: Record<string, Glow>
   /** Isigin toplandigi yer: gogsun yalniz ustu ya da alti. */
   zone?: [muscle: string, part: 'upper' | 'lower']
+  /** Verilmezse kemikli `figure`. */
+  model?: 'body'
 }
 export type Glow = [start: number, end: number]
 
@@ -53,6 +55,8 @@ const onToes = (ball: V3, rise: number): Foot => ({
 const AT_SIDE: Hand = { at: [0.27, 0.84, 0.05], elbow: BACK, thumb: FORWARD, curl: 0.35 }
 const STAND: V3 = [0, 0.93, 0]
 const FEET = flat(0.11, 0)
+/** Bugun sayfasinda duran figur; durusu modelin kendisinden gelir. */
+export const STANDING: Move = { view: [0, 3], hold: true, model: 'body', pose: () => ({ at: STAND, foot: FEET, hand: AT_SIDE }) }
 
 // ---- ayni kalibi paylasan hareketler
 const SEAT = 0.475

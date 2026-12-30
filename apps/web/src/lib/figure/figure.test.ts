@@ -3,13 +3,17 @@ import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import catalog from '../../data/exercises.json'
-import { parseModel } from './model'
+import { type Model, nearestId, parseModel } from './model'
 import { MOVES } from './moves'
 import { flip, type Pose, solve, type V3 } from './pose'
 import { clockAt, repAt } from './rep'
 
-const file = readFileSync(new URL('../../assets/figure/figure.bin', import.meta.url))
-const model = parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer)
+const read = (name: string): Model => {
+  const file = readFileSync(new URL(`../../assets/figure/${name}.bin`, import.meta.url))
+  return parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer)
+}
+const model = read('figure')
+const body = read('body')
 const joints = model.head.joints
 const TIMES = [0, 0.25, 0.5, 0.75, 1]
 const gap = (a: V3, b: V3): number => new Vector3(...a).distanceTo(new Vector3(...b))
@@ -30,6 +34,27 @@ describe('model', () => {
     points.sort((a, b) => at[a * 3 + 1]! - at[b * 3 + 1]!)
     expect(kind[points[0]! * 4 + 3]).toBeLessThan(60)
     expect(kind[points.at(-1)! * 4 + 3]).toBeGreaterThan(195)
+  })
+
+  it('dokunma ortaya en yakin kasi bulur; kenarda karisan renk ve bosluk kas degildir', () => {
+    const size = 9
+    const pixels = new Uint8Array(size * size * 4)
+    const put = (x: number, y: number, v: number): void => { pixels[(y * size + x) * 4] = v }
+    expect(nearestId(pixels, size)).toBe(0)
+    put(4, 4, 47)
+    put(6, 4, 30)
+    put(1, 4, 120)
+    expect(nearestId(pixels, size)).toBe(3)
+  })
+
+  it('Bugun figuru: butun kaslar var, ayaklar yerde, dosya tam okunur', () => {
+    const { geometry, head } = body
+    expect(head.muscles).toEqual(model.head.muscles)
+    const kinds = new Set(Array.from({ length: head.verts }, (_, i) => geometry.attributes.aKind!.array[i * 4 + 1]))
+    expect(kinds.size).toBe(head.muscles.length + 1)
+    expect(head.min[1]).toBeCloseTo(0, 1)
+    expect(geometry.index!.count).toBe(head.tris * 3)
+    expect(Math.max(...(geometry.index!.array as Uint16Array).slice(-60000))).toBe(head.verts - 1)
   })
 
   it('zone yalniz modelde olan kasi gosterir', () => {

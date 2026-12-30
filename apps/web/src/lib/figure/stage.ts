@@ -5,7 +5,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-import { Figure, type Model } from './model'
+import { Figure, type Model, nearestId } from './model'
 import type { Zoom } from '../figureZoom'
 import type { Prop, Tone } from './gear'
 import type { Move } from './moves'
@@ -26,6 +26,10 @@ const [LOWEST, HIGHEST] = [-12, 86]
 export interface Orbit { around: number; above: number }
 /** Eklem noktalari govdenin kalinligini saymaz (m). */
 const MARGIN = 0.1
+/** Parmak ince kasi tam tutturamaz: bu kadar pikselin icindeki kas da sayilir. */
+const REACH = 14
+/** Hale bulanik cizilir, kucuk goruntu yeter. */
+const HALO_WIDTH = 160
 
 const paint = (tone: Tone): MeshStandardMaterial => new MeshStandardMaterial(TONES[tone])
 /** Duzlemde cizilen ped, kenari yuvarlatilmis; merkezi sifirda. */
@@ -59,7 +63,7 @@ function footPlate(w: number, h: number, d: number): BufferGeometry {
 }
 
 /** Kenari eriyen zemin; figur bosluk ortasinda durmaz. */
-function floor(): Mesh {
+function floor(size: number): Mesh {
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const p = c.getContext('2d')!
@@ -67,7 +71,7 @@ function floor(): Mesh {
   for (const [at, alpha] of [[0, 0.5], [0.45, 0.32], [1, 0]] as const) fade.addColorStop(at, `rgba(96,112,140,${alpha})`)
   p.fillStyle = fade
   p.fillRect(0, 0, 256, 256)
-  const mesh = new Mesh(new PlaneGeometry(3, 3), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }))
+  const mesh = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }))
   mesh.rotation.x = -Math.PI / 2
   mesh.position.y = -0.005
   return mesh
@@ -129,15 +133,17 @@ export class Stage {
   /** Kadraja girmesi gereken noktalar. */
   private readonly points: Vector3[] = []
 
-  constructor(canvas: HTMLCanvasElement, model: Model, private readonly move: Move) {
+  constructor(canvas: HTMLCanvasElement, private readonly model: Model, private readonly move: Move) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.toneMappingExposure = 1.1
     const room = new PMREMGenerator(this.renderer)
     this.scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.55
     room.dispose()
-    for (const [color, power, x, y, z] of [[0xfff2e4, 2.6, -1.6, 2.6, 3], [0xbfdcff, 3.4, -2.6, 1.6, -2.4], [0xbfdcff, 3.4, 2.6, 1.6, -2.4]] as const) {
+    // Duran figur buyuk: ana isik yandan ve ustten gelir, kaslar golgesiyle ayrilir.
+    const main = move.model === 'body' ? [0xfff2e4, 2.3, -2.6, 3.2, 1.7] as const : [0xfff2e4, 2.6, -1.6, 2.6, 3] as const
+    this.scene.environmentIntensity = move.model === 'body' ? 0.4 : 0.55
+    for (const [color, power, x, y, z] of [main, [0xbfdcff, 3.4, -2.6, 1.6, -2.4], [0xbfdcff, 3.4, 2.6, 1.6, -2.4]] as const) {
       const light = new DirectionalLight(color, power)
       light.position.set(x, y, z)
       this.lights.add(light)
@@ -145,7 +151,8 @@ export class Stage {
     this.scene.add(this.lights)
     this.figure = new Figure(model)
     if (move.zone) this.figure.setZone(...move.zone)
-    this.scene.add(this.figure.mesh, floor())
+    // Ayakta duran figurun zemini kucuk: kartin kenarinda kesilmesin.
+    this.scene.add(this.figure.mesh, floor(move.model === 'body' ? 1 : 3))
     this.frame()
   }
 
@@ -204,8 +211,31 @@ export class Stage {
     return mesh
   }
 
-  /** `orbit`: kameranin parmakla eklenen donusu ve yuksekligi (derece). */
-  render(t: number, mirrored: boolean, orbit: Orbit, zoom: Zoom, width: number, height: number): void {
+  /** Yalniz figur, baska boyayla (`Figure.pass`). Isiklar durur: sayilari degisirse boya yeniden derlenir. */
+  private only(pass: 1 | 2): void {
+    const others = this.scene.children.filter((o) => o !== this.figure.mesh && o !== this.lights && o.visible)
+    for (const o of others) o.visible = false
+    this.figure.pass.value = pass
+    this.renderer.render(this.scene, this.camera)
+    this.figure.pass.value = 0
+    for (const o of others) o.visible = true
+  }
+
+  /** Son cizilen karede o noktadaki kas (CSS pikseli); kas yoksa null. */
+  pick(x: number, y: number): string | null {
+    const canvas = this.renderer.domElement
+    const ratio = this.renderer.getPixelRatio()
+    const size = 2 * Math.round(REACH * ratio) + 1
+    const pixels = new Uint8Array(size * size * 4)
+    const gl = this.renderer.getContext()
+    this.only(2)
+    gl.readPixels(Math.round(x * ratio) - (size >> 1), canvas.height - Math.round(y * ratio) - (size >> 1), size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+    this.renderer.render(this.scene, this.camera)
+    return this.model.head.muscles[nearestId(pixels, size) - 1] ?? null
+  }
+
+  /** `orbit`: kameranin parmakla eklenen donusu ve yuksekligi (derece). `halo` verilirse yanan kaslar oraya duz renkle de cizilir. */
+  render(t: number, mirrored: boolean, orbit: Orbit, zoom: Zoom, width: number, height: number, halo: HTMLCanvasElement | null = null): void {
     const pose = this.move.pose(t)
     const grips = this.figure.pose(mirrored ? flip(pose) : pose)
     if (this.move.props) this.place(this.move.props(t, grips))
@@ -236,6 +266,12 @@ export class Stage {
     if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
       this.renderer.setPixelRatio(ratio)
       this.renderer.setSize(width, height, false)
+    }
+    if (halo) {
+      halo.width = HALO_WIDTH
+      halo.height = Math.round((HALO_WIDTH * height) / width)
+      this.only(1)
+      halo.getContext('2d')!.drawImage(canvas, 0, 0, halo.width, halo.height)
     }
     this.renderer.render(this.scene, this.camera)
   }

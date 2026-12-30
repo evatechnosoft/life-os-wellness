@@ -211,8 +211,7 @@ export function Plan() {
           </ul>
         )}
 
-        {/* The library card; its alternative chips swap the move in place. */}
-        {currentEx && !query && <Exercise ex={currentEx} onPick={choose} />}
+        {currentEx && !query && <Exercise ex={currentEx} />}
       </Sheet>
     </section>
   )

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { ExerciseSet, Workout } from './db'
 import { EXERCISES, find } from './exercises'
-import { exerciseHeat, hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress, toneOf, weekHeat } from './muscleHeat'
+import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress, toneOf, weekHeat } from './muscleHeat'
 
 const CURL = EXERCISES.find((e) => e.primary.join() === 'biceps' && e.secondary.length === 0)!.id
 const PRESS = EXERCISES.find((e) => e.primary.join() === 'chest' && e.secondary.includes('triceps') && !e.secondary.includes('biceps'))!.id
@@ -71,10 +71,9 @@ test('extra sets and unplanned exercises do not fill the plan', () => {
   expect(setProgress([], [])).toEqual({ done: 0, total: 0 })
 })
 
-test('a single exercise shows its main muscle and what it affects', () => {
-  const heat = exerciseHeat(EXERCISES.find((e) => e.id === PRESS)!)
-  expect(heat.chest!.role).toBe('work')
-  expect(heat.triceps!.role).toBe('assist')
+test('the catalog knows the main muscle of an exercise and what it affects', () => {
+  expect(find(PRESS)!.primary).toContain('chest')
+  expect(find(PRESS)!.secondary).toContain('triceps')
 })
 
 test('a muscle that should work and has not is due, one set makes it worked', () => {
@@ -93,13 +92,12 @@ test('the rest day figure marks the big muscles whose turn has come, unless noth
   expect(weekHeat([], 10)).toEqual({})
 })
 
-test('a single exercise marks where the load falls, without hiding a working muscle', () => {
-  expect(exerciseHeat(find('Plank')!)['lower back']!.role).toBe('load')
-  // Pallof'ta omuz hem yardimci hem yuk noktasi: yardimci kalir.
-  expect(exerciseHeat(find('Pallof_Press')!).shoulders!.role).toBe('assist')
+test('the catalog marks where the load falls', () => {
+  expect(find('Plank')!.load).toContain('lower back')
+  expect(find('Pallof_Press')!.secondary).toContain('shoulders')
 })
 
 test('the hip flexors have exercises of their own', () => {
-  expect(exerciseHeat(find('Kneeling_Hip_Flexor')!)['hip flexors']!.role).toBe('work')
-  expect(exerciseHeat(find('Dead_Bug')!)['hip flexors']!.role).toBe('assist')
+  expect(find('Kneeling_Hip_Flexor')!.primary).toContain('hip flexors')
+  expect(find('Dead_Bug')!.secondary).toContain('hip flexors')
 })

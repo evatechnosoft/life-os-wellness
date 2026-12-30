@@ -1,6 +1,6 @@
 import { dayName, shiftDate } from './date'
 import type { Workout } from './db'
-import { type Exercise, EXERCISES, find } from './exercises'
+import { alternatives, type Exercise, EXERCISES, find } from './exercises'
 import { FULL_SETS, setCounts } from './muscleHeat'
 import { type PlanExercise, planFor, type WorkoutPlan } from './workoutPlan'
 
@@ -48,15 +48,38 @@ export function muscleTodo(muscle: string | null, date: string, today: PlanExerc
     if (items.some((t) => !t.assist)) return { when: dayName(day), items }
   }
 
-  if (muscle === null) return { when: 'Öneri', items: [] }
+  return { when: 'Öneri', items: muscle === null ? [] : suggest(muscle) }
+}
+
+const suggestion = (ex: Exercise, assist = false): Todo => ({ ex, done: 0, want: 0, assist })
+
+/** Kutuphaneden o kasin hareketleri; `except` bakilan hareketin kendisi. */
+function suggest(muscle: string, except?: string): Todo[] {
   // Ana kasi olan once, sonra kuvvet (germe degil), sonra videosu olan.
   const rank = (e: Exercise): number =>
     (e.primary.includes(muscle) ? 0 : 4) + (e.category === 'stretching' ? 2 : 0) + (e.video === undefined ? 1 : 0)
-  return {
-    when: 'Öneri',
-    items: EXERCISES.filter((e) => !e.avoid && [...e.primary, ...e.secondary].includes(muscle))
-      .sort((a, b) => rank(a) - rank(b))
-      .slice(0, SUGGESTIONS)
-      .map((ex) => ({ ex, done: 0, want: 0, assist: !ex.primary.includes(muscle) })),
-  }
+  return EXERCISES.filter((e) => !e.avoid && e.id !== except && [...e.primary, ...e.secondary].includes(muscle))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, SUGGESTIONS)
+    .map((ex) => suggestion(ex, !ex.primary.includes(muscle)))
+}
+
+/** Vucutta yan yana duran kaslar. */
+const AREAS = [
+  ['glutes', 'abductors', 'adductors', 'hip flexors', 'quadriceps', 'hamstrings', 'calves'],
+  ['traps', 'middle back', 'lats', 'lower back'],
+  ['chest', 'shoulders', 'biceps', 'triceps', 'forearms'],
+  ['abdominals', 'lower back', 'hip flexors'],
+]
+
+/** Hareketin kendi kaslari, sonra yakinindakiler; kutuphanede hareketi olmayan kas cikmaz. */
+export function nearMuscles({ id, primary, secondary, load }: Exercise): string[] {
+  const near = AREAS.filter((area) => area.includes(primary[0]!)).flat()
+  return [...new Set([...primary, ...secondary, ...load, ...near])].filter((m) => suggest(m, id).length > 0)
+}
+
+/** Hareket sayfasindaki liste: secilen kasin hareketleri, kas secilmediyse bu harekete benzeyenler. */
+export function nearMoves(ex: Exercise, muscle: string | null): Todo[] {
+  if (muscle !== null) return suggest(muscle, ex.id)
+  return alternatives(ex.id, { equipment: ['machine', 'dumbbell', 'cable', 'body only'] }).slice(0, SUGGESTIONS).map((e) => suggestion(e))
 }
