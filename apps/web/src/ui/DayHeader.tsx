@@ -54,9 +54,11 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
  * Giris alani yok (alt sayfada).
  */
 export function DayHeader({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
-  /** Dokunulan yer; `id` her dokunusta yeni, eski pencerenin gec gelen kapanisi yenisini kapatmasin. */
-  const [tap, setTap] = useState<{ id: number; muscle: string | null; x: number; y: number } | null>(null)
-  const show = (muscle: string | null, x: number, y: number): void => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))
+  /** Dokunulan kas (null = hepsi) ve listenin duracagi kose: dokunulan yerin tersi. */
+  const [tap, setTap] = useState<{ muscle: string | null; side: 'left' | 'right' } | null>(null)
+  const show = (muscle: string | null, x: number): void =>
+    // Liste acikken bosluga dokunmak kapatir.
+    setTap((now) => (muscle === null && now !== null ? null : { muscle, side: x < window.innerWidth / 2 ? 'right' : 'left' }))
   const goals = useGoals()
   const split = useSplit()
   const splitNotes = useSplitNotes()
@@ -127,6 +129,17 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
             className={FIGURE}
             onPick={show}
           />
+          {tap && (
+            <div className={`pointer-events-none absolute inset-x-3 top-0 z-10 ${FIGURE}`}>
+              <MusclePopup
+                title={tap.muscle ? muscleTitle(tap.muscle) : 'Bütün hareketler'}
+                list={muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)}
+                side={tap.side}
+                onPick={onExercise}
+                onClose={() => setTap(null)}
+              />
+            </div>
+          )}
         </div>
 
         <div className="relative mt-4 grid grid-cols-3 gap-x-4 gap-y-3">
@@ -144,17 +157,6 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
           {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
         </div>
       </section>
-
-      {tap && (
-        <MusclePopup
-          key={tap.id}
-          title={tap.muscle ? muscleTitle(tap.muscle) : 'Bütün hareketler'}
-          list={muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)}
-          at={tap}
-          onPick={onExercise}
-          onClose={() => setTap((now) => (now?.id === tap.id ? null : now))}
-        />
-      )}
 
       {note && <p className="glass-card px-4 py-2 text-[12px] text-ink-dim">{note}</p>}
     </div>

@@ -23,7 +23,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
   /** Figurun altindaki kisa yazi. */
   note?: string
   className: string
-  onTap: (muscle: string | null, x: number, y: number) => void
+  onTap: (muscle: string | null, x: number) => void
 }) {
   const colors = useMuscleColors()
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) === null)
@@ -38,7 +38,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
 
   const control = 'min-h-11 min-w-11 text-ink-dim'
   return (
-    <div className="flex w-full flex-col items-center">
+    <div data-figure className="flex w-full flex-col items-center">
       <div ref={box} className="w-full" onPointerUp={() => { if (hint && view.current.orbit.around !== 0) { localStorage.setItem(HINT_KEY, '1'); setHint(false) } }}>
           <StageView
             move={STANDING}
