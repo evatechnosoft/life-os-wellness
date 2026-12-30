@@ -69,6 +69,13 @@ export function useDayPlan(date: string): PlanDay | undefined {
   return day && own ? { ...day, exercises: own } : day
 }
 
+/** useDayPlan'in ekran disi hali (saat ozeti). */
+export async function dayPlan(date: string): Promise<PlanDay | undefined> {
+  const day = planFor(((await db.settings.get('workout_plan'))?.value as WorkoutPlan | undefined) ?? {}, date)
+  const own = (await db.settings.get(dayKey(date)))?.value as PlanExercise[] | undefined
+  return day && own ? { ...day, exercises: own } : day
+}
+
 /** O gunun plani. Plan kurulmamissa undefined - "Zar at" ekrani bunu gosterir. */
 export function planFor(plan: WorkoutPlan, date: string): PlanDay | undefined {
   const [year, month, day] = date.split('-').map(Number)

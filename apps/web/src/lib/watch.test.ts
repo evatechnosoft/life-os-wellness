@@ -125,3 +125,29 @@ describe('parseWatchSets / ids', () => {
     expect(watchSetId('2026-10-05', 'Leg_Press', 1)).not.toBe(watchSetId('2026-10-05', 'Butterfly', 1))
   })
 })
+
+describe('mergeWatchSets', () => {
+  const date = '2026-12-30'
+  const set = (set_no: number, weight_kg: number, exercise_id = 'Leg_Extensions') =>
+    ({ date, exercise_id, set_no, reps: 12, weight_kg, done_at: null })
+
+  it('opens an approved session with totals and Turkish groups', async () => {
+    const { mergeWatchSets, watchWorkoutId } = await import('./watch')
+    expect(mergeWatchSets(date, [], [set(1, 65), set(2, 70)])).toMatchObject({
+      id: watchWorkoutId(date), needs_review: false, sets_total: 2, reps_total: 24, muscle_groups: ['bacak'],
+    })
+  })
+
+  it('writes into the phone session: same set updated in place, others kept', async () => {
+    const { mergeWatchSets } = await import('./watch')
+    const { date: _d, ...phone } = set(1, 60)
+    const { date: _e, ...other } = set(1, 45, 'Butterfly')
+    const day = [
+      { id: 'swim', date, type: 'cardio' as const, muscle_groups: [] },
+      { id: 'phone', date, type: 'resistance' as const, muscle_groups: [], sets: [{ ...phone, id: 'a' }, { ...other, id: 'b' }] },
+    ]
+    const w = mergeWatchSets(date, day, [set(1, 65)])
+    expect(w.id).toBe('phone')
+    expect(w.sets!.map((s) => [s.id, s.weight_kg])).toEqual([['a', 65], ['b', 45]])
+  })
+})
