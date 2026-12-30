@@ -22,6 +22,20 @@ describe('model', () => {
     expect(geometry.attributes.skinIndex!.array.every((b) => b < head.bones.length)).toBe(true)
   })
 
+  it('gogsun ustu ve alti ayrilir: yukaridaki nokta daha yuksek sayi tasir', () => {
+    const kind = model.geometry.attributes.aKind!.array
+    const at = model.geometry.attributes.position!.array
+    const chest = model.head.muscles.indexOf('chest') + 1
+    const points = Array.from({ length: model.head.verts }, (_, i) => i).filter((i) => kind[i * 4 + 1] === chest && at[i * 3]! > 0)
+    points.sort((a, b) => at[a * 3 + 1]! - at[b * 3 + 1]!)
+    expect(kind[points[0]! * 4 + 3]).toBeLessThan(60)
+    expect(kind[points.at(-1)! * 4 + 3]).toBeGreaterThan(195)
+  })
+
+  it('zone yalniz modelde olan kasi gosterir', () => {
+    for (const { zone } of Object.values(MOVES)) if (zone) expect(model.head.muscles).toContain(zone[0])
+  })
+
   it('calisan ve yardimci her kas modelde var', () => {
     const muscles = new Set(catalog.exercises.flatMap((e) => [...e.primary, ...e.secondary]))
     expect([...muscles].filter((m) => !model.head.muscles.includes(m))).toEqual([])

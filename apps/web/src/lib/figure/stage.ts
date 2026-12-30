@@ -144,6 +144,7 @@ export class Stage {
     }
     this.scene.add(this.lights)
     this.figure = new Figure(model)
+    if (move.zone) this.figure.setZone(...move.zone)
     this.scene.add(this.figure.mesh, floor())
     this.frame()
   }

@@ -52,7 +52,7 @@ export function parseModel(buffer: ArrayBuffer): Model {
   return { geometry, head }
 }
 
-/** Noktanin kasinin ortasina yakinligi (0..255), `kind`in bos ucuncu baytina: sag ve sol kas ayri sayilir. */
+/** `kind`in bos iki baytina: noktanin kasinin ortasina yakinligi ve kas icindeki yuksekligi (0 alt, 255 ust). Sag ve sol kas ayri sayilir. */
 function markCores(kind: Uint8Array, position: Float32Array, n: number): void {
   const group = (i: number): number => kind[i * 4 + 1]! * 2 + (position[i * 3]! < 0 ? 1 : 0)
   const sums = new Float64Array(512 * 7)
@@ -63,6 +63,9 @@ function markCores(kind: Uint8Array, position: Float32Array, n: number): void {
   }
   for (let i = 0; i < n; i++) {
     const g = group(i) * 7
+    const height = sums[g + 2]! / sums[g]!
+    const spread = Math.sqrt(Math.max(1e-6, sums[g + 5]! / sums[g]! - height ** 2))
+    kind[i * 4 + 3] = 127.5 + 127.5 * Math.max(-1, Math.min(1, (position[i * 3 + 1]! - height) / (2 * spread)))
     let away = 0
     for (let k = 0; k < 3; k++) {
       const middle = sums[g + 1 + k]! / sums[g]!
@@ -88,6 +91,8 @@ const MAX_MUSCLES = 24
 export class Figure {
   readonly mesh: SkinnedMesh
   private readonly look = { value: new Vector2(1, 0) }
+  /** Yalniz ustu (+1) ya da alti (-1) yanan kasin numarasi ve yonu. */
+  private readonly zone = { value: new Vector2(-1, 0) }
   private readonly tints = Array.from({ length: MAX_MUSCLES }, () => new Vector4(0, 0, 0, 0))
 
   constructor(private readonly model: Model) {
@@ -96,12 +101,17 @@ export class Figure {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uTint = uTint
       shader.uniforms.uLook = this.look
+      shader.uniforms.uZone = this.zone
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aPaint; attribute vec4 aKind; uniform vec4 uTint[${MAX_MUSCLES}];
+          attribute vec4 aPaint; attribute vec4 aKind; uniform vec4 uTint[${MAX_MUSCLES}]; uniform vec2 uZone;
           varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vTint = uTint[int(aKind.y * 255.0 + 0.5)];`)
+          vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vTint = uTint[int(aKind.y * 255.0 + 0.5)];
+          if (abs(aKind.y * 255.0 - uZone.x) < 0.5) {
+            float part = smoothstep(0.35, 0.65, uZone.y > 0.0 ? aKind.w : 1.0 - aKind.w);
+            vCore = part; vTint.a *= mix(0.1, 1.0, part);
+          }`)
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; uniform vec2 uLook;`)
@@ -154,6 +164,11 @@ export class Figure {
     this.look.value.set(opacity, glass ? 1 : 0)
     const material = this.mesh.material as MeshStandardMaterial
     if (material.transparent !== glass) { material.transparent = glass; material.needsUpdate = true }
+  }
+
+  /** Kasin yalniz `upper` ya da `lower` yarisi tam yanar. */
+  setZone(muscle: string, part: 'upper' | 'lower'): void {
+    this.zone.value.set(this.model.head.muscles.indexOf(muscle) + 1, part === 'upper' ? 1 : -1)
   }
 
   tint(muscle: string, color: Color, amount: number): void {

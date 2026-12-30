@@ -111,6 +111,22 @@ export const inclineBench = (top: number, lean: number): Prop[] => {
     ...[0.3, -0.75].map((z) => rod([-0.24, 0.03, z], [0.24, 0.03, z], 0.024, 'steel')),
   ]
 }
+/** Askili bar sehpasinin direkleri: `z` bas tarafi, `hook` barin asildigi yukseklik. */
+export const barRack = (z: number, hook: number): Prop[] => [
+  ...both((s) => [
+    ...pipe([[s * 0.56, 0.03, z + 0.14], [s * 0.56, hook + 0.16, z - 0.06]], 0.036), ...pipe([[s * 0.56, 0.03, z - 0.42], [s * 0.56, 0.72, z - 0.28], [s * 0.56, 0.86, z]], 0.028),
+    ...[0, -0.14, -0.28].map((y) => box([s * 0.56, hook + y, z + 0.03], [0.03, 0.03, 0.1], 'steel')), rod([s * 0.56, 0.03, z + 0.14], [s * 0.56, 0.03, z - 0.42], 0.026, 'steel'),
+    rod([s * 0.58, 0.36, z - 0.33], [s * 0.72, 0.36, z - 0.33], 0.016, 'steel'), rod([s * 0.61, 0.36, z - 0.33], [s * 0.68, 0.36, z - 0.33], 0.19, 'iron'),
+  ]),
+  ...[0.2, 0.38].map((y) => rod([-0.56, y, z + 0.1], [0.56, y, z + 0.1], 0.026, 'steel')),
+]
+/** Ters egim sehpasi: bas asagida, ayak bilekleri rulolarin altinda; `on` govdeye gore nokta. */
+export const declineBench = (on: (up: number, front: number) => V3, tilt: number, ankle: V3): Prop[] => [
+  box(on(0.36, -0.165), [0.29, 0.78, 0.075], 'pad', tilt), box(on(-0.17, -0.165), [0.29, 0.26, 0.075], 'pad', tilt),
+  ...pipe([on(0.5, -0.23), on(-0.32, -0.23), [0, ankle[1] + 0.03, ankle[2] + 0.02], [0, 0.04, ankle[2] - 0.06]], 0.034),
+  ...pipe([on(0.5, -0.23), [0, 0.04, on(0.5, 0)[2] + 0.04]], 0.034),
+  ...[ankle[2] - 0.06, on(0.5, 0)[2] + 0.04].map((z) => rod([-0.26, 0.03, z], [0.26, 0.03, z], 0.028, 'steel')), ...roller(ankle[1] + 0.09, ankle[2] + 0.07, 0.24),
+]
 /** Kablo istasyonu: iki gumus direk, arada kule; `at` makaranin yeri, `face` bakis yonu. */
 export const cableStation = (at: V3, face: number, lift: number): Prop[] => {
   const back = (k: number, side: number): V3 => {
