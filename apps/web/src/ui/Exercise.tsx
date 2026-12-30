@@ -5,6 +5,8 @@ import { alternatives, type Exercise as Ex, regionsFor, type Regions, roleOf, ty
 import { BACK } from '../lib/muscleFrame'
 import { exerciseHeat } from '../lib/muscleHeat'
 import { MuscleKey, SpinFigure } from './MuscleFigure'
+import { VideoIcon, VideoPanel } from './VideoPanel'
+import { playExercise } from './videoDock'
 
 // 3D kitapligi yalniz hareket sayfasinda iner; inmezse fotograf kalir.
 const MovingFigure = lazy(() => import('./MovingFigure').catch(() => ({ default: ({ fallback }: { fallback: ReactNode }) => fallback })))
@@ -124,7 +126,7 @@ function frameLabel(index: number, total: number): string {
   return `Ara ${index}`
 }
 
-function Frames({ ex, regions }: { ex: Ex; regions: Regions }) {
+function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: () => void }) {
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const urls = ex.media.map((m) => m.url)
@@ -144,12 +146,16 @@ function Frames({ ex, regions }: { ex: Ex; regions: Regions }) {
     return () => window.clearInterval(id)
   }, [playing, total])
 
+  const video = onVideo && (
+    <button type="button" onClick={onVideo} aria-label="Videoyu aç" className="grid size-11 place-items-center rounded-field bg-glass-strong"><VideoIcon /></button>
+  )
   // Kare inmediyse resim yerine bosluk degil, aciklama gosterilir (offline-first).
   if (srcs[0] === null || srcs[0] === undefined) {
     return (
-      <p className="rounded-field bg-glass-inset p-3 text-xs text-ink-faint">
-        Görsel henüz inmedi. Ağ gelince bir kez iner, sonra çevrimdışı da açılır.
-      </p>
+      <div className="flex items-center gap-2 rounded-field bg-glass-inset p-3 text-xs text-ink-faint">
+        <p className="flex-1">Görsel henüz inmedi. Ağ gelince bir kez iner, sonra çevrimdışı da açılır.</p>
+        {video}
+      </div>
     )
   }
 
@@ -191,6 +197,7 @@ function Frames({ ex, regions }: { ex: Ex; regions: Regions }) {
         >
           Kareyi değiştir
         </button>
+        {video}
       </div>
     </div>
   )
@@ -206,59 +213,65 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
   const heat = exerciseHeat(ex)
   const alts = alternatives(ex.id, { equipment: ['machine', 'dumbbell', 'cable', 'body only'] }).slice(0, 4)
 
+  /** Videosu acik hareket: baska harekete gecince kendiliginden kapanir. */
+  const [watching, setWatching] = useState<string | null>(null)
+  const onVideo = ex.video ? () => setWatching(ex.id) : undefined
+
   return (
-    <article className="glass-card mt-3 p-5">
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-lg font-semibold tracking-tight">{ex.name}</h2>
-        <span className="text-xs text-ink-faint">{ex.name_en}</span>
-        <span className="ml-auto rounded-pill border border-a2 px-2.5 py-1 text-[10px] uppercase tracking-wider text-ink-dim">
-          {ex.equipment_tr}
-        </span>
-      </header>
-
-      <div className="mt-4 flex flex-col gap-3">
-        <Suspense fallback={<div className="aspect-[5/4]" />}>
-          <MovingFigure key={ex.id} ex={ex} fallback={<Frames ex={ex} regions={regions} />} />
-        </Suspense>
-        <div className="figure-stage -mx-5 flex items-start gap-3 px-5">
-          <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-64" />
-          <div className="flex-1 space-y-2 pt-6">
-            <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
-            <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
-            <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
+    <article className="mt-3">
+      <h2 className="mb-2 text-center text-lg font-semibold tracking-tight">{ex.name}</h2>
+      <div className="glass-card p-3">
+        <div className="flex flex-col gap-3">
+          {watching === ex.id ? (
+            <VideoPanel key={ex.id} ex={ex} onClose={() => setWatching(null)} onSmall={() => { setWatching(null); playExercise(ex) }} />
+          ) : (
+            <Suspense fallback={<div className="aspect-square" />}>
+              <MovingFigure key={ex.id} ex={ex} onVideo={onVideo} fallback={<Frames ex={ex} regions={regions} onVideo={onVideo} />} />
+            </Suspense>
+          )}
+          <div className="figure-stage -mx-3 grid grid-cols-[1fr_auto_1fr] items-start gap-2 px-3">
+            <div className="space-y-2 pt-6">
+              <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
+              <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
+            </div>
+            <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-72" />
+            <div className="pt-6">
+              <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
+            </div>
           </div>
         </div>
+
+        <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-dim marker:text-ink-faint">
+          {ex.instructions.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ol>
+
+        {ex.cue !== '' && (
+          <p className="mt-4 border-l-2 border-load pl-3 text-sm text-ink-dim">
+            <b className="font-semibold text-ink">Dikkat:</b> {ex.cue}
+          </p>
+        )}
+
+        {alts.length > 0 && onPick !== undefined && (
+          <div className="mt-4">
+            <p className="mb-2 text-xs uppercase tracking-wide text-ink-faint">Makine doluysa</p>
+            <div className="flex flex-wrap gap-1.5">
+              {alts.map((alt) => (
+                <button
+                  key={alt.id}
+                  type="button"
+                  onClick={() => onPick(alt.id)}
+                  className="rounded-pill bg-glass-strong px-3 py-1.5 text-xs text-ink-dim"
+                >
+                  {alt.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <p className="mt-4 text-xs text-ink-faint">{ex.name_en} · {ex.equipment_tr}</p>
       </div>
-
-      <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-dim marker:text-ink-faint">
-        {ex.instructions.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ol>
-
-      {ex.cue !== '' && (
-        <p className="mt-4 border-l-2 border-load pl-3 text-sm text-ink-dim">
-          <b className="font-semibold text-ink">Dikkat:</b> {ex.cue}
-        </p>
-      )}
-
-      {alts.length > 0 && onPick !== undefined && (
-        <div className="mt-4">
-          <p className="mb-2 text-xs uppercase tracking-wide text-ink-faint">Makine doluysa</p>
-          <div className="flex flex-wrap gap-1.5">
-            {alts.map((alt) => (
-              <button
-                key={alt.id}
-                type="button"
-                onClick={() => onPick(alt.id)}
-                className="rounded-pill bg-glass-strong px-3 py-1.5 text-xs text-ink-dim"
-              >
-                {alt.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </article>
   )
 }

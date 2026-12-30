@@ -1,8 +1,9 @@
 import {
-  Bone, BufferAttribute, BufferGeometry, type Color, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector3, Vector4,
+  Bone, BufferAttribute, BufferGeometry, type Color, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector2, Vector3, Vector4,
 } from 'three'
 
 import url from '../../assets/figure/figure.bin?url'
+import { EDGE } from '../muscleFrame'
 import { type Grips, type Pose, solve, type V3 } from './pose'
 
 /** `export_rig.py` cikisinin basligi. */
@@ -42,12 +43,33 @@ export function parseModel(buffer: ArrayBuffer): Model {
   const paint = new Uint8Array(n * 4)
   const kind = new Uint8Array(n * 4)
   for (let i = 0; i < n; i++) { paint.set(look.subarray(i * 8, i * 8 + 4), i * 4); kind.set(look.subarray(i * 8 + 4, i * 8 + 8), i * 4) }
+  markCores(kind, position, n)
   geometry.setAttribute('aPaint', new BufferAttribute(paint, 4, true))
   geometry.setAttribute('aKind', new BufferAttribute(kind, 4, true))
   geometry.setAttribute('skinIndex', new BufferAttribute(take(Uint8Array, 1, n * 4), 4))
   geometry.setAttribute('skinWeight', new BufferAttribute(take(Uint8Array, 1, n * 4), 4, true))
   geometry.setIndex(new BufferAttribute(n > 65535 ? take(Uint32Array, 4, head.tris * 3) : take(Uint16Array, 2, head.tris * 3), 1))
   return { geometry, head }
+}
+
+/** Noktanin kasinin ortasina yakinligi (0..255), `kind`in bos ucuncu baytina: sag ve sol kas ayri sayilir. */
+function markCores(kind: Uint8Array, position: Float32Array, n: number): void {
+  const group = (i: number): number => kind[i * 4 + 1]! * 2 + (position[i * 3]! < 0 ? 1 : 0)
+  const sums = new Float64Array(512 * 7)
+  for (let i = 0; i < n; i++) {
+    const g = group(i) * 7
+    sums[g]!++
+    for (let k = 0; k < 3; k++) { const v = position[i * 3 + k]!; sums[g + 1 + k]! += v; sums[g + 4 + k]! += v * v }
+  }
+  for (let i = 0; i < n; i++) {
+    const g = group(i) * 7
+    let away = 0
+    for (let k = 0; k < 3; k++) {
+      const middle = sums[g + 1 + k]! / sums[g]!
+      away += (position[i * 3 + k]! - middle) ** 2 / Math.max(1e-6, sums[g + 4 + k]! / sums[g]! - middle ** 2)
+    }
+    kind[i * 4 + 2] = 255 * Math.exp(-away / 6)
+  }
 }
 
 let loading: Promise<Model> | null = null
@@ -65,6 +87,7 @@ const MAX_MUSCLES = 24
 
 export class Figure {
   readonly mesh: SkinnedMesh
+  private readonly look = { value: new Vector2(1, 0) }
   private readonly tints = Array.from({ length: MAX_MUSCLES }, () => new Vector4(0, 0, 0, 0))
 
   constructor(private readonly model: Model) {
@@ -72,23 +95,27 @@ export class Figure {
     const uTint = { value: this.tints }
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uTint = uTint
+      shader.uniforms.uLook = this.look
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
           attribute vec4 aPaint; attribute vec4 aKind; uniform vec4 uTint[${MAX_MUSCLES}];
-          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying vec3 vRest;`)
+          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vPaint = aPaint; vGloss = aKind.x; vTint = uTint[int(aKind.y * 255.0 + 0.5)]; vRest = position;`)
+          vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vTint = uTint[int(aKind.y * 255.0 + 0.5)];`)
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying vec3 vRest;`)
+          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; uniform vec2 uLook;`)
         .replace('#include <color_fragment>', `
           float shade = vPaint.a * vPaint.a;
           float lit = smoothstep(0.0, 0.25, vTint.a);
-          vec3 glow = vTint.rgb * (0.25 + 0.75 * vTint.a);
-          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.9, glow * 0.8, lit) * mix(0.3, 1.0, shade);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(1.0 - vGloss * 0.95, 0.55, lit);')
+          float amount = vTint.a * mix(${EDGE}, 1.0, vCore);
+          vec3 tone = amount < 0.5 ? 0.85 * mix(vTint.rgb, vec3(1.0), 0.22 * (1.0 - 2.0 * amount)) : vTint.rgb * mix(0.85, 0.2, 2.0 * amount - 1.0);
+          float own = lit * uLook.x;
+          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.9, tone, own) * mix(0.3, 1.0, max(shade, uLook.y * (1.0 - lit)));
+          float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+          diffuseColor.a = mix(1.0, max(own, 0.2 + 0.8 * rim * rim), uLook.y);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = max(1.0 - vGloss * 0.95, mix(0.62, 0.3, uLook.y * (1.0 - lit)));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - lit);')
-        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow * lit * 0.35 * shade;')
     }
     this.mesh = new SkinnedMesh(model.geometry, material)
     this.mesh.frustumCulled = false
@@ -120,6 +147,13 @@ export class Figure {
       const at = this.model.head.joints[name.replace('H', '').replace('twist', 'fore').replace('hand', 'wrist').replace('fing2', 'finger2').replace(/^fing(?=[LR])/, 'knuckle')]!
       return new Vector3(...at).applyMatrix4(this.mesh.skeleton.bones[i]!.matrix)
     })]
+  }
+
+  /** Mat ya da cam govde, kas renginin opakligi. */
+  setLook(opacity: number, glass: boolean): void {
+    this.look.value.set(opacity, glass ? 1 : 0)
+    const material = this.mesh.material as MeshStandardMaterial
+    if (material.transparent !== glass) { material.transparent = glass; material.needsUpdate = true }
   }
 
   tint(muscle: string, color: Color, amount: number): void {

@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { type FigureFrame, figureFrame, prefetchFigure } from '../lib/figureImages'
 import { FIT, MAX_ZOOM, pan, pinch, type Zoom } from '../lib/figureZoom'
 import { NEON, type MuscleColors, useMuscleColors } from '../lib/muscleColors'
-import { BACK, FRAMES, muscleAt, type Paint, paintLit } from '../lib/muscleFrame'
+import { BACK, FRAMES, muscleAt, type Paint, paintBody, paintLit } from '../lib/muscleFrame'
 import { type Heat, type MuscleState, type Tone, toneOf } from '../lib/muscleHeat'
+import { type MuscleLook, useMuscleLook } from '../lib/muscleLook'
 
-/** Tek set bile acikca yanar, plan bitince tam parlar; sirasi gelmeyen yardimci soluktur. */
+/** Tek set bile acikca yanar, plan bitince en koyu tonuna varir; sirasi gelmeyen yardimci aciktir. */
 function strength(state: MuscleState): number {
   if (toneOf(state) === 'due') return 0.8
   return state.done === 0 ? 0.6 : 0.7 + 0.3 * state.done
@@ -14,21 +15,25 @@ function strength(state: MuscleState): number {
 
 const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number]
 
-function paintFor(heat: Heat, colors: MuscleColors, picked: string | null): Paint {
+function paintFor(heat: Heat, colors: MuscleColors, picked: string | null, { opacity }: MuscleLook): Paint {
   const paint: Paint = Object.fromEntries(
-    Object.entries(heat).map(([m, state]) => [m, { rgb: rgb(NEON[colors[toneOf(state)]].hex), alpha: strength(state) }]),
+    Object.entries(heat).map(([m, state]) => [m, { rgb: rgb(NEON[colors[toneOf(state)]].hex), alpha: opacity, amount: strength(state) }]),
   )
-  if (picked !== null) paint[picked] = { rgb: rgb(NEON[colors.pick].hex), alpha: 1 }
+  if (picked !== null) paint[picked] = { rgb: rgb(NEON[colors.pick].hex), alpha: 1, amount: 0.7 }
   return paint
 }
 
-function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint, zoomed: boolean): void {
+function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint, look: MuscleLook, zoomed: boolean): void {
   const { width, height } = frame
   // Kapali bolumde en 0 okunur; o zaman yarim boy yeter.
   const w = zoomed ? width : Math.min(width, Math.round(canvas.clientWidth * window.devicePixelRatio) || width / 2)
   const h = Math.round((w * height) / width)
-  const lit = new OffscreenCanvas(width, height)
-  lit.getContext('2d')!.putImageData(new ImageData(paintLit(frame, paint), width, height), 0, 0)
+  const layer = (pixels: Uint8ClampedArray<ArrayBuffer>): OffscreenCanvas => {
+    const c = new OffscreenCanvas(width, height)
+    c.getContext('2d')!.putImageData(new ImageData(pixels, width, height), 0, 0)
+    return c
+  }
+  const lit = layer(paintLit(frame, paint))
   const glow = new OffscreenCanvas(width / 4, height / 4)
   const g = glow.getContext('2d')!
   g.filter = 'blur(3px)'
@@ -38,9 +43,12 @@ function draw(canvas: HTMLCanvasElement, frame: FigureFrame, paint: Paint, zoome
   canvas.height = h
   const ctx = canvas.getContext('2d')!
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(frame.image, 0, 0, w, h)
-  ctx.globalAlpha = 0.6
-  ctx.drawImage(glow, 0, 0, w, h)
+  ctx.drawImage(layer(paintBody(frame, look.glass)), 0, 0, w, h)
+  // Isi hale: ustune ekledikce guclenir, tek katmanin tavani 1.
+  for (let left = look.glow * 1.6; left > 0; left--) {
+    ctx.globalAlpha = Math.min(1, left)
+    ctx.drawImage(glow, 0, 0, w, h)
+  }
   ctx.globalAlpha = 1
   ctx.drawImage(lit, 0, 0, w, h)
 }
@@ -57,6 +65,7 @@ export function MuscleFigure({ heat, frame, picked = null, zoomed = false, class
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const colors = useMuscleColors()
+  const look = useMuscleLook()
   const heatKey = JSON.stringify(heat)
   const asked = useRef(0)
   const drawn = useRef(0)
@@ -68,11 +77,11 @@ export function MuscleFigure({ heat, frame, picked = null, zoomed = false, class
         // Hizli cevirmede gec cozulen eski aci, yenisinin ustune cizilmesin.
         if (canvas.current === null || turn < drawn.current) return
         drawn.current = turn
-        draw(canvas.current, f, paintFor(JSON.parse(heatKey) as Heat, colors, picked), zoomed)
+        draw(canvas.current, f, paintFor(JSON.parse(heatKey) as Heat, colors, picked, look), look, zoomed)
       },
       () => {}, // goruntu gelmedi: figur bos kalir, yazili anahtar yerinde
     )
-  }, [frame, heatKey, colors, picked, zoomed])
+  }, [frame, heatKey, colors, picked, look, zoomed])
 
   return <canvas ref={canvas} aria-hidden className={`aspect-[420/1000] ${className}`} />
 }

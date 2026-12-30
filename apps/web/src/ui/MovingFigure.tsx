@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Color } from 'three'
 
+import { VideoIcon } from './VideoPanel'
 import type { Exercise } from '../lib/exercises'
 import { loadModel } from '../lib/figure/model'
 import { DEFAULT_GLOW, MOVES } from '../lib/figure/moves'
@@ -8,6 +9,7 @@ import { clockAt, repAt } from '../lib/figure/rep'
 import { type Orbit, Stage } from '../lib/figure/stage'
 import { FIT, pinch, type Zoom } from '../lib/figureZoom'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
+import { useMuscleLook } from '../lib/muscleLook'
 
 /** Figur genisligi kadar surukleme kac derece cevirir. */
 const TURN = 260
@@ -23,9 +25,10 @@ interface Point { x: number; y: number }
  * Hareketi yapan figur: uclar arasinda yumusak gider gelir, kaslar evreye gore yanar.
  * Kamera parmakla cevresinde ve ustunde dolasir, cimdikle yaklasir. 3D acilmazsa `fallback` (fotograf) gorunur.
  */
-export default function MovingFigure({ ex, fallback }: { ex: Exercise; fallback: ReactNode }) {
+export default function MovingFigure({ ex, fallback, onVideo }: { ex: Exercise; fallback: ReactNode; onVideo?: () => void }) {
   const move = MOVES[ex.id]
   const colors = useMuscleColors()
+  const look = useMuscleLook()
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -34,10 +37,11 @@ export default function MovingFigure({ ex, fallback }: { ex: Exercise; fallback:
   const bar = useRef<HTMLInputElement>(null)
   const [turned, setTurned] = useState(false)
   // Cizim dongusu React'i beklemeden okur.
-  const live = useRef({ playing, slow, colors, clock: 0, t: 0, target: null as number | null, orbit: { around: 0, above: 0 } as Orbit, zoom: FIT as Zoom })
+  const live = useRef({ playing, slow, colors, look, clock: 0, t: 0, target: null as number | null, orbit: { around: 0, above: 0 } as Orbit, zoom: FIT as Zoom })
   live.current.playing = playing
   live.current.slow = slow
   live.current.colors = colors
+  live.current.look = look
 
   useEffect(() => {
     const box = host.current
@@ -68,6 +72,7 @@ export default function MovingFigure({ ex, fallback }: { ex: Exercise; fallback:
         const [from, to] = move.glow?.[muscle] ?? DEFAULT_GLOW[role]
         stage!.figure.tint(muscle, color.set(NEON[l.colors[role]].hex), from + (to - from) * t)
       }
+      stage!.figure.setLook(l.look.opacity, l.look.glass)
       l.orbit = stage!.clamp(l.orbit)
       stage!.render(t, rep.mirrored, l.orbit, l.zoom, box.clientWidth, box.clientHeight)
     }
@@ -133,7 +138,7 @@ export default function MovingFigure({ ex, fallback }: { ex: Exercise; fallback:
         role="img"
         tabIndex={0}
         aria-label={`${ex.name}: hareketi yapan figür. Ok tuşlarıyla etrafında dolaşılır`}
-        className="relative aspect-[5/4] touch-pan-y select-none overflow-hidden rounded-field border border-edge-soft bg-bg-deep"
+        className="relative aspect-square touch-pan-y select-none overflow-hidden rounded-field border border-edge-soft bg-bg-deep"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -201,10 +206,15 @@ export default function MovingFigure({ ex, fallback }: { ex: Exercise; fallback:
           onClick={() => setSlow((v) => !v)}
           aria-pressed={slow}
           aria-label="Yavaş çekim"
-          className={`min-h-11 min-w-14 shrink-0 rounded-field px-3 text-sm tabular-nums ${slow ? 'bg-ink text-bg-deep' : 'bg-glass-strong'}`}
+          className={`min-h-11 min-w-12 shrink-0 rounded-field px-2 text-sm tabular-nums ${slow ? 'bg-ink text-bg-deep' : 'bg-glass-strong'}`}
         >
           {slow ? '0,5×' : '1×'}
         </button>
+        {onVideo && (
+          <button type="button" onClick={onVideo} aria-label="Videoyu aç" className="grid size-11 shrink-0 place-items-center rounded-field bg-glass-strong">
+            <VideoIcon />
+          </button>
+        )}
       </div>
     </div>
   )

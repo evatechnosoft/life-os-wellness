@@ -6,7 +6,6 @@ import { dayName, daysBetween, lastDates, shiftDate, shortDate, toLocalDate } fr
 import { db } from './lib/db'
 import { syncActivity } from './lib/activity'
 import { isNative, scheduleBackgroundSync, syncHealth } from './lib/health'
-import { find } from './lib/exercises'
 import { autoCheckPhoneUpdate, checkPhoneUpdate, drainWatch, installPhoneUpdate, type PhoneUpdate } from './lib/watch'
 import { pullProfile } from './lib/profile'
 import { pullGoals } from './lib/settings'
@@ -39,7 +38,6 @@ import { QuickAdd } from './ui/QuickAdd'
 import { Settings } from './ui/Settings'
 import { PullToRefresh } from './ui/PullToRefresh'
 import { Today } from './ui/Today'
-import { playExercise } from './ui/videoDock'
 import { Week } from './ui/Week'
 
 /* Ikonlar 24 kare stroke; label erisilebilirlik icin kalir, gozle kucuk. */
@@ -94,7 +92,6 @@ export function App() {
   const openMove = (id: string) => {
     setMove(id)
     setPage('moves')
-    playExercise(find(id))
     window.scrollTo(0, 0)
   }
   // Sira onemli: en son kaydolan once kapanir (gun < sekme < sayfa < menu/alt sayfa).
@@ -274,7 +271,7 @@ export function App() {
           {page === null && tab === 'plan' && <Plan />}
           {page === null && tab === 'week' && <Week onPickDay={(d) => { goTo(d); setTab('today') }} />}
           {page === null && tab === 'chat' && <Eva />}
-          {page === 'moves' && <Exercises from={move} onBack={() => setPage(null)} />}
+          {page === 'moves' && <Exercises from={move} />}
           {page === 'settings' && <Settings />}
         </PullToRefresh>
       </main>
