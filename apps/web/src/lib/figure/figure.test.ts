@@ -26,6 +26,17 @@ describe('model', () => {
     expect(geometry.attributes.skinIndex!.array.every((b) => b < head.bones.length)).toBe(true)
   })
 
+  it.each([['hareketli', model], ['duran', body]])('%s figurde her kasin lifleri var ve sirasi tabloda', (_, { geometry, head }) => {
+    const kind = geometry.attributes.aKind!.array
+    const mix = geometry.attributes.aMix!.array
+    const striped = head.muscles.map(() => 0)
+    for (let i = 0; i < head.verts; i++) {
+      expect(mix[i * 4 + 2]).toBeLessThanOrEqual(head.fibres.length)
+      if (mix[i * 4 + 2]! > 0 && kind[i * 4 + 1]! > 0) striped[kind[i * 4 + 1]! - 1]!++
+    }
+    expect(Math.min(...striped)).toBeGreaterThan(20)
+  })
+
   it('gogsun ustu ve alti ayrilir: yukaridaki nokta daha yuksek sayi tasir', () => {
     const kind = model.geometry.attributes.aKind!.array
     const at = model.geometry.attributes.position!.array

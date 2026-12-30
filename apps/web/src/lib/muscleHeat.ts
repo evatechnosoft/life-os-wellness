@@ -124,8 +124,8 @@ export function groupHeat(groups: string[]): Heat {
 }
 
 /** O renkteki kaslarin Turkce adlari, yukaridan asagi. */
-export function muscleNames(heat: Heat, tone: Tone): string[] {
-  return Object.keys(NAMES).filter((m) => heat[m] && toneOf(heat[m]) === tone).map((m) => NAMES[m]!)
+export function musclesOf(heat: Heat, tone: Tone): string[] {
+  return Object.keys(NAMES).filter((m) => heat[m] && toneOf(heat[m]) === tone)
 }
 
 /** Kasin Turkce adi, basligin ilk harfi buyuk. */

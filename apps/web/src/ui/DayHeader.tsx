@@ -4,13 +4,14 @@ import { lazy, Suspense, useState } from 'react'
 import { lastDates, toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
-import { hasTraining, type Heat, muscleHeat, muscleNames, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
+import { hasTraining, type Heat, muscleHeat, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
 import { muscleTodo } from '../lib/muscleTodo'
 import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, useDayPlan, useWorkoutPlan } from '../lib/workoutPlan'
 import { GraffitiTag } from './GraffitiTag'
-import { MuscleFigure, MuscleKey } from './MuscleFigure'
+import { MuscleCorners } from './MuscleCorners'
+import { MuscleFigure } from './MuscleFigure'
 import { MusclePopup } from './MusclePopup'
 
 /** Ilk ekrani doldurur. */
@@ -49,12 +50,13 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
 /**
  * Gunun ust serildi: yalniz okunur "glance". Ortada kas figuru - set girildikce yanar,
  * dinlenme gununde son 7 gunu gosterir. Parmakla doner; kasa dokununca o kasin hareketleri acilir.
- * Altinda kas adlari, kilo, protein, uyku, adim.
+ * Alt koselerinde kas listeleri; altinda kilo, protein, uyku, adim.
  * Giris alani yok (alt sayfada).
  */
 export function DayHeader({ date, onExercise }: { date: string; onExercise: (id: string) => void }) {
   /** Dokunulan yer; `id` her dokunusta yeni, eski pencerenin gec gelen kapanisi yenisini kapatmasin. */
   const [tap, setTap] = useState<{ id: number; muscle: string | null; x: number; y: number } | null>(null)
+  const show = (muscle: string | null, x: number, y: number): void => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))
   const goals = useGoals()
   const split = useSplit()
   const splitNotes = useSplitNotes()
@@ -106,8 +108,8 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
           <span className={`shrink-0 text-[13px] tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
         </div>
 
-        {/* Figur ekrani doldurur; sayilar ve kas adlari asagi inince gelir. */}
-        <div className="-mx-4 mt-2">
+        {/* Figur ekrani doldurur; sayilar asagi inince gelir. */}
+        <div className="relative -mx-4 mt-2">
           <Suspense fallback={<Still heat={heat} />}>
             <BodyFigure
               heat={heat}
@@ -115,15 +117,16 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
               label="Kas figürü. Hareket listesini aç"
               note={showDay ? undefined : 'Son 7 gün'}
               className={FIGURE}
-              onTap={(muscle, x, y) => setTap((now) => ({ id: (now?.id ?? 0) + 1, muscle, x, y }))}
+              onTap={show}
             />
           </Suspense>
-        </div>
-
-        <div className="relative mt-1 space-y-1.5">
-          <MuscleKey tone="work" label="Çalışan" names={muscleNames(heat, 'work')} />
-          <MuscleKey tone="due" label={showDay ? 'Çalışacak' : 'Sırası gelen'} names={muscleNames(heat, 'due')} />
-          <MuscleKey tone="assist" label={trained || !showDay ? 'Etkilenen' : 'Etkilenecek'} names={muscleNames(heat, 'assist')} />
+          <MuscleCorners
+            heat={heat}
+            left={[{ tone: 'work', label: 'Çalışan' }, { tone: 'due', label: showDay ? 'Çalışacak' : 'Sırası gelen' }]}
+            right={[{ tone: 'assist', label: trained || !showDay ? 'Etkilenen' : 'Etkilenecek' }]}
+            className={FIGURE}
+            onPick={show}
+          />
         </div>
 
         <div className="relative mt-4 grid grid-cols-3 gap-x-4 gap-y-3">

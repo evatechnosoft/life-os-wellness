@@ -6,6 +6,9 @@ export interface Zoom {
   y: number
 }
 
+/** Kolun itilme payi (-1..1) -> donme hizi (derece/sn): az itince ince ayar, sonuna kadar itince hizli. */
+export const stickSpeed = (push: number): number => 240 * push * Math.abs(push)
+
 export const FIT: Zoom = { scale: 1, y: 0 }
 
 /** Kayma figurun disina tasmaz: buyumus figurun ustu ve alti cercevenin kenarinda durur. */
