@@ -30,6 +30,7 @@ function updateScreens(): Promise<void> {
   return updating
 }
 import { pullWorkoutPlan } from './lib/workoutPlan'
+import { DaisyNav } from './ui/DaisyNav'
 import { Drawer, type DrawerPage } from './ui/Drawer'
 import { Eva } from './ui/Eva'
 import { Exercises } from './ui/Exercises'
@@ -202,6 +203,8 @@ export function App() {
     setToday(toLocalDate())
   }
 
+  const petals = TABS.map((t) => ({ ...t, active: tab === t.id && page === null, onPick: () => { setTab(t.id); setPage(null) } }))
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <header className="flex items-center justify-between px-4 pt-[calc(1.5rem+var(--safe-top))] pb-1">
@@ -276,40 +279,7 @@ export function App() {
         </PullToRefresh>
       </main>
 
-      {/* Floating nav pill (evaglass tokens: component.navButton + blur.nav). */}
-      <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 pb-[max(1rem,var(--safe-bottom))]">
-        <div role="tablist" aria-label="Bölümler" className="glass-nav pointer-events-auto flex items-end gap-1 p-1.5">
-          {TABS.map((t) => {
-            const active = tab === t.id && page === null
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={t.label}
-                onClick={() => { setTab(t.id); setPage(null) }}
-                className={`relative flex size-12 flex-col items-center justify-center rounded-full transition-colors duration-200 ${
-                  active ? 'bg-a1 text-solid' : 'text-ink-faint active:bg-glass'
-                }`}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <path d={t.d} />
-                </svg>
-                <span className={`mt-0.5 text-[9px] leading-none ${active ? 'font-medium' : ''}`}>{t.label}</span>
-              </button>
-            )
-          })}
-        </div>
-        <button
-          type="button"
-          aria-label="Hızlı ekle"
-          onClick={() => setQuickAdd(true)}
-          className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-a1 text-2xl leading-none text-solid shadow-[0_10px_24px_color-mix(in_srgb,var(--color-a1)_35%,transparent)] active:scale-95"
-        >
-          +
-        </button>
-      </nav>
+      <DaisyNav petals={[...petals.slice(0, 2), { id: 'add', label: 'Ekle', d: 'M12 20h8M4 20l1-4L16 5l3 3L8 19l-4 1z', onPick: () => setQuickAdd(true) }, ...petals.slice(2)]} />
 
       <Drawer open={menu} pages={[...PAGES, ...TOOLS]} onPick={(id) => { setMove(null); setPage(id as PageId) }} onClose={() => setMenu(false)} />
       <QuickAdd date={date} open={quickAdd} onClose={() => setQuickAdd(false)} />
