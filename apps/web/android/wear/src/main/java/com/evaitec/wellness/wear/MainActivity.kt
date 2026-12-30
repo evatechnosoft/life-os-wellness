@@ -59,12 +59,13 @@ import kotlin.math.abs
  * Giris ekrani + uc sayfa (docs/PLAN-WEAR.md S-next, Dean 14 Eki):
  *  0 Giris   - yuvarlak dugmeler: Seans · Gun · Yuruyus · ayarlar (alttan cekmece). Acilis hep burasi.
  *  1 Seans   - yalniz figur, siradaki kasa yaklasir (Dean 30 Ara: yazi ve - / + yok). Geri tusu = set bitti.
+ *             Gunun ilk geri tusu once sorar (yalniz bakarken set yazilmasin); plansiz gunde siradaki salon gunu.
  *             Dokun = bilgi (set, kg x tekrar, nabiz; bezel sari degeri degistirir); basili tut = tam boy, orada
- *             kasa dokun = o kasin hareketi; sola/saga kaydir = sonraki/onceki; yukari/asagi kaydir = gunun
+ *             kaydir ya da bezel = figuru cevir, kasa dokun = o kasin hareketi; sola/saga kaydir = sonraki/onceki; yukari/asagi kaydir = gunun
  *             listesi; bezel ve oynat dugmesi = hareketi yapan figur
  *  2 Gun     - protein / hedef, 7-gun kcal ort., 7-gun kilo farki, adim (telefonun yazdigi /wellness/summary)
  *  3 Yuruyus - sure + nabiz bolgesi; kayit Samsung'dan gelir, burada yalniz takip (cift kayit olmasin)
- *  Cekmece   - eski teknik satirlar: ham bpm, durum, ornek araligi, gonder, guncelle, yetenekler
+ *  Cekmece   - eski teknik satirlar: ham bpm, durum, ornek araligi, gonder, guncelle
  * Compose yok: saat APK'si Bluetooth vekilinden iniyor, her megabayt kurulum suresi.
  */
 class MainActivity : Activity() {
@@ -83,6 +84,8 @@ class MainActivity : Activity() {
     private lateinit var setView: TextView
     private lateinit var exerciseView: TextView
     private lateinit var noteView: TextView
+    private lateinit var captionView: TextView
+    private lateinit var startCard: View
     private lateinit var info: View
     private lateinit var ring: SetRing
     private lateinit var sessionBpmView: TextView
@@ -93,12 +96,19 @@ class MainActivity : Activity() {
     private lateinit var list: ScrollView
     private var session: Session? = null
     private var sessionDate: LocalDate? = null
+
+    // Plan bugunun degilse gunu: "Pazartesi".
+    private var planName = "Bugün"
+
+    // Plan hic gelmediyse figurde secilen kas.
+    private var picked: String? = null
     private var mode = Mode.MUSCLE
     private var editReps = false
     private var figureJob: Job? = null
     private var motionJob: Job? = null
     private var infoJob: Job? = null
     private var lastTouchAt = 0L
+    private var longPressed = false
     private var lastSetAt = 0L
     private var restJob: Job? = null
 
@@ -125,7 +135,6 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var intervalView: TextView
     private lateinit var sendView: TextView
-    private lateinit var capsView: TextView
     private lateinit var otaView: TextView
 
     private var updating = false
@@ -139,6 +148,7 @@ class MainActivity : Activity() {
             override fun onLongPress(e: MotionEvent) {
                 if (pages.displayedChild == PAGE_SEANS && !listOpen && !drawerOpen && session?.done == false && mode != Mode.BODY) {
                     vibrate(40)
+                    longPressed = true
                     setMode(Mode.BODY)
                 }
             }
@@ -158,11 +168,8 @@ class MainActivity : Activity() {
                 }
                 if (drawerOpen || abs(dx) < FLING_PX || pages.displayedChild == PAGE_HOME) return false
                 if (listOpen) { closeList(); return true }
-                // Tam boy figurde kaydirmak onu cevirir.
-                if (pages.displayedChild == PAGE_SEANS && mode == Mode.BODY) {
-                    drawFigure(if (figure.side == FigureMap.FRONT) FigureMap.BACK else FigureMap.FRONT)
-                    return true
-                }
+                // Tam boy figurde kaydirmak onu cevirir (MuscleView).
+                if (pages.displayedChild == PAGE_SEANS && mode == Mode.BODY) return true
                 // Seansta sola = sonraki hareket, saga = onceki; diger sayfalarda giris ekranina doner.
                 if (pages.displayedChild == PAGE_SEANS && session != null) {
                     moveExercise(forward = dx < 0)
@@ -174,17 +181,16 @@ class MainActivity : Activity() {
         })
         requestHeartRatePermission()
         popIn()
-        scope.launch {
-            capsView.text = runCatching { HeartRateMeasure.capabilityReport(this@MainActivity) }
-                .getOrElse { "Yetenekler okunamadi: ${it.message}" }
-        }
     }
 
     /** Kaydirma tum sayfalarda; ScrollView dikeyi yutar, fling buradan gecer. */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         lastTouchAt = System.currentTimeMillis()
         if (ev.action == MotionEvent.ACTION_DOWN) listWasAtTop = !list.canScrollVertically(-1)
+        if (ev.action == MotionEvent.ACTION_DOWN) longPressed = false
         gestures.onTouchEvent(ev)
+        // Basili tutmanin parmak kaldirisi altindaki dugmeye de basmasin.
+        if (ev.action == MotionEvent.ACTION_UP && longPressed) ev.action = MotionEvent.ACTION_CANCEL
         return super.dispatchTouchEvent(ev)
     }
 
@@ -201,6 +207,8 @@ class MainActivity : Activity() {
             list.smoothScrollBy(0, (turn * dp(48)).toInt())
         } else if (info.visibility == View.VISIBLE) {
             change(if (turn > 0) 1 else -1)
+        } else if (mode == Mode.BODY) {
+            figure.spin(turn * SPIN_DEGREES)
         } else if (motion.ready && session?.done == false) {
             if (mode != Mode.MOTION) setMode(Mode.MOTION)
             motion.scrub(turn / DETENTS_PER_REP)
@@ -243,15 +251,17 @@ class MainActivity : Activity() {
     private suspend fun loadSummary() {
         val summary = sender.readSummary()
         val today = LocalDate.now()
-        val plan = summary?.planFor(today)
+        val next = summary?.nextPlan(today)
+        val plan = next?.second
         val same = sessionDate == today && session?.plan?.map { it.id } == plan?.map { it.id }
         if (!same && (plan != null || sessionDate != today)) {
             session = plan?.let { Session(it, prefs.getString(today.toString(), "").orEmpty()) }
             sessionDate = today
+            planName = next?.first?.takeIf { it != today }?.format(DateTimeFormatter.ofPattern("EEEE", TR))
+                ?.replaceFirstChar { it.titlecase(TR) } ?: "Bugün"
             openExercise()
         }
         renderSummary(summary)
-        seansButton.alpha = if (session == null) 0.35f else 1f
     }
 
     private fun renderSummary(s: Summary?) {
@@ -283,12 +293,14 @@ class MainActivity : Activity() {
         motion.clear()
         motionJob?.cancel()
         setMode(if (session?.done == false) Mode.MUSCLE else Mode.BODY)
+        if (session?.done == true) showInfo()
         val id = session?.current?.id ?: return
         motionJob = scope.launch { motion.load(id); renderSession() }
     }
 
     private fun setMode(next: Mode) {
         mode = next
+        startCard.visibility = View.GONE
         if (next != Mode.MOTION) motion.pause()
         hideInfo()
         renderSession()
@@ -299,12 +311,14 @@ class MainActivity : Activity() {
         val ses = session
         val cur = ses?.current
         setView.text = when {
-            ses == null -> "Bugün plan yok"
             cur == null -> "Seans bitti"
             else -> "set ${ses.setNo}/${maxOf(cur.totalSets, ses.setNo)}"
         }
         exerciseView.text = cur?.name.orEmpty()
-        noteView.text = ses?.let { "toplam ${it.doneSets}/${it.totalSets} set" }.orEmpty()
+        noteView.text = ses?.let { "$planName · ${it.doneSets}/${it.totalSets} set" }.orEmpty()
+        captionView.text = picked?.let(figure.map::nameOf) ?: "Kasa dokun · Plan için\ntelefonda Wellness'i aç"
+        captionView.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (picked == null) 9f else 13f)
+        captionView.visibility = if (ses == null) View.VISIBLE else View.GONE
         kgView.text = ses?.kg?.let { "${kg(it)} kg" } ?: "— kg"
         repsView.text = "× ${ses?.reps ?: 0}"
         kgView.setTextColor(if (editReps) Color.WHITE else YELLOW)
@@ -314,14 +328,13 @@ class MainActivity : Activity() {
         playButton.text = if (motion.playing) PAUSE else PLAY
         playButton.visibility = if (motion.ready && mode != Mode.BODY && cur != null) View.VISIBLE else View.GONE
         motion.visibility = if (mode == Mode.MOTION) View.VISIBLE else View.GONE
-        if (cur == null) showInfo(forMs = null)
     }
 
     /** Figurun ustune bilgi; [forMs] sonra kendi kapanir. */
-    private fun showInfo(forMs: Long? = INFO_MS) {
+    private fun showInfo(forMs: Long = INFO_MS) {
         infoJob?.cancel()
         info.visibility = View.VISIBLE
-        if (forMs != null) infoJob = scope.launch { delay(forMs); hideInfo() }
+        infoJob = scope.launch { delay(forMs); hideInfo() }
     }
 
     private fun hideInfo() {
@@ -331,7 +344,7 @@ class MainActivity : Activity() {
     }
 
     /** Yakinda: calisan kirmizi, yardimci turuncu. Tam boyda: yapilan kirmizi, kalan yesil, siradaki mavi. */
-    private fun drawFigure(side: String? = null) {
+    private fun drawFigure() {
         val ses = session
         val cur = ses?.current
         val tints = LinkedHashMap<String, Int>()
@@ -342,17 +355,29 @@ class MainActivity : Activity() {
             ses.plan.forEach { p -> p.primary.forEach { tints[it] = NEON_GREEN } }
             ses.plan.forEachIndexed { i, p -> if (ses.doneSetsOf(i) > 0) p.primary.forEach { tints[it] = NEON_RED } }
             cur?.primary?.forEach { tints[it] = NEON_BLUE }
+        } else {
+            picked?.let { tints[it] = NEON_RED }
         }
-        val focus = if (mode == Mode.MUSCLE) cur?.primary.orEmpty() else emptyList()
+        val focus = if (mode == Mode.MUSCLE) cur?.primary.orEmpty() else listOfNotNull(picked)
+        // Plansiz bakista figur dokunulan yuzde kalir.
+        val seen = picked?.let { figure.map.has(figure.side, it) } ?: true
+        val side = if (ses == null && seen) figure.side else figure.map.sideOf(cur?.primary ?: listOfNotNull(picked))
+        figure.pickAny = ses == null
+        figure.spinnable = mode == Mode.BODY
         figureJob?.cancel()
         figureJob = scope.launch {
-            figure.show(side ?: figure.map.sideOf(cur?.primary.orEmpty()), tints, focus)
+            figure.show(side, tints, focus)
         }
     }
 
     /** Yakindayken bilgiyi acar; tam boyda dokunulan kasin hareketine gider, bosa dokununca geri yaklasir. */
     private fun tapFigure(muscle: String?) {
-        val ses = session ?: return
+        val ses = session
+        if (ses == null) {
+            picked = muscle.takeIf { it != picked }
+            setMode(Mode.BODY)
+            return
+        }
         if (mode == Mode.MUSCLE) {
             showInfo()
             renderSession()
@@ -391,7 +416,7 @@ class MainActivity : Activity() {
         val ses = session ?: return
         val column = list.getChildAt(0) as LinearLayout
         column.removeAllViews()
-        line(column, "Bugün · ${ses.doneSets}/${ses.totalSets} set", sizeSp = 13f, bold = true)
+        line(column, "$planName · ${ses.doneSets}/${ses.totalSets} set", sizeSp = 13f, bold = true)
         line(column, "dinlenme (sn)", sizeSp = 10f, color = LIGHT)
         val rests = row(column)
         restViews = Rest.entries.associateWith { r ->
@@ -682,7 +707,6 @@ class MainActivity : Activity() {
             sendView = line(c, "", sizeSp = 11f)
             pill(c, "Güncelle", GREEN) { checkUpdate() }
             otaView = line(c, "", sizeSp = 11f)
-            capsView = line(c, "yetenekler okunuyor…", sizeSp = 10f, color = GRAY)
             line(c, versionLabel(), sizeSp = 10f, color = GRAY)
             line(c, "Figür: Écorché, BodyParts3D, Z-Anatomy · CC BY-SA 4.0", sizeSp = 9f, color = GRAY)
             pill(c, "Kapat", DARK) { closeDrawer() }
@@ -737,9 +761,12 @@ class MainActivity : Activity() {
         repsView = value(edits = true)
         sessionBpmView = line(card, "", sizeSp = 14f, bold = true)
         noteView = line(card, "", sizeSp = 10f, color = LIGHT).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
-        card.setOnClickListener { if (session?.done == false) hideInfo() }
+        card.setOnClickListener { hideInfo() }
         card.visibility = View.GONE
         addView(card, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        captionView = line(column(Gravity.BOTTOM, intArrayOf(0, 0xCC000000.toInt())), "", sizeSp = 13f, bold = true)
+            .apply { setPadding(dp(40), dp(14), dp(40), dp(18)) }
 
         // Gorunen daire kucuk, dokunma alani buyuk.
         playButton = tappable(PLAY, 0x9937474F.toInt(), GradientDrawable.OVAL, 11f) { togglePlay() }.apply {
@@ -747,6 +774,16 @@ class MainActivity : Activity() {
             contentDescription = "Hareketi oynat ya da durdur"
         }
         addView(playButton, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+
+        startCard = page(top = 44, bottom = 30) { c ->
+            line(c, "Seans başlasın mı?", sizeSp = 15f, bold = true)
+            pill(c, "Set bitti, başla", GREEN) { finishSet() }
+            pill(c, "Yalnız bakıyorum", DARK) { show(PAGE_HOME) }
+        }.apply {
+            setBackgroundColor(0xE6000000.toInt())
+            visibility = View.GONE
+        }
+        addView(startCard, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         list = page(top = 24, bottom = 40) {}.apply {
             setBackgroundColor(Color.BLACK)
@@ -759,6 +796,7 @@ class MainActivity : Activity() {
 
     private fun show(index: Int) {
         pages.displayedChild = index
+        startCard.visibility = View.GONE
         if (index == PAGE_HOME) popIn()
         if (index == PAGE_SEANS) figure.approach()
         if (index != PAGE_SEANS) { closeList(); motion.pause() }
@@ -817,7 +855,13 @@ class MainActivity : Activity() {
     /** Seansta geri tusu seti bitirir. Parmak hareketinden gelen geri ve arka arkaya basis set saymaz. */
     private fun backFinishesSet() {
         val now = System.currentTimeMillis()
-        if (now - lastTouchAt > TOUCH_BACK_MS && now - lastSetAt > DOUBLE_SET_MS) finishSet()
+        if (now - lastTouchAt <= TOUCH_BACK_MS || now - lastSetAt <= DOUBLE_SET_MS) return
+        // Gunun ilk geri tusu sorar: evde bakarken basilan tus set yazmasin. Ikincisi cikar.
+        when {
+            session?.doneSets != 0 -> finishSet()
+            startCard.visibility == View.VISIBLE -> show(PAGE_HOME)
+            else -> { hideInfo(); startCard.visibility = View.VISIBLE }
+        }
     }
 
     // API 36 hedefinde onBackPressed cagrilmiyor (ongorulu geri); 33+ icin callback.
@@ -951,6 +995,8 @@ class MainActivity : Activity() {
         const val STOP_CONFIRM_MS = 3000L
         /** Yarim bezel turu (12 tik) hareketi bastan sona goturur. */
         const val DETENTS_PER_REP = 12f
+        /** Bezelin bir tiki figuru bu kadar cevirir. */
+        const val SPIN_DEGREES = 15f
         const val INFO_MS = 7000L
         const val NEXT_MS = 3000L
         const val TOUCH_BACK_MS = 500L
