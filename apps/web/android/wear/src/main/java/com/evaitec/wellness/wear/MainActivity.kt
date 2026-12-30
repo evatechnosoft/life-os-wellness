@@ -438,8 +438,9 @@ class MainActivity : Activity() {
         line(column, "dinlenme (sn)", sizeSp = 10f, color = LIGHT)
         val rests = row(column)
         restViews = Rest.entries.associateWith { r ->
-            circle(rests, "", DARK, 54) { editRest = if (editRest == r) null else r; renderRests() }.apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            circle(rests, "", DARK, 44) { editRest = if (editRest == r) null else r; renderRests() }.apply {
+                (layoutParams as LinearLayout.LayoutParams).setMargins(dp(2), 0, dp(2), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
             }
         }
         editRest = null
@@ -450,9 +451,9 @@ class MainActivity : Activity() {
             val label = "${item.name}\n$sets/${item.totalSets} set" + (item.lastKg?.let { " · ${kg(it)} kg" } ?: "")
             pill(column, label, color) { ses.select(i); closeList(); openExercise() }.apply {
                 maxLines = 3
-                setPadding(dp(12), 0, dp(12), 0)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                layoutParams.height = dp(56)
+                setPadding(dp(10), 0, dp(10), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                layoutParams.height = dp(50)
             }
         }
         // Yan tus "son uygulamalar"a ayarliysa set buradan da biter.
@@ -494,6 +495,7 @@ class MainActivity : Activity() {
             groups.forEach { g ->
                 pill(side, "${g.name} ${g.items.size}", if (g === group) LIST_NOW else DARK) { openGroup(g) }.apply {
                     (layoutParams as LinearLayout.LayoutParams).setMargins(dp(3), dp(6), dp(3), 0)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 }
             }
         }
@@ -510,9 +512,9 @@ class MainActivity : Activity() {
         g.items.forEach { move ->
             pill(column, move.name, if (move.id == browse?.id) LIST_NOW else DARK) { openMove(move) }.apply {
                 maxLines = 2
-                setPadding(dp(12), 0, dp(12), 0)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                layoutParams.height = dp(48)
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(10), 0, dp(10), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             }
         }
         libraryOpen = true
@@ -881,7 +883,9 @@ class MainActivity : Activity() {
         addView(startCard, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         list = page(top = 24, bottom = 40) {}.apply {
-            setBackgroundColor(Color.BLACK)
+            // Dar sutun: yanlarda figur gorunur, dugmeler yuvarlak kenarda kesilmez.
+            getChildAt(0).setPadding(dp(30), dp(24), dp(30), dp(40))
+            setBackgroundColor(0xCC000000.toInt())
             visibility = View.GONE
         }
         addView(list, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
