@@ -1,5 +1,5 @@
 import {
-  Bone, BufferAttribute, BufferGeometry, type Color, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector2, Vector3, Vector4,
+  Bone, BufferAttribute, BufferGeometry, type Color, DataTexture, FloatType, Matrix4, MeshStandardMaterial, RGBAFormat, Skeleton, SkinnedMesh, Vector2, Vector3, Vector4,
 } from 'three'
 
 import bodyUrl from '../../assets/figure/body.bin?url'
@@ -16,6 +16,8 @@ interface Head {
   bones: string[]
   muscles: string[]
   joints: Record<string, V3>
+  /** Her kas parcasi (sol taraf): liflerinin yoneldigi nokta, ona olagan uzaklik, kasin ince yonu (yassi kasta boyu 1'e yakin). */
+  fibres: [number, number, number, number, number, number, number][]
 }
 
 export interface Model { geometry: BufferGeometry; head: Head }
@@ -39,16 +41,18 @@ export function parseModel(buffer: ArrayBuffer): Model {
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(position, 3))
-  geometry.setAttribute('normal', new BufferAttribute(take(Int8Array, 1, n * 4), 4, true))
+  const normal = take(Int8Array, 1, n * 4)
+  geometry.setAttribute('normal', new BufferAttribute(normal, 4, true))
   const look = take(Uint8Array, 1, n * 8)
   const paint = new Uint8Array(n * 4)
   const kind = new Uint8Array(n * 4)
-  // Sinirdaki noktanin ikinci kasi ve onun payi (0..0,5): renkler birbirine yumusak gecer.
+  // Sinirdaki noktanin ikinci kasi ve onun payi (0..0,5): renkler birbirine yumusak gecer. Ucuncu bayt: `fibres` sirasi (0 = lif yok).
   const mix = new Uint8Array(n * 4)
   for (let i = 0; i < n; i++) {
     paint.set(look.subarray(i * 8, i * 8 + 4), i * 4)
     kind.set(look.subarray(i * 8 + 4, i * 8 + 6), i * 4)
     mix.set(look.subarray(i * 8 + 6, i * 8 + 8), i * 4)
+    mix[i * 4 + 2] = normal[i * 4 + 3]!
   }
   markCores(kind, position, n)
   geometry.setAttribute('aPaint', new BufferAttribute(paint, 4, true))
@@ -116,8 +120,33 @@ export function nearestId(rgba: Uint8Array, size: number): number {
   return best
 }
 
+/**
+ * Kas lifleri: gurultu yalniz lifin enine degisir, boyunca neredeyse sabittir; cizgiler bundan cikar.
+ * Uzaktan bakinca piksele sigmayan ince lifler soner, yerini kalin demetler alir. Iki kasin arasindaki ucgende koordinat sicrar, orada da soner.
+ */
+const FIBRES = `
+  float hash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float noise(vec3 p) {
+    vec3 i = floor(p); vec3 f = p - i; f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  }
+  /** x: -1 oluk, +1 sirt. y: gorunme payi. */
+  vec2 fibres() {
+    float pixel = length(fwidth(vRest));
+    float jump = length(fwidth(vFibre)) / max(pixel, 1e-6);
+    float keep = vStriped * (1.0 - smoothstep(1.6, 3.0, jump));
+    if (keep < 0.01) return vec2(0.0);
+    // Figur kucukken 5 mm'lik demetlerin yerini 12 mm'likler alir.
+    float small = smoothstep(0.35, 0.9, pixel * 190.0);
+    float bundle = (mix(noise(vFibre * 190.0), noise(vFibre * 85.0), small) * 2.0 - 1.0) * (1.0 - smoothstep(0.5, 1.1, pixel * 85.0));
+    float fine = (noise(vFibre * 620.0 + 7.0) * 2.0 - 1.0) * (1.0 - smoothstep(0.35, 0.9, pixel * 620.0));
+    return vec2(0.65 * bundle + 0.35 * fine, keep);
+  }`
+
 export class Figure {
   readonly mesh: SkinnedMesh
+  private readonly fibres: DataTexture
   private readonly look = { value: new Vector2(1, 0) }
   /** Yalniz ustu (+1) ya da alti (-1) yanan kasin numarasi ve yonu. */
   private readonly zone = { value: new Vector2(-1, 0) }
@@ -128,17 +157,33 @@ export class Figure {
   constructor(private readonly model: Model) {
     const material = new MeshStandardMaterial({ metalness: 0.45 })
     const uTint = { value: this.tints }
+    const rows = model.head.fibres.flatMap((f) => [...f, 0])
+    this.fibres = new DataTexture(new Float32Array(rows), 2, model.head.fibres.length, RGBAFormat, FloatType)
+    this.fibres.needsUpdate = true
+    const uFibre = { value: this.fibres }
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uTint = uTint
+      shader.uniforms.uFibre = uFibre
       shader.uniforms.uLook = this.look
       shader.uniforms.uZone = this.zone
       shader.uniforms.uPass = this.pass
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aPaint; attribute vec4 aKind; attribute vec4 aMix; uniform vec4 uTint[${MAX_MUSCLES}]; uniform vec2 uZone;
+          attribute vec4 aPaint; attribute vec4 aKind; attribute vec4 aMix; uniform vec4 uTint[${MAX_MUSCLES}]; uniform highp sampler2D uFibre; uniform vec2 uZone;
+          varying vec3 vRest; varying vec3 vFibre; varying float vStriped;
           varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; flat varying float vMuscle;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vPaint = aPaint; vGloss = aKind.x; vCore = aKind.z; vMuscle = floor(aKind.y * 255.0 + 0.5); vTint = uTint[int(aKind.y * 255.0 + 0.5)];
+          int row = int(aMix.z * 255.0 + 0.5);
+          vStriped = row > 0 ? 1.0 : 0.0; vRest = position; vFibre = vec3(0.0);
+          if (row > 0) {
+            vec4 to = texelFetch(uFibre, ivec2(0, row - 1), 0);
+            vec3 flat_ = texelFetch(uFibre, ivec2(1, row - 1), 0).xyz;
+            vec3 away = vec3(abs(position.x), position.yz) - to.xyz;
+            away -= flat_ * dot(away, flat_);
+            float far = length(away);
+            vFibre = away / max(far, 0.001) * mix(to.w, far, 0.07);
+          }
           if (aMix.y > 0.0) {
             vec4 other = uTint[int(aMix.x * 255.0 + 0.5)];
             float a = mix(vTint.a, other.a, aMix.y);
@@ -150,16 +195,24 @@ export class Figure {
           }`)
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; flat varying float vMuscle; uniform vec2 uLook; uniform float uPass;`)
+          varying vec4 vPaint; varying vec4 vTint; varying float vGloss; varying float vCore; flat varying float vMuscle; uniform vec2 uLook; uniform float uPass;
+          varying vec3 vRest; varying vec3 vFibre; varying float vStriped;
+          ${FIBRES}`)
         .replace('#include <color_fragment>', `
+          vec2 fibre = uPass > 0.5 ? vec2(0.0) : fibres();
           float shade = vPaint.a * vPaint.a;
           float lit = smoothstep(0.0, 0.25, vTint.a);
           float amount = vTint.a * mix(${EDGE}, 1.0, vCore);
           vec3 tone = amount < 0.5 ? 0.72 * mix(vTint.rgb, vec3(1.0), 0.1 * (1.0 - 2.0 * amount)) : vTint.rgb * mix(0.72, 0.26, 2.0 * amount - 1.0);
           float own = lit * uLook.x;
-          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.5, tone, own) * mix(0.12, 1.0, max(shade, uLook.y * (1.0 - lit)));
+          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.5, tone, own) * mix(0.12, 1.0, max(shade, uLook.y * (1.0 - lit))) * (1.0 + 0.7 * fibre.y * min(fibre.x, 0.35));
           float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
           diffuseColor.a = mix(1.0, max(own, 0.2 + 0.8 * rim * rim), uLook.y);`)
+        .replace('#include <normal_fragment_maps>', `
+          vec3 sx = dFdx(vViewPosition); vec3 sy = dFdy(vViewPosition);
+          vec3 rx = cross(sy, normal); vec3 ry = cross(normal, sx);
+          float area = dot(sx, rx);
+          normal = normalize(abs(area) * normal + sign(area) * 0.0008 * fibre.y * (dFdx(fibre.x) * rx + dFdy(fibre.x) * ry));`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = max(1.0 - vGloss * 0.95, mix(0.42, 0.3, uLook.y * (1.0 - lit)));')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - lit);')
         .replace('#include <dithering_fragment>', `

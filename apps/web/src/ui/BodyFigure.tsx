@@ -4,6 +4,7 @@ import { STANDING } from '../lib/figure/moves'
 import { FIT, pinch } from '../lib/figureZoom'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
 import { type Heat, strength, toneOf } from '../lib/muscleHeat'
+import { Joystick } from './Joystick'
 import { MuscleFigure } from './MuscleFigure'
 import StageView, { type Camera, type Tint } from './StageView'
 
@@ -19,13 +20,12 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
   heat: Heat
   picked: string | null
   label: string
-  /** "arkayı gör" dugmesinin onundeki kisa yazi. */
+  /** Figurun altindaki kisa yazi. */
   note?: string
   className: string
   onTap: (muscle: string | null, x: number, y: number) => void
 }) {
   const colors = useMuscleColors()
-  const [front, setFront] = useState(true)
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) === null)
   const box = useRef<HTMLDivElement>(null)
   const [start] = useState(() => (shownAround || still() ? 0 : -360))
@@ -34,12 +34,6 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
   const tints = Object.entries(heat).map(([m, state]): Tint => [m, NEON[colors[toneOf(state)]].hex, strength(state)])
   if (picked !== null) tints.push([picked, NEON[colors.pick].hex, 0.7])
 
-  const flip = (): void => {
-    const { orbit } = view.current
-    const half = Math.round(orbit.around / 180)
-    view.current.orbit = { around: (half + ((half % 2 === 0) === front ? 1 : 0)) * 180, above: 0 }
-    view.current.gliding = !still()
-  }
   const zoom = (factor: number): void => { view.current.zoom = pinch(view.current.zoom, factor, 0, 0, box.current!.clientHeight) }
 
   const control = 'min-h-11 min-w-11 text-ink-dim'
@@ -55,19 +49,15 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
             start={start}
             halo
             onTap={onTap}
-            onSide={setFront}
             onReady={() => { shownAround = true }}
           >
             <MuscleFigure heat={heat} frame={0} picked={picked} className="mx-auto h-full scale-90" />
           </StageView>
       </div>
-      {hint && <span className="mt-1 text-[12px] text-ink-dim">Çevir ya da basılı tut, yaklaşsın</span>}
-      <div className="relative z-10 flex items-center">
+      {(note ?? hint) && <span className="mt-1 text-[12px] text-ink-dim">{note ?? 'Çevir ya da basılı tut, yaklaşsın'}</span>}
+      <div className="relative z-10 mt-1 flex items-center gap-2">
         <button type="button" aria-label="Figürü küçült" onClick={() => zoom(1 / STEP)} className={`${control} text-lg`}>−</button>
-        <button type="button" onClick={flip} className={`${control} px-1 text-[12px]`}>
-          {note && `${note} · `}
-          {front ? 'arkayı gör' : 'önü gör'}
-        </button>
+        <Joystick view={view} />
         <button type="button" aria-label="Figürü büyüt" onClick={() => zoom(STEP)} className={`${control} text-lg`}>+</button>
       </div>
     </div>

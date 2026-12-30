@@ -77,7 +77,7 @@ export function MuscleFigure({ heat, frame, picked = null, className = '' }: {
   return <canvas ref={canvas} aria-hidden className={`aspect-[420/1000] ${className}`} />
 }
 
-const DOT: Record<Tone, string> = {
+export const DOT: Record<Tone, string> = {
   work: 'bg-muscle-work',
   assist: 'bg-muscle-assist',
   due: 'bg-muscle-due',

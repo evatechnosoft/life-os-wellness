@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { ExerciseSet, Workout } from './db'
 import { EXERCISES, find } from './exercises'
-import { hasTraining, missedMuscles, muscleHeat, muscleNames, setProgress, toneOf, weekHeat } from './muscleHeat'
+import { hasTraining, missedMuscles, muscleHeat, musclesOf, setProgress, toneOf, weekHeat } from './muscleHeat'
 
 const CURL = EXERCISES.find((e) => e.primary.join() === 'biceps' && e.secondary.length === 0)!.id
 const PRESS = EXERCISES.find((e) => e.primary.join() === 'chest' && e.secondary.includes('triceps') && !e.secondary.includes('biceps'))!.id
@@ -54,9 +54,9 @@ describe('muscleHeat', () => {
   })
 })
 
-test('muscleNames lists the picked muscles from top to bottom', () => {
+test('musclesOf lists the picked muscles from top to bottom', () => {
   const heat = muscleHeat([session({ sets: [...sets(CURL, 1), ...sets(PRESS, 1)] })])
-  expect(muscleNames(heat, 'work')).toEqual(['göğüs', 'ön kol'])
+  expect(musclesOf(heat, 'work')).toEqual(['chest', 'biceps'])
 })
 
 test('a muscle that only helped still counts as missed', () => {

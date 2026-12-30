@@ -34,7 +34,7 @@ const spread = ([a, b]: Point[]): number => Math.max(1, Math.hypot(a!.x - b!.x, 
  * 3D figur: parmakla etrafinda dolasilir, cimdikle ya da basili tutunca yaklasir, dokununca kasi soyler.
  * Yalniz bir sey degisince cizer. Model gelene kadar ve gelmezse `children` gorunur.
  */
-export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onSide, onReady, onFail, children }: {
+export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onReady, onFail, children }: {
   move: Move
   /** Her karede cagrilir; `passed` onceki kareden beri gecen sure (sn). */
   shot: (passed: number) => Shot
@@ -47,8 +47,6 @@ export default function StageView({ move, shot, view, label, className, start = 
   halo?: boolean
   /** Dokunulan kas; bosluk ya da klavye ise null. */
   onTap?: (muscle: string | null, x: number, y: number) => void
-  /** Figurun onu ya da arkasi gorunmeye baslayinca. */
-  onSide?: (front: boolean) => void
   onReady?: () => void
   onFail?: () => void
   children?: ReactNode
@@ -59,8 +57,8 @@ export default function StageView({ move, shot, view, label, className, start = 
   const [ready, setReady] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // Cizim dongusu React'i beklemeden okur.
-  const live = useRef({ shot, look, onSide, onReady, onFail })
-  live.current = { shot, look, onSide, onReady, onFail }
+  const live = useRef({ shot, look, onReady, onFail })
+  live.current = { shot, look, onReady, onFail }
   const shown = useRef({ around: start, above: 0, scale: 1, y: 0 })
   const fingers = useRef(new Map<number, Point>())
   const from = useRef<Gesture | null>(null)
@@ -79,7 +77,6 @@ export default function StageView({ move, shot, view, label, className, start = 
     let alive = true
     let last = 0
     let drawn = ''
-    let front = true
 
     const follow = (passed: number): void => {
       const v = view.current
@@ -102,8 +99,6 @@ export default function StageView({ move, shot, view, label, className, start = 
       const l = live.current
       follow(passed)
       const { around, above, scale, y } = shown.current
-      const faces = Math.cos((around * Math.PI) / 180) >= 0
-      if (faces !== front) { front = faces; l.onSide?.(faces) }
       const { t, mirrored, tints } = l.shot(passed)
       const { clientWidth: width, clientHeight: height } = box
       if (width === 0) return
