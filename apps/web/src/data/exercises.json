@@ -138,6 +138,59 @@
       ]
     },
     {
+      "id": "Barbell_Bench_Press_-_Medium_Grip",
+      "name": "Bench press (bar, düz)",
+      "name_en": "Barbell Bench Press - Medium Grip",
+      "equipment": "barbell",
+      "equipment_tr": "barbell",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "primary_tr": [
+        "göğüs"
+      ],
+      "secondary_tr": [
+        "omuz",
+        "triseps"
+      ],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı omuzdan bir avuç geniş tut, başparmak barı sarsın.",
+        "Barı askıdan alıp omuz hizasına getir.",
+        "Nefes alarak göğsün ortasına yavaşça indir, sektirme.",
+        "Nefes vererek yukarı it, dirseği kilitleme.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "focus": [],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Bar göğsün ortasına, meme ucu hizasına iner; dirsekler 45°, nefes tutma.",
+      "video": "8oNVndIgivo",
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, düz"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
+        }
+      ]
+    },
+    {
       "id": "Barbell_Hip_Thrust",
       "name": "Hip thrust",
       "name_en": "Barbell Hip Thrust",
@@ -181,6 +234,58 @@
         {
           "type": "image",
           "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+      "name": "Eğimli bench press (bar, üst göğüs)",
+      "name_en": "Barbell Incline Bench Press - Medium Grip",
+      "equipment": "barbell",
+      "equipment_tr": "barbell",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "primary_tr": [
+        "göğüs"
+      ],
+      "secondary_tr": [
+        "omuz",
+        "triseps"
+      ],
+      "instructions": [
+        "Koltuğu gözlerin barın altına gelecek yükseklikte ayarla, sırtını mindere yasla.",
+        "Barı omuzdan bir avuç geniş tut, askıdan alıp omuz hizasına getir.",
+        "Nefes alarak göğsün üst kısmına yavaşça indir.",
+        "Nefes vererek yukarı it, dirseği kilitleme; kalçan koltuktan kalkmasın.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "focus": [],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Bar köprücük kemiğinin hemen altına iner; düz bench'ten hafif ağırlıkla başla.",
+      "video": "PZ7waXzAzZc",
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, eğimli (üst)"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"
         }
       ]
     },
@@ -495,6 +600,58 @@
       ]
     },
     {
+      "id": "Close-Grip_Barbell_Bench_Press",
+      "name": "Bench press (bar, dar tutuş)",
+      "name_en": "Close-Grip Barbell Bench Press",
+      "equipment": "barbell",
+      "equipment_tr": "barbell",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "triceps",
+        "chest"
+      ],
+      "secondary": [
+        "shoulders"
+      ],
+      "primary_tr": [
+        "triseps",
+        "göğüs"
+      ],
+      "secondary_tr": [
+        "omuz"
+      ],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı omuz genişliğinde tut, bilekler düz.",
+        "Nefes alarak barı göğsün alt kısmına indir, dirsekler gövdeye yakın kalsın.",
+        "Nefes vererek yukarı it, dirseği kilitleme.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "focus": [],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Eller omuz genişliğinde; daha dar tutmak bileği zorlar. Dirsekler gövdeye yakın.",
+      "video": "dPk6xNn7kLw",
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, dar"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg"
+        }
+      ]
+    },
+    {
       "id": "Close-Grip_Front_Lat_Pulldown",
       "name": "Lat pulldown (dar/nötr tutuş)",
       "name_en": "Close-Grip Front Lat Pulldown",
@@ -636,6 +793,58 @@
       ]
     },
     {
+      "id": "Decline_Dumbbell_Bench_Press",
+      "name": "Ters eğimli dambıl press (alt göğüs)",
+      "name_en": "Decline Dumbbell Bench Press",
+      "equipment": "dumbbell",
+      "equipment_tr": "dambıl",
+      "level": "beginner",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "primary_tr": [
+        "göğüs"
+      ],
+      "secondary_tr": [
+        "omuz",
+        "triseps"
+      ],
+      "instructions": [
+        "Ayak bileklerini ruloların altına yerleştir, dambılları uyluğunda tutarak yavaşça uzan.",
+        "Dambılları göğsün alt hizasında, dirsekler 45° olacak şekilde tut.",
+        "Nefes vererek yukarı it, tepede dirseği kilitleme.",
+        "Nefes alarak yavaşça indir.",
+        "Set bitince dambılları göğsüne çek, yavaşça doğrul."
+      ],
+      "focus": [],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Eğim az olsun, set kısa sürsün. Kalkarken yavaş doğrul, birkaç saniye otur.",
+      "video": "0nzyz3Is0Fo",
+      "variant": {
+        "family": "chest_press",
+        "label": "Dambıl, ters eğimli (alt)"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Dumbbell_Bench_Press/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Dumbbell_Bench_Press/1.jpg"
+        }
+      ]
+    },
+    {
       "id": "Dumbbell_Bench_Press",
       "name": "Dambıl bench press (düz)",
       "name_en": "Dumbbell Bench Press",
@@ -674,7 +883,7 @@
       "video": "YQ2s_Y7g5Qk",
       "variant": {
         "family": "chest_press",
-        "label": "Düz dambıl"
+        "label": "Dambıl, düz"
       },
       "media": [
         {
@@ -1045,7 +1254,7 @@
       "video": "5CECBjd7HLQ",
       "variant": {
         "family": "chest_press",
-        "label": "Eğimli dambıl"
+        "label": "Dambıl, eğimli (üst)"
       },
       "media": [
         {
@@ -1227,7 +1436,7 @@
       "video": "ArMbAy4emuA",
       "variant": {
         "family": "chest_press",
-        "label": "Eğimli makine"
+        "label": "Makine, eğimli (üst)"
       },
       "media": [
         {
@@ -1470,7 +1679,7 @@
       "video": "NwzUje3z0qY",
       "variant": {
         "family": "chest_press",
-        "label": "Düz makine"
+        "label": "Makine, düz"
       },
       "media": [
         {
@@ -2120,6 +2329,10 @@
       ],
       "cue": "Bar göğsün alt hizasına iner, dirsekler 45°; iterken nefes ver, nefes tutma.",
       "video": "O5viuEPDXKY",
+      "variant": {
+        "family": "chest_press",
+        "label": "Smith"
+      },
       "media": [
         {
           "type": "image",
@@ -2538,6 +2751,58 @@
         {
           "type": "image",
           "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "Wide-Grip_Barbell_Bench_Press",
+      "name": "Bench press (bar, geniş tutuş)",
+      "name_en": "Wide-Grip Barbell Bench Press",
+      "equipment": "barbell",
+      "equipment_tr": "barbell",
+      "level": "intermediate",
+      "mechanic": "compound",
+      "category": "strength",
+      "force": "push",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "primary_tr": [
+        "göğüs"
+      ],
+      "secondary_tr": [
+        "omuz",
+        "triseps"
+      ],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı düz tutuştan bir avuç daha geniş tut.",
+        "Nefes alarak barı göğsün ortasına yavaşça indir, dirsekleri tam yana açma.",
+        "Nefes vererek yukarı it; hareket düz tutuştan kısadır.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "focus": [],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Omuza daha çok biner: ağırlığı düz tutuştan hafif seç, omzun rahatsız olursa düz tutuşa dön.",
+      "video": "61-kkklNmo0",
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, geniş"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Barbell_Bench_Press/0.jpg"
+        },
+        {
+          "type": "image",
+          "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Barbell_Bench_Press/1.jpg"
         }
       ]
     },

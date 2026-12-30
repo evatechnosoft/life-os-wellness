@@ -50,7 +50,7 @@
       ],
       "variant": {
         "family": "chest_press",
-        "label": "Düz makine"
+        "label": "Makine, düz"
       },
       "video": "NwzUje3z0qY"
     },
@@ -90,7 +90,7 @@
       ],
       "variant": {
         "family": "chest_press",
-        "label": "Eğimli dambıl"
+        "label": "Dambıl, eğimli (üst)"
       },
       "video": "5CECBjd7HLQ"
     },
@@ -107,7 +107,7 @@
       ],
       "variant": {
         "family": "chest_press",
-        "label": "Eğimli makine"
+        "label": "Makine, eğimli (üst)"
       },
       "video": "ArMbAy4emuA"
     },
@@ -826,7 +826,7 @@
       ],
       "variant": {
         "family": "chest_press",
-        "label": "Düz dambıl"
+        "label": "Dambıl, düz"
       },
       "video": "YQ2s_Y7g5Qk"
     },
@@ -949,7 +949,11 @@
         "Nefes alarak barı kontrollü göğse indir, dirsekler gövdeye 45° açıda.",
         "Nefes vererek yukarı it, dirseği kilitlemeden dur. Set bitince bileği çevirip kancaya as; güvenlik durdurucularını göğsün hemen üstüne ayarla."
       ],
-      "video": "O5viuEPDXKY"
+      "video": "O5viuEPDXKY",
+      "variant": {
+        "family": "chest_press",
+        "label": "Smith"
+      }
     },
     "Hammer_Curls": {
       "name": "Hammer curl (dambıl)",
@@ -1034,6 +1038,114 @@
         "label": "İp"
       },
       "video": "-xa-6cQaZKY"
+    },
+    "Barbell_Bench_Press_-_Medium_Grip": {
+      "name": "Bench press (bar, düz)",
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Bar göğsün ortasına, meme ucu hizasına iner; dirsekler 45°, nefes tutma.",
+      "focus": [],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı omuzdan bir avuç geniş tut, başparmak barı sarsın.",
+        "Barı askıdan alıp omuz hizasına getir.",
+        "Nefes alarak göğsün ortasına yavaşça indir, sektirme.",
+        "Nefes vererek yukarı it, dirseği kilitleme.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, düz"
+      },
+      "video": "8oNVndIgivo"
+    },
+    "Close-Grip_Barbell_Bench_Press": {
+      "name": "Bench press (bar, dar tutuş)",
+      "primary": [
+        "triceps",
+        "chest"
+      ],
+      "secondary": [
+        "shoulders"
+      ],
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Eller omuz genişliğinde; daha dar tutmak bileği zorlar. Dirsekler gövdeye yakın.",
+      "focus": [],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı omuz genişliğinde tut, bilekler düz.",
+        "Nefes alarak barı göğsün alt kısmına indir, dirsekler gövdeye yakın kalsın.",
+        "Nefes vererek yukarı it, dirseği kilitleme.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, dar"
+      },
+      "video": "dPk6xNn7kLw"
+    },
+    "Wide-Grip_Barbell_Bench_Press": {
+      "name": "Bench press (bar, geniş tutuş)",
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Omuza daha çok biner: ağırlığı düz tutuştan hafif seç, omzun rahatsız olursa düz tutuşa dön.",
+      "focus": [],
+      "instructions": [
+        "Sehpaya uzan, gözlerin barın altında olsun; ayaklar yerde, kürek kemiklerini geriye ve aşağı sık.",
+        "Barı düz tutuştan bir avuç daha geniş tut.",
+        "Nefes alarak barı göğsün ortasına yavaşça indir, dirsekleri tam yana açma.",
+        "Nefes vererek yukarı it; hareket düz tutuştan kısadır.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, geniş"
+      },
+      "video": "61-kkklNmo0"
+    },
+    "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+      "name": "Eğimli bench press (bar, üst göğüs)",
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Bar köprücük kemiğinin hemen altına iner; düz bench'ten hafif ağırlıkla başla.",
+      "focus": [],
+      "instructions": [
+        "Koltuğu gözlerin barın altına gelecek yükseklikte ayarla, sırtını mindere yasla.",
+        "Barı omuzdan bir avuç geniş tut, askıdan alıp omuz hizasına getir.",
+        "Nefes alarak göğsün üst kısmına yavaşça indir.",
+        "Nefes vererek yukarı it, dirseği kilitleme; kalçan koltuktan kalkmasın.",
+        "Set bitince barı askıya oturt, sonra bırak. Yanında biri yoksa zorlanmadan bir iki tekrar önce dur."
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Bar, eğimli (üst)"
+      },
+      "video": "PZ7waXzAzZc"
+    },
+    "Decline_Dumbbell_Bench_Press": {
+      "name": "Ters eğimli dambıl press (alt göğüs)",
+      "load": [
+        "shoulders"
+      ],
+      "cue": "Eğim az olsun, set kısa sürsün. Kalkarken yavaş doğrul, birkaç saniye otur.",
+      "focus": [],
+      "instructions": [
+        "Ayak bileklerini ruloların altına yerleştir, dambılları uyluğunda tutarak yavaşça uzan.",
+        "Dambılları göğsün alt hizasında, dirsekler 45° olacak şekilde tut.",
+        "Nefes vererek yukarı it, tepede dirseği kilitleme.",
+        "Nefes alarak yavaşça indir.",
+        "Set bitince dambılları göğsüne çek, yavaşça doğrul."
+      ],
+      "variant": {
+        "family": "chest_press",
+        "label": "Dambıl, ters eğimli (alt)"
+      },
+      "video": "0nzyz3Is0Fo"
     }
   }
 }

@@ -1,5 +1,5 @@
 import {
-  arcV, bar, benchFrame, both, box, cable, cableStation, chair, dir, dumbbells, ezBar, handles, handleV, inclineBench, latBar, latStation, legChair,
+  arcV, bar, barRack, benchFrame, both, box, cable, cableStation, chair, declineBench, dir, dumbbells, ezBar, handles, handleV, inclineBench, latBar, latStation, legChair,
   mix, mixV, onBody, pipe, polar, type Prop, rod, roller, sideTower, tower,
 } from './gear'
 import { ANKLE, type Foot, type Grips, type Hand, type Pose, type V3 } from './pose'
@@ -18,6 +18,8 @@ export interface Move {
   hold?: boolean
   /** Kasin baslangictaki ve bitisteki isigi (0..1); yazilmayan kas DEFAULT_GLOW ile yanar. */
   glow?: Record<string, Glow>
+  /** Isigin toplandigi yer: gogsun yalniz ustu ya da alti. */
+  zone?: [muscle: string, part: 'upper' | 'lower']
 }
 export type Glow = [start: number, end: number]
 
@@ -75,25 +77,33 @@ const pulldown = (grip: number, thumb: V3, elbow: V3, low: V3): Move => ({
 })
 
 /** Sirtustu ya da egimli sehpada itis; `lean` 90 duz sehpa. */
-const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[]): Move => {
+const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[], from = 0.4, elbow: V3 = [1, -0.9, 0.45]): Move => {
   const at: V3 = lean === 90 ? [0, 0.555, 0] : [0, 0.6, 0]
   const shoulder = onBody(at, -lean, 0.165, 0.455, 0.012)
+  // Genis tutusta kol yana acildigi icin bar daha alcakta biter.
+  const top = Math.min(0.56, Math.sqrt(0.36 - (narrowEnd - 0.165) ** 2))
   return {
     view: [58, 14],
     pose: (t) => ({
       at, tilt: -lean, head: [lean === 90 ? 6 : 14, 0], blades: [-4, mix(-14, -4, t)],
-      hand: { at: arcV([0.4, shoulder[1] + 0.2, shoulder[2] + (lean === 90 ? 0.1 : 0.16)], [mix(narrowEnd, 0.4, 0.72), shoulder[1] + 0.41, shoulder[2] + (lean === 90 ? 0.07 : 0.13)], [narrowEnd, shoulder[1] + 0.56, shoulder[2] + (lean === 90 ? 0.02 : 0.08)], t), elbow: [1, -0.9, 0.45], thumb: OVER },
+      hand: { at: arcV([from, shoulder[1] + 0.2, shoulder[2] + (lean === 90 ? 0.1 : 0.16)], [mix(narrowEnd, from, 0.72), shoulder[1] + 0.41, shoulder[2] + (lean === 90 ? 0.07 : 0.13)], [narrowEnd, shoulder[1] + top, shoulder[2] + (lean === 90 ? 0.02 : 0.08)], t), elbow, thumb: OVER },
       foot: flat(0.24, lean === 90 ? 0.34 : 0.42),
     }),
     props: (_, g) => [...tools(g), ...(lean === 90 ? benchFrame(0.45, -0.85, 0.14) : inclineBench(0.455, lean))],
     glow: { chest: [0.55, 1], shoulders: [0.6, 0.45], triceps: [0.15, 0.95] },
+    ...(lean !== 90 && { zone: ['chest', 'upper'] as const }),
   }
+}
+/** Askili sehpada olimpik bar; `grip` ellerin ortaya uzakligi. */
+const barbellPress = (lean: number, grip: number, elbow?: V3): Move => {
+  const press = benchPress(lean, grip, ({ L }) => bar(L[1], L[2], 0.95, 0.2), grip, elbow)
+  return { ...press, view: lean === 90 ? [48, 36] : [42, 20], props: (t, g) => [...press.props!(t, g), ...(lean === 90 ? barRack(-0.62, 1.02) : barRack(-0.66, 1.2))] }
 }
 
 /** Gogus presinde kollarin asildigi boru (m). */
 const HANG = 1.66
 /** Oturarak makinede itis: kulplar `from`dan `to`ya gider; kollar `above` ise tepeden sarkar, degilse arkadan gelir. */
-const machinePress = (lean: number, from: V3, middle: V3, to: V3, elbow: V3, above: boolean, glow: Move['glow']): Move => ({
+const machinePress = (lean: number, from: V3, middle: V3, to: V3, elbow: V3, above: boolean, glow: Move['glow'], zone?: Move['zone']): Move => ({
   view: [52, 10],
   pose: (t) => ({
     at: SIT, tilt: -lean, head: [lean, 0], blades: [0, mix(-12, 0, t)],
@@ -118,6 +128,7 @@ const machinePress = (lean: number, from: V3, middle: V3, to: V3, elbow: V3, abo
     ]
   },
   glow,
+  ...(zone && { zone }),
 })
 
 const PULLEY_HIGH: V3 = [0, 2.02, 0.42]
@@ -398,6 +409,8 @@ export const MOVES: Record<string, Move> = {
     },
     props: (t) => legPress(slideFor(CALF_PRESS_ANKLE(t), 0.785), t),
   },
+  'Barbell_Bench_Press_-_Medium_Grip': barbellPress(90, 0.32),
+  'Barbell_Incline_Bench_Press_-_Medium_Grip': barbellPress(55, 0.32),
   'Calf_Raises_-_With_Bands': calfRaise(0, 0,
     (y) => ({ at: [0.24, 1.36 + y, 0.16], elbow: [0.4, -1, -0.1], thumb: [0.4, 0, -1] }),
     (_, { L, R }) => [rod([0.13, 0.01, 0.07], L, 0.011, 'rope'), rod([-0.13, 0.01, 0.07], R, 0.011, 'rope'), rod([-0.13, 0.01, 0.07], [0.13, 0.01, 0.07], 0.011, 'rope')]),
@@ -425,6 +438,22 @@ export const MOVES: Record<string, Move> = {
     }),
     glow: { abdominals: [0.45, 1], 'hip flexors': [0.8, 0.45] },
   },
+  'Close-Grip_Barbell_Bench_Press': { ...barbellPress(90, 0.19, [0.25, -0.9, 0.9]), glow: { chest: [0.4, 0.75], shoulders: [0.5, 0.4], triceps: [0.35, 1] } },
+  'Wide-Grip_Barbell_Bench_Press': { ...barbellPress(90, 0.44), glow: { chest: [0.65, 1], shoulders: [0.7, 0.55], triceps: [0.1, 0.6] } },
+  Decline_Dumbbell_Bench_Press: (() => {
+    const [at, lean]: [V3, number] = [[0, 0.74, 0], 108]
+    const ankle: V3 = [0.12, 0.47, 0.52]
+    const [, y, z] = onBody(at, -lean, 0.165, 0.455, 0.012)
+    return {
+      view: [118, 26],
+      pose: (t) => ({
+        at, tilt: -lean, head: [4, 0], blades: [-4, mix(-14, -4, t)], foot: { at: ankle, knee: [0.1, 1, 0.4], toe: [0, -0.35, 1] },
+        hand: { at: arcV([0.4, y + 0.17, z + 0.18], [0.34, y + 0.4, z + 0.17], [0.2, y + 0.54, z + 0.14], t), elbow: [1, -0.9, 0.45], thumb: OVER },
+      }),
+      props: (_, g) => [...dumbbells(g, OVER), ...declineBench((up, front) => onBody(at, -lean, 0, up, front), -lean, ankle)],
+      glow: { chest: [0.55, 1], shoulders: [0.5, 0.35], triceps: [0.15, 0.95] }, zone: ['chest', 'lower'],
+    } satisfies Move
+  })(),
   Dumbbell_Bench_Press: benchPress(90, 0.2, (g) => dumbbells(g, OVER)),
   Dumbbell_Shrug: {
     view: [28, 6],
@@ -520,7 +549,7 @@ export const MOVES: Record<string, Move> = {
     props: (t) => legPress(0.38 * t, t),
     glow: { quadriceps: [1, 0.45], glutes: [0.9, 0.2] },
   },
-  Leverage_Incline_Chest_Press: machinePress(24, [0.36, 1.16, 0.06], [0.32, 1.27, 0.23], [0.2, 1.42, 0.31], [1, -0.7, 0.1], true, { chest: [0.55, 1], shoulders: [0.6, 0.6], triceps: [0.15, 0.95] }),
+  Leverage_Incline_Chest_Press: machinePress(24, [0.36, 1.16, 0.06], [0.32, 1.27, 0.23], [0.2, 1.42, 0.31], [1, -0.7, 0.1], true, { chest: [0.55, 1], shoulders: [0.6, 0.6], triceps: [0.15, 0.95] }, ['chest', 'upper']),
   Leverage_Iso_Row: machineRow(false),
   Leverage_Iso_Row_Wide: machineRow(true),
   Leverage_Shoulder_Press: machinePress(6, [0.3, 1.14, 0.1], [0.33, 1.38, 0.1], [0.22, 1.6, 0.05], [1, -0.7, 0.15], false, { shoulders: [0.5, 1], triceps: [0.15, 0.95] }),

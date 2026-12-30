@@ -25,10 +25,10 @@
 | Dambıl rafı | Diesel Fitness + Life Fitness | eğik dambıl press, dambıl curl | `Incline_Dumbbell_Press`, `Dumbbell_Bench_Press` | `dambil-rafi-diesel.jpg`, `dambil-rafi-lifefitness.jpg`, `dambil-rafi-kademeler.jpg` |
 | EZ bar rafı (sabit ağırlıklı) | — | biseps curl, skullcrusher | `EZ-Bar_Curl` | `ez-bar-rafi.jpg`, `2026-12-30-fixed-bar-rack.jpg` |
 | Ayarlanabilir bench (eğik/düz) | — | eğik dambıl press | — | `ayarlanabilir-bench.jpg`, `2026-12-30-adjustable-bench-dumbbells.jpg` |
-| Düz bench + olimpik bar (askılı) | — | bench press | — | `duz-bench-olimpik-bar.jpg`, `2026-12-30-flat-barbell-bench.jpg` |
-| **Eğik bench + olimpik bar** (askılı, sabit eğim) | — | eğik bar press — kütüphanede yok, istenirse eklenir | — | `2026-12-30-incline-barbell-bench.jpg`, `bench-bar-plaka.jpg` |
+| Düz bench + olimpik bar (askılı) | — | bench press: düz, dar, geniş tutuş | `Barbell_Bench_Press_-_Medium_Grip`, `Close-Grip_Barbell_Bench_Press`, `Wide-Grip_Barbell_Bench_Press` | `duz-bench-olimpik-bar.jpg`, `2026-12-30-flat-barbell-bench.jpg` |
+| **Eğik bench + olimpik bar** (askılı, sabit eğim) | — | eğimli bar press (üst göğüs) | `Barbell_Incline_Bench_Press_-_Medium_Grip` | `2026-12-30-incline-barbell-bench.jpg`, `bench-bar-plaka.jpg` |
 | Preacher bench (serbest bar / Z bar) | Paramount | preacher curl | `Machine_Preacher_Curls` | `paramount-bench.jpg`, `2026-12-30-preacher-tbar-ghd.jpg` |
-| Ters eğim (decline) / mekik benchi, ayak rulolu | — | programda yok | — | `2026-12-30-decline-ab-bench.jpg` |
+| Ters eğim (decline) / mekik benchi, ayak rulolu | — | ters eğimli dambıl press (alt göğüs) | `Decline_Dumbbell_Bench_Press` | `2026-12-30-decline-ab-bench.jpg` |
 | T-bar row (göğüs destekli) ve GHD sehpası | — | programda yok | — | `2026-12-30-preacher-tbar-ghd.jpg` |
 | **Smith makinesi** (destekli, zincirli/raylı bar) + düz bench | — | A günü düz göğüs (2 Eki, Dean: salonda tek göğüs makinesi var, o da eğik itiyor) | `Smith_Machine_Bench_Press` | `lifefitness-bench-bar.jpg` |
 
