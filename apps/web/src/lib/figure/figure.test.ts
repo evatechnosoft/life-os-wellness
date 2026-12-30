@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs'
+import { Vector3 } from 'three'
+import { describe, expect, it } from 'vitest'
+
+import catalog from '../../data/exercises.json'
+import { parseModel } from './model'
+import { MOVES } from './moves'
+import { flip, type Pose, solve, type V3 } from './pose'
+import { clockAt, repAt } from './rep'
+
+const file = readFileSync(new URL('../../assets/figure/figure.bin', import.meta.url))
+const model = parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer)
+const joints = model.head.joints
+const TIMES = [0, 0.25, 0.5, 0.75, 1]
+const gap = (a: V3, b: V3): number => new Vector3(...a).distanceTo(new Vector3(...b))
+
+describe('model', () => {
+  it('ucgenler ve kemik numaralari dosyanin icinde kalir', () => {
+    const { geometry, head } = model
+    expect(Math.max(...(geometry.index!.array as Uint16Array).slice(0, 60000))).toBeLessThan(head.verts)
+    expect(geometry.index!.count).toBe(head.tris * 3)
+    expect(geometry.attributes.skinIndex!.array.every((b) => b < head.bones.length)).toBe(true)
+  })
+
+  it('calisan ve yardimci her kas modelde var', () => {
+    const muscles = new Set(catalog.exercises.flatMap((e) => [...e.primary, ...e.secondary]))
+    expect([...muscles].filter((m) => !model.head.muscles.includes(m))).toEqual([])
+  })
+})
+
+describe('hareketler', () => {
+  it('katalogdaki her hareketin figuru var, fazlasi yok', () => {
+    expect(Object.keys(MOVES).sort()).toEqual(catalog.exercises.map((e) => e.id).sort())
+  })
+
+  it.each(Object.entries(MOVES))('%s: eller yerine yetisir, aletler sayidir, ayak yere batmaz', (_, move) => {
+    for (const t of TIMES) {
+      const pose = move.pose(t)
+      const { bones, grips } = solve(pose, joints)
+      for (const m of Object.values(bones)) expect(m.elements.every(Number.isFinite)).toBe(true)
+      // Goguse bagli ve yere dayanan elin yeri baska olcude verilir.
+      if (!pose.hand.onChest && pose.hand.wrist === undefined) expect(gap(grips.L, pose.hand.at)).toBeLessThan(0.06)
+      for (const side of ['L', 'R']) {
+        const ankle = new Vector3(...joints[`foot${side}`]!).applyMatrix4(bones[`foot${side}`]!)
+        expect(ankle.y).toBeGreaterThan(0.03)
+      }
+      expect(JSON.stringify(move.props?.(t, grips) ?? [])).not.toContain('null')
+    }
+  })
+
+  it('dongu basladigi durusta biter', () => {
+    for (const move of Object.values(MOVES).filter((m) => m.loop)) {
+      const [a, b] = [solve(move.pose(0), joints), solve(move.pose(1), joints)]
+      expect(gap(a.grips.L, b.grips.L)).toBeLessThan(1e-6)
+      expect(b.bones.footL!.elements[13]).toBeCloseTo(a.bones.footL!.elements[13]!, 6)
+    }
+  })
+
+  it('ayna: sol elin yaptigini sag el yapar', () => {
+    const pose: Pose = MOVES.Dead_Bug!.pose(1)
+    const [a, b] = [solve(pose, joints).grips, solve(flip(pose), joints).grips]
+    expect(gap(b.R, [-a.L[0], a.L[1], a.L[2]])).toBeLessThan(0.01)
+  })
+})
+
+describe('repAt', () => {
+  it('baslar, sona varir, geri doner', () => {
+    expect(repAt(0, {}).t).toBe(0)
+    expect(repAt(1.7, {}).t).toBe(1)
+    expect(repAt(4.3, {}).t).toBe(0)
+  })
+  it('kare kare atlamaz', () => {
+    for (let s = 0; s < 9; s += 1 / 60) expect(Math.abs(repAt(s + 1 / 60, {}).t - repAt(s, {}).t)).toBeLessThan(0.03)
+  })
+  it('elle birakilan yerden devam eder, yan degismez', () => {
+    for (const move of [{ alternate: true }, { loop: true }, { hold: true }]) for (const t of [0, 0.3, 0.5, 0.9]) {
+      const clock = 5
+      const next = repAt(clockAt(t, clock, move), move)
+      expect(next.t).toBeCloseTo(t, 6)
+      expect(next.mirrored).toBe(repAt(clock, move).mirrored)
+    }
+  })
+  it('alternate her tekrarda yan degistirir', () => {
+    expect([0, 4.6, 9.1].map((s) => repAt(s, { alternate: true }).mirrored)).toEqual([false, true, false])
+  })
+})

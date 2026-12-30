@@ -39,7 +39,7 @@ export default defineConfig({
       },
       // Ayni alan adinda sunucunun kendi sayfalari var; SW bunlari uygulama kabuguna
       // ceviriyordu (/plan/tabak eski uygulama menusunu acti).
-      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'], navigateFallbackDenylist: [/^\/(api|plan|ota|bundle)(\/|$)/] },
+      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2,bin}'], maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, navigateFallbackDenylist: [/^\/(api|plan|ota|bundle)(\/|$)/] },
       devOptions: { enabled: true },
     }),
   ],

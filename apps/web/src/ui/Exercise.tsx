@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
 import { alternatives, type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
 import { BACK } from '../lib/muscleFrame'
 import { exerciseHeat } from '../lib/muscleHeat'
 import { MuscleKey, SpinFigure } from './MuscleFigure'
+
+// 3D kitapligi yalniz hareket sayfasinda iner; inmezse fotograf kalir.
+const MovingFigure = lazy(() => import('./MovingFigure').catch(() => ({ default: ({ fallback }: { fallback: ReactNode }) => fallback })))
 
 /**
  * Gecis ve bekleme. Uzun gecis + kisa bekleme, iki karede bile akici okunuyor;
@@ -214,7 +217,9 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
       </header>
 
       <div className="mt-4 flex flex-col gap-3">
-        <Frames ex={ex} regions={regions} />
+        <Suspense fallback={<div className="aspect-[5/4]" />}>
+          <MovingFigure key={ex.id} ex={ex} fallback={<Frames ex={ex} regions={regions} />} />
+        </Suspense>
         <div className="figure-stage -mx-5 flex items-start gap-3 px-5">
           <SpinFigure key={ex.id} heat={heat} start={BEHIND.has(ex.primary[0]!) ? BACK : 0} label="Çalışan kaslar" className="h-64" />
           <div className="flex-1 space-y-2 pt-6">

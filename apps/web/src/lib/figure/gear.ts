@@ -13,6 +13,12 @@ export type Prop =
 const RAD = Math.PI / 180
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t
 export const mixV = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
+/** Uc duruslu yol: `middle`dan t = 0.5'te gecer, arada kirilmaz. */
+export const arcV = (a: V3, middle: V3, b: V3, t: number): V3 =>
+  [0, 1, 2].map((i) => {
+    const bend = 2 * middle[i]! - (a[i]! + b[i]!) / 2
+    return (1 - t) * (1 - t) * a[i]! + 2 * t * (1 - t) * bend + t * t * b[i]!
+  }) as V3
 /** Yandan bakista yon: 0 = one, 90 = yukari, 180 = arkaya. */
 export const dir = (degrees: number): V3 => [0, Math.sin(degrees * RAD), Math.cos(degrees * RAD)]
 export const polar = ([x, y, z]: V3, length: number, degrees: number): V3 => {

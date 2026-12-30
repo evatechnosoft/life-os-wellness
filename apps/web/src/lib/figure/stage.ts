@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 import { Figure, type Model } from './model'
+import type { Zoom } from '../figureZoom'
 import type { Prop, Tone } from './gear'
 import type { Move } from './moves'
 import { flip } from './pose'
@@ -13,12 +14,18 @@ import { flip } from './pose'
 const TONES: Record<Tone, { color: number; roughness: number; metalness: number }> = {
   pad: { color: 0x1b1d22, roughness: 0.5, metalness: 0 },
   grip: { color: 0x15171b, roughness: 0.85, metalness: 0 },
-  steel: { color: 0xb9bcbf, roughness: 0.42, metalness: 0.75 },
+  steel: { color: 0x8d9299, roughness: 0.4, metalness: 0.7 },
   iron: { color: 0x3a404c, roughness: 0.5, metalness: 0.6 },
   rope: { color: 0x4b5563, roughness: 0.9, metalness: 0 },
 }
 const UP = new Vector3(0, 1, 0)
 const FOV = 26
+/** Kamera zeminin biraz altindan tepeye kadar cikar. */
+const [LOWEST, HIGHEST] = [-12, 86]
+
+export interface Orbit { around: number; above: number }
+/** Eklem noktalari govdenin kalinligini saymaz (m). */
+const MARGIN = 0.1
 
 const paint = (tone: Tone): MeshStandardMaterial => new MeshStandardMaterial(TONES[tone])
 /** Duzlemde cizilen ped, kenari yuvarlatilmis; merkezi sifirda. */
@@ -43,6 +50,21 @@ function saddle(w: number, h: number, d: number): BufferGeometry {
   s.lineTo(x * 0.6, z).quadraticCurveTo(x, z, x, z * 0.5).bezierCurveTo(x, -z * 0.2, x * 0.5, -z * 0.3, x * 0.42, -z * 0.7)
   s.quadraticCurveTo(x * 0.36, -z, 0, -z).quadraticCurveTo(-x * 0.36, -z, -x * 0.42, -z * 0.7).bezierCurveTo(-x * 0.5, -z * 0.3, -x, -z * 0.2, -x, z * 0.5).quadraticCurveTo(-x, z, -x * 0.6, z)
   return pad(s, h).rotateX(-Math.PI / 2)
+}
+
+/** Kenari eriyen zemin; figur bosluk ortasinda durmaz. */
+function floor(): Mesh {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const p = c.getContext('2d')!
+  const fade = p.createRadialGradient(128, 128, 0, 128, 128, 128)
+  for (const [at, alpha] of [[0, 0.5], [0.45, 0.32], [1, 0]] as const) fade.addColorStop(at, `rgba(96,112,140,${alpha})`)
+  p.fillStyle = fade
+  p.fillRect(0, 0, 256, 256)
+  const mesh = new Mesh(new PlaneGeometry(3, 3), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }))
+  mesh.rotation.x = -Math.PI / 2
+  mesh.position.y = -0.005
+  return mesh
 }
 
 const STACK = 14
@@ -98,8 +120,8 @@ export class Stage {
   private readonly renderer: WebGLRenderer
   private readonly lights = new Group()
   private readonly props: Object3D[] = []
-  private readonly center = new Vector3()
-  private size = new Vector3()
+  /** Kadraja girmesi gereken noktalar. */
+  private readonly points: Vector3[] = []
 
   constructor(canvas: HTMLCanvasElement, model: Model, private readonly move: Move) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -116,24 +138,29 @@ export class Stage {
     }
     this.scene.add(this.lights)
     this.figure = new Figure(model)
-    this.scene.add(this.figure.mesh)
+    this.scene.add(this.figure.mesh, floor())
     this.frame()
   }
 
   /** Kadraj: iki uctaki durus da aletleriyle sigar. */
   private frame(): void {
-    const box = new Box3()
-    for (const t of [0, 0.5, 1]) {
-      this.figure.pose(this.move.pose(t))
-      for (const bone of this.figure.places()) box.expandByPoint(bone)
+    const props: Prop[] = []
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const pose = this.move.pose(t)
+      const grips = this.figure.pose(pose)
+      this.points.push(...this.figure.places())
+      props.push(...(this.move.props?.(t, grips) ?? []))
       if (this.move.alternate) {
-        this.figure.pose(flip(this.move.pose(t)))
-        for (const bone of this.figure.places()) box.expandByPoint(bone)
+        this.figure.pose(flip(pose))
+        this.points.push(...this.figure.places())
       }
     }
-    box.expandByScalar(0.07)
-    box.getCenter(this.center)
-    box.getSize(this.size)
+    // Aletin figure yakin kismi sigar; kule ve direk kenardan tasabilir.
+    const near = new Box3().setFromPoints(this.points).expandByScalar(0.16)
+    for (const p of props) {
+      if (p.kind === 'tower' || p.tone === 'rope') continue
+      for (const at of p.kind === 'rod' ? [p.from, p.to] : [p.at]) this.points.push(new Vector3(...at).clamp(near.min, near.max))
+    }
   }
 
   private place(props: Prop[]): void {
@@ -169,26 +196,31 @@ export class Stage {
     return mesh
   }
 
-  /** `turn`: parmakla eklenen aci (derece). `zoom` >= 1. */
-  render(t: number, mirrored: boolean, turn: number, zoom: number, width: number, height: number): void {
+  /** `orbit`: kameranin parmakla eklenen donusu ve yuksekligi (derece). */
+  render(t: number, mirrored: boolean, orbit: Orbit, zoom: Zoom, width: number, height: number): void {
     const pose = this.move.pose(t)
     const grips = this.figure.pose(mirrored ? flip(pose) : pose)
     if (this.move.props) this.place(this.move.props(t, grips))
-    const around = ((this.move.view[0] + turn) * Math.PI) / 180
-    const above = (this.move.view[1] * Math.PI) / 180
+    const around = ((this.move.view[0] + orbit.around) * Math.PI) / 180
+    const above = ((this.move.view[1] + orbit.above) * Math.PI) / 180
     const aspect = width / height
-    const wide = Math.abs(this.size.x * Math.cos(around)) + Math.abs(this.size.z * Math.sin(around))
-    const deep = Math.abs(this.size.x * Math.sin(around)) + Math.abs(this.size.z * Math.cos(around))
-    const tall = this.size.y * Math.cos(above) + deep * Math.sin(above)
+    const toCamera = new Vector3(Math.sin(around) * Math.cos(above), Math.sin(above), Math.cos(around) * Math.cos(above))
+    const right = new Vector3(Math.cos(around), 0, -Math.sin(around))
+    const upward = new Vector3().crossVectors(toCamera, right)
+    const span = (axis: Vector3): [middle: number, half: number] => {
+      const along = this.points.map((p) => p.dot(axis))
+      const [low, high] = [Math.min(...along), Math.max(...along)]
+      return [(low + high) / 2, (high - low) / 2 + MARGIN]
+    }
+    const [[x, wide], [y, tall], [z, deep]] = [span(right), span(upward), span(toCamera)]
     const half = Math.tan((FOV * Math.PI) / 360)
-    const far = Math.max(tall / 2 / half, wide / 2 / half / aspect) / zoom + deep / 2
+    const far = Math.max(tall / half, wide / half / aspect) + deep * 0.6
+    const center = right.multiplyScalar(x).addScaledVector(upward, y).addScaledVector(toCamera, z)
     this.camera.aspect = aspect
-    this.camera.position.set(
-      this.center.x + far * Math.sin(around) * Math.cos(above),
-      this.center.y + far * Math.sin(above),
-      this.center.z + far * Math.cos(around) * Math.cos(above),
-    )
-    this.camera.lookAt(this.center)
+    this.camera.position.copy(center).addScaledVector(toCamera, far)
+    this.camera.lookAt(center)
+    this.camera.zoom = zoom.scale
+    this.camera.setViewOffset(width, height, 0, -zoom.y, width, height)
     this.camera.updateProjectionMatrix()
     this.lights.rotation.y = around
     const ratio = Math.min(2, window.devicePixelRatio)
@@ -198,6 +230,12 @@ export class Stage {
       this.renderer.setSize(width, height, false)
     }
     this.renderer.render(this.scene, this.camera)
+  }
+
+  /** Sinirin otesinde biriken surukleme, geri donuste bos kalmasin. */
+  clamp({ around, above }: Orbit): Orbit {
+    const own = this.move.view[1]
+    return { around, above: Math.min(HIGHEST - own, Math.max(LOWEST - own, above)) }
   }
 
   dispose(): void {

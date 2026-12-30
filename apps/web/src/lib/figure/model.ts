@@ -85,7 +85,7 @@ export class Figure {
           float shade = vPaint.a * vPaint.a;
           float lit = smoothstep(0.0, 0.25, vTint.a);
           vec3 glow = vTint.rgb * (0.25 + 0.75 * vTint.a);
-          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 3.4, glow * 0.8, lit) * mix(0.3, 1.0, shade);`)
+          diffuseColor.rgb = mix(vPaint.rgb * vPaint.rgb * 1.9, glow * 0.8, lit) * mix(0.3, 1.0, shade);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(1.0 - vGloss * 0.95, 0.55, lit);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - lit);')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow * lit * 0.35 * shade;')

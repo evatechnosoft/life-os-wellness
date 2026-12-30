@@ -1,5 +1,5 @@
 import {
-  bar, benchFrame, both, box, cable, cableStation, chair, dir, dumbbells, ezBar, handles, handleV, inclineBench, latBar, latStation, legChair,
+  arcV, bar, benchFrame, both, box, cable, cableStation, chair, dir, dumbbells, ezBar, handles, handleV, inclineBench, latBar, latStation, legChair,
   mix, mixV, onBody, pipe, polar, type Prop, rod, roller, sideTower, tower,
 } from './gear'
 import { ANKLE, type Foot, type Grips, type Hand, type Pose, type V3 } from './pose'
@@ -63,7 +63,7 @@ const pulldown = (grip: number, thumb: V3, elbow: V3, low: V3): Move => ({
   view: [146, 10],
   pose: (t) => ({
     at: SIT, tilt: mix(-3, -14, t), head: [mix(-10, -2, t), 0], blades: [mix(8, -5, t), mix(0, -10, t)],
-    hand: { at: mixV([grip, 1.62, 0.1], low, t), elbow, thumb }, foot: SITTING,
+    hand: { at: arcV([grip, 1.62, 0.1], [grip + (grip > 0.3 ? 0.03 : 0.01), 1.42, 0.2], low, t), elbow, thumb }, foot: SITTING,
   }),
   props: (t, g) => {
     const [, y, z] = g.L
@@ -82,7 +82,7 @@ const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[]
     view: [58, 14],
     pose: (t) => ({
       at, tilt: -lean, head: [lean === 90 ? 6 : 14, 0], blades: [-4, mix(-14, -4, t)],
-      hand: { at: mixV([0.4, shoulder[1] + 0.2, shoulder[2] + (lean === 90 ? 0.1 : 0.16)], [narrowEnd, shoulder[1] + 0.56, shoulder[2] + (lean === 90 ? 0.02 : 0.08)], t), elbow: [1, -0.9, 0.45], thumb: OVER },
+      hand: { at: arcV([0.4, shoulder[1] + 0.2, shoulder[2] + (lean === 90 ? 0.1 : 0.16)], [mix(narrowEnd, 0.4, 0.72), shoulder[1] + 0.41, shoulder[2] + (lean === 90 ? 0.07 : 0.13)], [narrowEnd, shoulder[1] + 0.56, shoulder[2] + (lean === 90 ? 0.02 : 0.08)], t), elbow: [1, -0.9, 0.45], thumb: OVER },
       foot: flat(0.24, lean === 90 ? 0.34 : 0.42),
     }),
     props: (_, g) => [...tools(g), ...(lean === 90 ? benchFrame(0.45, -0.85, 0.14) : inclineBench(0.455, lean))],
@@ -91,11 +91,11 @@ const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[]
 }
 
 /** Oturarak makinede itis: kulplar `from`dan `to`ya gider; kollar `above` ise tepeden sarkar, degilse arkadan gelir. */
-const machinePress = (lean: number, from: V3, to: V3, elbow: V3, above: boolean, glow: Move['glow']): Move => ({
+const machinePress = (lean: number, from: V3, middle: V3, to: V3, elbow: V3, above: boolean, glow: Move['glow']): Move => ({
   view: [52, 10],
   pose: (t) => ({
     at: SIT, tilt: -lean, head: [lean, 0], blades: [0, mix(-12, 0, t)],
-    hand: { at: mixV(from, to, t), elbow, thumb: OVER }, foot: SITTING,
+    hand: { at: arcV(from, middle, to, t), elbow, thumb: OVER }, foot: SITTING,
   }),
   props: (t, g) => [
     ...handles(g, OVER), ...chair(SEAT, 0, lean), sideTower(t, -0.3),
@@ -203,6 +203,9 @@ const LEG_PRESS_SEAT: Prop[] = [
   ...pipe([[0, 0.3, -0.3], [0, 0.04, -0.3]], 0.034),
 ]
 
+/** Avuclar once kendine bakar, dambiller yana acilirken one doner. */
+const arnoldTurn = (t: number): number => (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t / 0.7))) * Math.PI
+
 export const MOVES: Record<string, Move> = {
   Ab_Crunch_Machine: {
     view: [66, 8],
@@ -242,14 +245,14 @@ export const MOVES: Record<string, Move> = {
     view: [32, 8],
     pose: (t) => {
       const [x, y, z] = seatedShoulder(8)
-      const turned = Math.min(1, t * 1.25) * Math.PI
+      const turned = arnoldTurn(t)
       return {
         at: SIT, tilt: -8, head: [6, 0], foot: SITTING,
-        hand: { at: mixV([x - 0.03, y - 0.02, z + 0.25], [x + 0.03, y + 0.56, z + 0.05], t), elbow: mixV([0.1, -1, 0.5], [1, -0.4, 0.2], Math.min(1, t * 1.5)), thumb: [Math.cos(turned), 0, -Math.sin(turned)] },
+        hand: { at: arcV([x - 0.05, y - 0.02, z + 0.25], [x + 0.21, y + 0.24, z + 0.09], [x + 0.03, y + 0.56, z + 0.05], t), elbow: arcV([0.1, -1, 0.5], [1, -0.7, 0.2], [1, -0.4, 0.1], t), thumb: [Math.cos(turned), 0, -Math.sin(turned)] },
       }
     },
     props: (t, g) => {
-      const turned = Math.min(1, t * 1.25) * Math.PI
+      const turned = arnoldTurn(t)
       return [...dumbbells(g, [Math.cos(turned), 0, -Math.sin(turned)]), ...inclineBench(SEAT, 8)]
     },
     glow: { triceps: [0.1, 0.9] },
@@ -287,7 +290,7 @@ export const MOVES: Record<string, Move> = {
     view: [24, 8],
     pose: (t) => ({
       at: [0, 0.91, 0], tilt: 14, head: [-6, 0], blades: [0, mix(-10, 8, t)],
-      hand: { at: mixV([0.66, 1.42, 0.22], [0.05, 1.0, 0.56], t), elbow: [1, 0.1, -0.5], thumb: mixV([0, 1, 0.6], [0, 0.6, 1], t) },
+      hand: { at: arcV([0.66, 1.42, 0.22], [0.5, 1.13, 0.46], [0.05, 1.0, 0.56], t), elbow: [1, 0.1, -0.5], thumb: mixV([0, 1, 0.6], [0, 0.6, 1], t) },
       foot: flat(0.12, 0.2), right: { foot: { ...flat(-0.12, -0.22), toe: [-0.2, 0, 1] } },
     }),
     props: (t, { L, R }) => [
@@ -326,11 +329,11 @@ export const MOVES: Record<string, Move> = {
     view: [72, 8],
     pose: (t) => ({
       at: [0, 0.5, -0.35], tilt: -48, head: [22, 0], hand: { at: [0.3, 0.4, -0.3], elbow: [0.6, 0, -1], thumb: FORWARD },
-      foot: { at: polar([0.12, 0.5, -0.31], 0.785, 18), knee: UP, toe: dir(mix(122, 58, t)), up: dir(mix(212, 148, t)), toes: mix(0, 20, t) },
+      foot: { at: polar([0.12, 0.5, -0.31], 0.785, 18), knee: UP, toe: dir(mix(122, 58, t)), up: dir(mix(212, 148, t)), toes: mix(0, 45, t) },
     }),
     props: (t) => {
       const ball = polar(polar([0, 0.5, -0.31], 0.785, 18), 0.115, mix(116, 52, t))
-      return [box(polar(ball, 0.05, 18), [0.6, 0.5, 0.04], 'iron', -18), ...LEG_PRESS_SEAT]
+      return [box(polar(polar(ball, 0.05, 18), 0.19, 108), [0.6, 0.46, 0.04], 'iron', -18), ...LEG_PRESS_SEAT]
     },
   },
   'Calf_Raises_-_With_Bands': calfRaise(0, 0,
@@ -382,7 +385,7 @@ export const MOVES: Record<string, Move> = {
     view: [56, 10],
     pose: (t) => ({
       at: [0, 0.92, 0], tilt: mix(2, -6, t), blades: [0, mix(8, -18, t)], foot: flat(0.13, 0.14), right: { foot: flat(-0.13, -0.16) },
-      hand: { at: mixV([0.06, 1.5, 0.56], [0.27, 1.56, 0.14], t), elbow: [1, 0.1, -0.35], thumb: mixV([0, 0.4, -1], [0, 0.5, -1], t) },
+      hand: { at: arcV([0.06, 1.5, 0.56], [0.17, 1.54, 0.36], [0.27, 1.56, 0.14], t), elbow: [1, 0.1, -0.35], thumb: mixV([0, 0.4, -1], [0, 0.5, -1], t) },
     }),
     props: (t, { L, R }) => {
       const knot: V3 = [0, 1.56, Math.max(L[2] + 0.1, 0.34)]
@@ -462,12 +465,12 @@ export const MOVES: Record<string, Move> = {
     ],
     glow: { quadriceps: [0.45, 1], glutes: [0.2, 0.9] },
   },
-  Leverage_Incline_Chest_Press: machinePress(24, [0.36, 1.16, 0.06], [0.2, 1.42, 0.31], [1, -0.7, 0.1], true, { chest: [0.55, 1], shoulders: [0.6, 0.6], triceps: [0.15, 0.95] }),
+  Leverage_Incline_Chest_Press: machinePress(24, [0.36, 1.16, 0.06], [0.32, 1.27, 0.23], [0.2, 1.42, 0.31], [1, -0.7, 0.1], true, { chest: [0.55, 1], shoulders: [0.6, 0.6], triceps: [0.15, 0.95] }),
   Leverage_Iso_Row: {
     view: [118, 12],
     pose: (t) => ({
       at: SIT, tilt: 4, blades: [0, mix(12, -18, t)], foot: SITTING,
-      hand: { at: mixV([0.2, 1.05, 0.58], [0.25, 0.95, 0.12], t), elbow: [0.4, -0.6, -1], thumb: UP },
+      hand: { at: arcV([0.2, 1.05, 0.58], [0.25, 0.98, 0.36], [0.25, 0.95, 0.12], t), elbow: [0.4, -0.6, -1], thumb: UP },
     }),
     props: (t, g) => [
       ...handles(g, UP), { kind: 'saddle', at: [0, SEAT - 0.035, 0.02], size: [0.38, 0.07, 0.42], tone: 'pad' },
@@ -480,7 +483,7 @@ export const MOVES: Record<string, Move> = {
       tower([-0.75, 0, 0.75], 90, t),
     ],
   },
-  Leverage_Shoulder_Press: machinePress(6, [0.3, 1.14, 0.1], [0.22, 1.6, 0.05], [1, -0.7, 0.15], false, { shoulders: [0.5, 1], triceps: [0.15, 0.95] }),
+  Leverage_Shoulder_Press: machinePress(6, [0.3, 1.14, 0.1], [0.33, 1.38, 0.1], [0.22, 1.6, 0.05], [1, -0.7, 0.15], false, { shoulders: [0.5, 1], triceps: [0.15, 0.95] }),
   Lying_Leg_Curls: {
     view: [70, 14],
     pose: (t) => ({
@@ -493,7 +496,7 @@ export const MOVES: Record<string, Move> = {
       return [...benchFrame(0.49, -0.44, 0.62), sideTower(t, -0.1), ...pipe([[-0.6, 0.12, -0.1], [0, 0.12, -0.1]], 0.03), ...roller(pad[1], pad[2]), ...handles({ L: [0.25, 0.4, 0.72], R: [-0.25, 0.4, 0.72] }, FORWARD), ...both((s) => pipe([[s * 0.25, 0.4, 0.64], [s * 0.1, 0.4, 0.55]], 0.014)), rod([0.24, 0.55, -0.48], [0.24, pad[1], pad[2]], 0.018, 'steel')]
     },
   },
-  Machine_Bench_Press: machinePress(4, [0.38, 1.0, 0.1], [0.22, 1.02, 0.56], [1, -0.35, -0.2], true, { chest: [0.55, 1], shoulders: [0.5, 0.45], triceps: [0.15, 0.95] }),
+  Machine_Bench_Press: machinePress(4, [0.38, 1.0, 0.1], [0.34, 1.01, 0.36], [0.22, 1.02, 0.56], [1, -0.35, -0.2], true, { chest: [0.55, 1], shoulders: [0.5, 0.45], triceps: [0.15, 0.95] }),
   // Salon no 7: sirt dayali, dirsekler yandaki pedlerde, kollar dirsekten doner.
   Machine_Bicep_Curl: {
     view: [56, 10],
@@ -519,7 +522,7 @@ export const MOVES: Record<string, Move> = {
     view: [60, 10],
     pose: (t) => ({
       at: SIT, tilt: -5, head: [6, 0], blades: [mix(6, -4, t), 0], foot: SITTING,
-      hand: { at: mixV([0.29, 0.8, 0.13], [0.29, 0.555, 0.08], t), elbow: [0.25, 0.1, -1], thumb: FORWARD },
+      hand: { at: arcV([0.29, 0.8, 0.13], [0.3, 0.68, 0.14], [0.29, 0.555, 0.08], t), elbow: [0.25, 0.1, -1], thumb: FORWARD },
     }),
     props: (t, g) => [
       ...chair(SEAT, 0, 5), sideTower(t, -0.3, '8'), ...handles(g, FORWARD), ...pipe([[-0.6, 0.12, -0.3], [0, 0.12, -0.3]], 0.03),
@@ -594,14 +597,14 @@ export const MOVES: Record<string, Move> = {
     view: [64, 8],
     pose: (t) => ({
       at: [0, mix(0.93, 0.89, t), mix(0, -0.26, t)], tilt: mix(0, 74, t), head: [mix(0, -26, t), 0],
-      hand: { at: mixV([0.25, 0.83, 0.13], [0.25, 0.46, 0.13], t), elbow: [0.4, 0, -1], thumb: OVER }, foot: FEET,
+      hand: { at: arcV([0.25, 0.83, 0.13], [0.25, 0.68, 0.12], [0.25, 0.46, 0.13], t), elbow: [0.4, 0, -1], thumb: OVER }, foot: FEET,
     }),
     props: (_, { L }) => bar(L[1], L[2], 0.7, 0.19),
   },
   Seated_Cable_Rows: {
     view: [112, 12],
     pose: (t) => ({
-      at: [0, 0.5, -0.05], tilt: mix(14, -4, t), blades: [0, mix(12, -20, t)], hand: { at: mixV([0.05, 0.86, 0.66], [0.06, 0.74, 0.17], t), elbow: [0.35, -0.5, -1], thumb: UP },
+      at: [0, 0.5, -0.05], tilt: mix(14, -4, t), blades: [0, mix(12, -20, t)], hand: { at: arcV([0.05, 0.86, 0.66], [0.06, 0.77, 0.43], [0.06, 0.74, 0.17], t), elbow: [0.35, -0.5, -1], thumb: UP },
       foot: { at: [0.13, 0.32, 0.66], knee: UP, toe: [0, 1, 0.25], up: [0, 0.25, -1] },
     }),
     props: (t, g) => [
@@ -656,9 +659,9 @@ export const MOVES: Record<string, Move> = {
   Standing_Cable_Wood_Chop: {
     view: [14, 10],
     pose: (t) => {
-      const p = mixV([-0.42, 1.6, 0.3], [0.4, 0.78, 0.36], t)
+      const p = arcV([-0.28, 1.56, 0.38], [0.0, 1.27, 0.5], [0.2, 0.92, 0.42], t)
       return {
-        at: [0, mix(0.92, 0.89, t), 0], turn: mix(-14, 16, t), spine: [mix(0, 10, t), 0, mix(-28, 34, t)], foot: flat(0.2, 0),
+        at: [0, mix(0.92, 0.89, t), 0], turn: mix(-14, 16, t), spine: [mix(0, 10, t), 0, mix(-28, 22, t)], foot: flat(0.2, 0),
         hand: { at: [p[0] + 0.03, p[1], p[2]], elbow: [0.6, -1, 0], thumb: [0, 0.5, -1] },
         right: { hand: { at: [p[0] - 0.03, p[1], p[2]], elbow: [-0.6, -1, 0], thumb: [0, 0.5, -1] } },
       }
