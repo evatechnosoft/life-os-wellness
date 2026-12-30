@@ -5,8 +5,8 @@ export type Tone = 'pad' | 'steel' | 'iron' | 'rope' | 'grip'
 export type Prop =
   | { kind: 'rod'; from: V3; to: V3; r: number; tone: Tone }
   | { kind: 'ball'; at: V3; r: number; tone: Tone }
-  /** `back` beli dar sirt pedi, `saddle` onu dar sele. */
-  | { kind: 'box' | 'back' | 'saddle'; at: V3; size: V3; tilt?: number; tone: Tone }
+  /** `back` beli dar sirt pedi, `saddle` onu dar sele, `plate` ustu kemerli ayak pedi. */
+  | { kind: 'box' | 'back' | 'saddle' | 'plate'; at: V3; size: V3; tilt?: number; tone: Tone }
   /** Agirlik kulesi: `turn` 0 one bakar, 90 figurun soluna; `lift` 0..1 kalkan agirlik; `label` salondaki numara. */
   | { kind: 'tower'; at: V3; turn: number; lift: number; label?: string }
 

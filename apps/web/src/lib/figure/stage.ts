@@ -52,6 +52,12 @@ function saddle(w: number, h: number, d: number): BufferGeometry {
   return pad(s, h).rotateX(-Math.PI / 2)
 }
 
+/** Leg press'in ustu kemerli ayak pedi. */
+function footPlate(w: number, h: number, d: number): BufferGeometry {
+  const [x, y] = [w / 2, h / 2]
+  return pad(new Shape().moveTo(-x, -y).lineTo(x, -y).lineTo(x, y * 0.5).quadraticCurveTo(x * 0.6, y, 0, y).quadraticCurveTo(-x * 0.6, y, -x, y * 0.5).lineTo(-x, -y), d)
+}
+
 /** Kenari eriyen zemin; figur bosluk ortasinda durmaz. */
 function floor(): Mesh {
   const c = document.createElement('canvas')
@@ -189,6 +195,7 @@ export class Stage {
         : p.kind === 'ball' ? new SphereGeometry(1, 20, 12)
           : p.kind === 'back' ? backPad(...p.size)
             : p.kind === 'saddle' ? saddle(...p.size)
+            : p.kind === 'plate' ? footPlate(...p.size)
               : new RoundedBoxGeometry(...p.size, 3, Math.min(...p.size) * (p.tone === 'pad' ? 0.42 : 0.2)),
       paint(p.tone),
     )

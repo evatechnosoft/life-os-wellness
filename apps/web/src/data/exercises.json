@@ -385,11 +385,11 @@
       ],
       "secondary_tr": [],
       "instructions": [
-        "Leg press makinesine otur, ayak parmak uçlarını platformun alt kenarına omuz genişliğinde koy.",
-        "Platformu bacaklar düzleşene kadar it, güvenlik kollarını aç; dizleri kilitleme.",
-        "Nefes vererek ayak bileklerinden iterek platformu olabildiğince yukarı bas.",
-        "Nefes alarak topuklarını yavaşça geri indir, baldırda gerilme hisset.",
-        "Set bitince güvenlik kollarını geri kapat."
+        "Leg press makinesine otur, bacakların neredeyse düz olana kadar it; dizleri kilitleme.",
+        "Ayaklarını dikkatle aşağı al: yalnız parmak kökleri pedin alt kenarında, topuklar boşta.",
+        "Nefes vererek ayak bileklerinden it, koltuk biraz geriye kayar.",
+        "Nefes alarak topuklarını yavaşça geri bırak, baldırda gerilme hisset.",
+        "Set bitince ayaklarını pedin ortasına al, dizlerini bükerek ağırlığı yerine bırak."
       ],
       "focus": [],
       "load": [
@@ -1168,11 +1168,11 @@
         "arka bacak"
       ],
       "instructions": [
-        "Makineye otur, ayaklarını platformda omuz genişliğinde koy; sırt ve kalça minderde.",
-        "Platformu itip güvenlik kollarını aç; dizleri kilitleme.",
-        "Nefes alarak platformu yavaşça indir; kalçan minderden kalkmadan dur.",
-        "Nefes vererek topuklardan iterek başlangıca dön.",
-        "Set bitince güvenlik kollarını geri kapat."
+        "Ağırlığı seç, koltuğa otur; ayaklarını sabit pede omuz genişliğinde koy, sırt ve kalça minderde.",
+        "Yan tutamakları tut; nefes vererek topuklardan it, koltuk rayda geriye kayar.",
+        "Bacaklar düzleşmeden hemen önce dur, dizleri kilitleme.",
+        "Nefes alarak yavaşça geri gel; kalçan minderden kalkmadan dur.",
+        "Set bitince ağırlık yerine oturana kadar gel, sonra kalk."
       ],
       "focus": [],
       "load": [
