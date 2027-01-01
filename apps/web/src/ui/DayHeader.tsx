@@ -11,9 +11,11 @@ import { useGoals } from '../lib/settings'
 import { groupsFor, useSplit, useSplitNotes } from '../lib/split'
 import { DAY_TYPE_LABEL, useDayPlan, useWorkoutPlan } from '../lib/workoutPlan'
 import { GraffitiTag } from './GraffitiTag'
+import { MoveList } from './MoveList'
 import { MuscleCorners } from './MuscleCorners'
 import { MuscleFigure } from './MuscleFigure'
 import { MusclePopup } from './MusclePopup'
+import { Sheet } from './Sheet'
 
 /** Ilk ekrani doldurur. */
 const FIGURE = 'h-[74svh] max-h-[860px] min-h-[420px]'
@@ -60,6 +62,8 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   const show = (muscle: string | null, x: number): void =>
     // Liste acikken bosluga dokunmak kapatir.
     setTap((now) => (muscle === null && now !== null ? null : { muscle, side: x < window.innerWidth / 2 ? 'right' : 'left' }))
+  /** Figur yakinken yaninda karta yer yok: acik kart kapanir, dokunulan kasin listesi alttan gelir. */
+  const [near, setNear] = useState(false)
   /** Acik liste figurun dis hattini buradan alir; her karede yeniden cizim gerekmez. */
   const follow = useRef<(outline: Outline) => void>(() => {})
   const goals = useGoals()
@@ -101,6 +105,9 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   const progress =
     total === 0 ? (doneSets > 0 ? `${doneSets} set yapıldı` : '') : done === 0 ? `${total} set` : done < total ? `${total - done} set kaldı` : 'tamamlandı'
 
+  const list = tap && muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)
+  const listTitle = tap?.muscle ? muscleTitle(tap.muscle) : 'Hepsi'
+
   return (
     <div className="space-y-3">
       <section className="hero glass-card px-4 pb-3 pt-3">
@@ -121,7 +128,8 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
               note={showDay ? undefined : 'Son 7 gün'}
               className={FIGURE}
               onTap={show}
-              onOutline={tap ? (o) => follow.current(o) : undefined}
+              onOutline={tap && !near ? (o) => follow.current(o) : undefined}
+              onNear={(now) => { setNear(now); setTap(null) }}
             />
           </Suspense>
           <MuscleCorners
@@ -131,11 +139,11 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
             className={FIGURE}
             onPick={show}
           />
-          {tap && (
+          {list && !near && (
             <div className={`pointer-events-none absolute inset-x-3 top-0 z-10 ${FIGURE}`}>
               <MusclePopup
-                title={tap.muscle ? muscleTitle(tap.muscle) : 'Hepsi'}
-                list={muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)}
+                title={listTitle}
+                list={list}
                 side={tap.side}
                 follow={follow}
                 onPick={onExercise}
@@ -143,6 +151,9 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
               />
             </div>
           )}
+          <Sheet open={list !== null && near} onClose={() => setTap(null)} title={`${listTitle} · ${list?.when ?? ''}`}>
+            {list && <MoveList items={list.items} onPick={onExercise} />}
+          </Sheet>
         </div>
 
         <div className="relative mt-4 grid grid-cols-3 gap-x-4 gap-y-3">
