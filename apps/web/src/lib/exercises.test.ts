@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest'
 
-import { alternatives, applyCatalog, byEquipment, byMuscle, EXERCISES, find, regionsFor, roleOf, search, variants } from './exercises'
+import { alternatives, applyCatalog, byEquipment, byMuscle, EXERCISES, find, regionsFor, roleOf, search, shortName, variants } from './exercises'
 
 describe('kutuphane', () => {
   test('her hareketin Turkce adi ve iki karesi var', () => {
@@ -193,4 +193,12 @@ describe('variants', () => {
   test('exercises marked avoid are never suggested', () => {
     expect(alternatives('Seated_Leg_Curl').map((e) => e.id)).not.toContain('Romanian_Deadlift')
   })
+})
+
+test('kisa ad parantezi atar, ayni adlilari farkiyla ayirir', () => {
+  const short = (id: string) => shortName(find(id)!)
+  expect(short('Leverage_Iso_Row_Wide')).toEqual({ name: 'Makine row', variant: 'dıştan tutuş' })
+  expect(short('Leg_Extensions')).toEqual({ name: 'Leg extension', variant: '' })
+  const all = EXERCISES.map((e) => Object.values(shortName(e)).join(' · '))
+  expect(new Set(all).size).toBe(all.length)
 })

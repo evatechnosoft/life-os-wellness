@@ -115,6 +115,15 @@ export function find(id: string): Exercise | null {
   return EXERCISES.find((e) => e.id === id) ?? null
 }
 
+const stem = (name: string): string => name.replace(/\s*\(.*\)$/, '')
+
+/** Dar listeler icin ad: parantez atilir; ayni adli baska hareket varsa farki `variant` soyler. */
+export function shortName({ id, name }: Exercise): { name: string; variant: string } {
+  const short = stem(name)
+  const shared = EXERCISES.some((e) => e.id !== id && stem(e.name) === short)
+  return { name: short, variant: shared ? name.slice(short.length).trim().slice(1, -1) : '' }
+}
+
 export function byEquipment(equipment: string): Exercise[] {
   return EXERCISES.filter((e) => e.equipment === equipment)
 }

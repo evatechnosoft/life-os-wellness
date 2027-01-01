@@ -34,14 +34,14 @@ export function MuscleCorners({ heat, left, right, className, onPick }: {
         return (
           <div key={side} data-corner className="pointer-events-auto relative">
             {open === side && (
-              <div className={`absolute bottom-full mb-2 max-h-[52svh] w-44 overflow-y-auto glass-list p-1.5 ${side === 'left' ? 'left-0' : 'right-0'}`}>
+              <div className={`absolute bottom-full mb-2 max-h-[52svh] w-max overflow-y-auto glass-list p-1.5 ${side === 'left' ? 'left-0' : 'right-0'}`}>
                 {groups.map((g) => (
                   <section key={g.tone} aria-label={g.label}>
                     {groups.length > 1 && <p className="px-2 pt-1 text-xs text-ink-dim">{g.label}</p>}
                     <ul>
                       {g.muscles.map((m) => (
                         <li key={m}>
-                          <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-field px-2 text-left text-sm active:bg-glass-strong"
+                          <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-field px-2 pr-3 text-left text-sm active:bg-glass-strong"
                             onClick={(e) => { const at = e.currentTarget.getBoundingClientRect(); close(); onPick(m, at.x + at.width / 2) }}>
                             <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[g.tone]}`} />
                             {muscleTitle(m)}
