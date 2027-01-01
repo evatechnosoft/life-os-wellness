@@ -36,7 +36,7 @@ export function MusclePopup({ title, list, side, onPick, onClose }: {
       ref={ref}
       role="dialog"
       aria-label={title}
-      className={`pointer-events-auto absolute bottom-13 max-h-[46%] w-[min(58%,260px)] overflow-y-auto glass-list p-1.5 text-ink ${side === 'left' ? 'left-0' : 'right-0'}`}
+      className={`pointer-events-auto absolute bottom-13 max-h-[46%] w-42 overflow-y-auto glass-list p-1.5 text-ink ${side === 'left' ? 'left-0' : 'right-0'}`}
     >
       <div className="flex items-center justify-between gap-2 pl-2">
         <p className="min-w-0">
