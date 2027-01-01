@@ -36,12 +36,12 @@ export function MusclePopup({ title, list, side, onPick, onClose }: {
       ref={ref}
       role="dialog"
       aria-label={title}
-      className={`pointer-events-auto absolute bottom-13 max-h-[46%] w-[min(58%,260px)] overflow-y-auto rounded-field border border-edge bg-solid p-1.5 text-ink shadow-[0_18px_50px_rgba(0,0,0,0.6)] ${side === 'left' ? 'left-0' : 'right-0'}`}
+      className={`pointer-events-auto absolute bottom-13 max-h-[46%] w-[min(58%,260px)] overflow-y-auto glass-list p-1.5 text-ink ${side === 'left' ? 'left-0' : 'right-0'}`}
     >
       <div className="flex items-center justify-between gap-2 pl-2">
         <p className="min-w-0">
           <span className="block text-sm font-semibold">{title}</span>
-          <span className="block text-[12px] text-ink-dim">{list.when}</span>
+          <span className="block text-xs text-ink-dim">{list.when}</span>
         </p>
         <button type="button" aria-label="Listeyi kapat" onClick={onClose} className="grid size-11 shrink-0 place-items-center text-ink-dim">
           <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>

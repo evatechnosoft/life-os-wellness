@@ -72,7 +72,7 @@ export function Plan() {
   return (
     <section className="flex flex-col gap-3 pt-2">
       <header>
-        <h2 className="text-xl font-semibold">Hafta</h2>
+        <h2 className="text-lg font-semibold">Hafta</h2>
         <p className="text-sm text-ink-dim">Her güne bir tip. Sohbet de aynı planı görür.</p>
       </header>
 

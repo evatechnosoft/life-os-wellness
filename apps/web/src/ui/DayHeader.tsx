@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useState } from 'react'
 
-import { lastDates, toLocalDate } from '../lib/date'
+import { lastDates } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
 import { hasTraining, type Heat, muscleHeat, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
@@ -35,9 +35,9 @@ function Stat({ label, value, hint, hintTone = 'text-ink-faint', pct }: {
 }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] text-ink-dim">{label}</div>
-      <div className="truncate text-[17px] font-semibold leading-tight tabular-nums">{value}</div>
-      {hint && <div className={`truncate text-[11px] tabular-nums ${hintTone}`}>{hint}</div>}
+      <div className="text-xs text-ink-dim">{label}</div>
+      <div className="truncate text-lg font-semibold leading-tight tabular-nums">{value}</div>
+      {hint && <div className={`truncate text-xs tabular-nums ${hintTone}`}>{hint}</div>}
       {pct != null && (
         <div className="mt-1 h-1 overflow-hidden rounded-full bg-glass-strong">
           <div className="h-full rounded-full bg-a1" style={{ width: `${Math.min(100, pct)}%` }} />
@@ -101,17 +101,15 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   return (
     <div className="space-y-3">
       <section className="hero glass-card px-4 pb-3 pt-3">
-        <GraffitiTag word={TAG[trained ? 'lift' : (plan?.day_type ?? 'rest')]} />
+        {/* Ekranin en baskin yazisi gunun isi; gun adi zaten ustteki tarihte. */}
         <div className="relative flex items-baseline justify-between gap-3">
-          <h2 className="min-w-0 truncate text-[15px] font-semibold">
-            <span className="text-ink-dim">{date === toLocalDate() ? 'Bugün' : 'Seçili gün'} · </span>
-            {title}
-          </h2>
-          <span className={`shrink-0 text-[13px] tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
+          <h2 className="day-job line-clamp-2 min-w-0 text-2xl font-semibold">{title}</h2>
+          <span className={`shrink-0 text-sm tabular-nums ${total > 0 && done >= total ? 'text-a1' : 'text-ink-dim'}`}>{progress}</span>
         </div>
 
         {/* Figur ekrani doldurur; sayilar asagi inince gelir. */}
         <div className="relative -mx-4 mt-2">
+          <GraffitiTag word={TAG[trained ? 'lift' : (plan?.day_type ?? 'rest')]} />
           <Suspense fallback={<Still heat={heat} />}>
             <BodyFigure
               heat={heat}
@@ -158,7 +156,7 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
         </div>
       </section>
 
-      {note && <p className="glass-card px-4 py-2 text-[12px] text-ink-dim">{note}</p>}
+      {note && <p className="glass-card px-4 py-2 text-xs text-ink-dim">{note}</p>}
     </div>
   )
 }

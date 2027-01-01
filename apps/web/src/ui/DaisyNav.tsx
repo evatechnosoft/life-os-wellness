@@ -82,7 +82,7 @@ export function DaisyNav({ petals }: { petals: Petal[] }) {
                       <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                         <path d={p.d} />
                       </svg>
-                      <span className="mt-0.5 text-[10px] leading-none font-medium">{p.label}</span>
+                      <span className="mt-0.5 text-xs leading-none font-medium">{p.label}</span>
                     </button>
                   </li>
                 )

@@ -56,7 +56,7 @@ export function NumberField({ label, unit, value, step = 1, range, onCommit }: N
           onValue={setDraft}
           onBlur={commit}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          className="w-20 rounded-field bg-glass-inset px-3 py-2 text-right text-base tabular-nums text-ink outline-none focus:ring-2 focus:ring-a1"
+          className="w-20 rounded-field bg-glass-inset px-3 py-2 text-right text-lg tabular-nums text-ink outline-none focus:ring-2 focus:ring-a1"
         />
         {unit && <span className="text-xs text-ink-faint">{unit}</span>}
       </span>
@@ -77,7 +77,7 @@ interface CardProps {
   children: React.ReactNode
 }
 
-const HEAD = 'text-[11px] font-medium uppercase tracking-wide text-ink-faint'
+const HEAD = 'text-xs font-medium uppercase tracking-wide text-ink-faint'
 
 /**
  * Cam kart. `collapsible` verilirse native <details> ile katlanir - Radix ya da

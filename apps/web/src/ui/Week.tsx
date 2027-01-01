@@ -99,10 +99,10 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
             return (
               <button type="button" key={d} aria-label={`${shortDate(d)} gününü aç`} onClick={() => onPickDay?.(d)}
                 className="flex flex-col items-center gap-1">
-                <span className="text-[11px] text-ink-dim">{abbr}</span>
+                <span className="text-xs text-ink-dim">{abbr}</span>
                 <MuscleFigure heat={heat} frame={0} className={figure} />
                 <MuscleFigure heat={heat} frame={BACK} className={figure} />
-                <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[11px] tabular-nums ${fill}`}>
+                <span className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-xs tabular-nums ${fill}`}>
                   {dom}
                 </span>
               </button>
@@ -113,7 +113,7 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
           <MuscleKey tone="work" label="Çalışan" />
           <MuscleKey tone="assist" label="Etkilenen" />
         </div>
-        <p className="mt-2 px-2 text-[12px] text-ink-dim">
+        <p className="mt-2 px-2 text-xs text-ink-dim">
           {!anyLift
             ? 'Son 7 günde salon kaydı yok.'
             : missed.length === 0
@@ -123,11 +123,11 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
       </section>
 
       <section className="glass-card mt-3 p-3">
-        <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">7 gün hareketli ortalama · kg</h2>
+        <h2 className="text-xs uppercase tracking-wide text-ink-faint">7 gün hareketli ortalama · kg</h2>
         <div className="mt-1 flex items-baseline gap-2">
           <span className="text-lg font-bold tabular-nums">{avg == null ? '—' : nf1.format(avg)}</span>
           {delta != null && (
-            <span className={`text-[11px] tabular-nums ${delta <= 0 ? 'text-a1' : 'text-a3'}`}>
+            <span className={`text-xs tabular-nums ${delta <= 0 ? 'text-a1' : 'text-a3'}`}>
               {delta > 0 ? '+' : ''}{nf1.format(delta)} kg
             </span>
           )}
@@ -136,16 +136,16 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
       </section>
 
       <section className="glass-card mt-2 p-3">
-        <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">Kalori · son 7 gün ortalaması</h2>
+        <h2 className="text-xs uppercase tracking-wide text-ink-faint">Kalori · son 7 gün ortalaması</h2>
         <div className="mt-1 flex items-baseline gap-2">
           <span className={`text-lg font-bold tabular-nums ${kcalOver ? 'text-a3' : ''}`}>
             {kcalAvg == null ? '—' : kcalAvg.toLocaleString('tr-TR')}
           </span>
-          {kcalAvg != null && <span className="text-[11px] text-ink-faint">{kcalDays(kcalMeals).length}/7 gün öğün yazıldı</span>}
-          {kcalMax != null && <span className="ml-auto text-[11px] text-ink-faint">sınır {kcalMax.toLocaleString('tr-TR')}</span>}
+          {kcalAvg != null && <span className="text-xs text-ink-faint">{kcalDays(kcalMeals).length}/7 gün öğün yazıldı</span>}
+          {kcalMax != null && <span className="ml-auto text-xs text-ink-faint">sınır {kcalMax.toLocaleString('tr-TR')}</span>}
         </div>
         {kcalOver && (
-          <p className="mt-1 text-[11px] text-a3">
+          <p className="mt-1 text-xs text-a3">
             Haftalık ortalama sınırın {(kcalAvg - kcalMax).toLocaleString('tr-TR')} kcal üstünde.
           </p>
         )}
@@ -153,10 +153,10 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
 
       {sleep && (
         <section className="glass-card mt-2 p-3">
-          <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">Uyku · son 7 gece</h2>
+          <h2 className="text-xs uppercase tracking-wide text-ink-faint">Uyku · son 7 gece</h2>
           <div className="mt-1 flex items-baseline gap-2">
             <span className={`text-lg font-bold tabular-nums ${sleep.avgHours < 6.5 ? 'text-a3' : ''}`}>{nf1.format(sleep.avgHours)} sa</span>
-            <span className={`text-[11px] tabular-nums ${sleep.shortNights > 0 ? 'text-a3' : 'text-ink-faint'}`}>
+            <span className={`text-xs tabular-nums ${sleep.shortNights > 0 ? 'text-a3' : 'text-ink-faint'}`}>
               {sleep.shortNights}/{sleep.nights} gece 6 saatin altında
             </span>
           </div>
@@ -165,16 +165,16 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
 
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div className="glass-card p-3">
-          <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">Protein uyumu</h2>
+          <h2 className="text-xs uppercase tracking-wide text-ink-faint">Protein uyumu</h2>
           <div className="text-lg font-bold tabular-nums">%{adherencePct(logs, dates, goals.protein_g)}</div>
-          <p className="text-[11px] text-ink-faint">
+          <p className="text-xs text-ink-faint">
             {hitDays}/{dates.length} gün hedefte
           </p>
         </div>
         <div className="glass-card p-3">
-          <h2 className="text-[10px] uppercase tracking-wide text-ink-faint">Seri</h2>
+          <h2 className="text-xs uppercase tracking-wide text-ink-faint">Seri</h2>
           <div className="text-lg font-bold tabular-nums">{streak(logged, trendDates)} gün</div>
-          <p className="text-[11px] text-ink-faint">arka arkaya kayıt</p>
+          <p className="text-xs text-ink-faint">arka arkaya kayıt</p>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ export function Week({ onPickDay }: { onPickDay?: (date: string) => void } = {})
           ].filter((p): p is string => p != null)
           return (
             <button type="button" key={d} onClick={() => onPickDay?.(d)}
-              className="flex min-h-9 w-full justify-between px-3 py-1.5 text-left text-[11px] active:bg-glass">
+              className="flex min-h-9 w-full justify-between px-3 py-1.5 text-left text-xs active:bg-glass">
               <span className={d === today ? 'text-a1' : 'text-ink-dim'}>
                 {abbr} {dom}
               </span>

@@ -165,7 +165,7 @@ export function Eva({ compact = false }: { compact?: boolean }) {
           ) : (
             <div key={m.id} className="pl-10 text-right">
               <p className="whitespace-pre-wrap select-text text-sm text-ink-dim">{m.text}</p>
-              <span className="text-[10px] text-ink-faint">
+              <span className="text-xs text-ink-faint">
                 {m.at}
                 {m.via === 'voice' ? ' · sesli' : m.via === 'photo' ? ' · fotoğraf' : ''}
               </span>

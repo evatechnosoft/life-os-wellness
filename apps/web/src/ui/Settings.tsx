@@ -315,13 +315,13 @@ function SplitEditor() {
     <div className="grid grid-cols-[2.5rem_repeat(6,1fr)] items-center justify-items-center">
       <span />
       {MUSCLES.map((muscle) => (
-        <span key={muscle} className="text-[9px] text-ink-faint">
+        <span key={muscle} className="text-xs text-ink-faint">
           {MUSCLE_ABBR[muscle]}
         </span>
       ))}
       {order.map((weekday) => (
         <Fragment key={weekday}>
-          <span className="justify-self-start text-[11px] text-ink-faint">{DAY_ABBR[weekday]}</span>
+          <span className="justify-self-start text-xs text-ink-faint">{DAY_ABBR[weekday]}</span>
           {MUSCLES.map((muscle) => {
             const on = (split[weekday] ?? []).includes(muscle)
             return (
@@ -365,7 +365,7 @@ function SplitNoteEditor() {
               setWeekday(d)
               setDraft(null)
             }}
-            className={`flex-1 rounded-[8px] py-1 text-[11px] ${d === weekday ? 'bg-a1/90 text-solid' : 'bg-glass-inset'}`}
+            className={`flex-1 rounded-[8px] py-1 text-xs ${d === weekday ? 'bg-a1/90 text-solid' : 'bg-glass-inset'}`}
           >
             {DAY_ABBR[d]}
           </button>
@@ -380,7 +380,7 @@ function SplitNoteEditor() {
           if (draft !== null) void saveSplitNote(weekday, draft)
           setDraft(null)
         }}
-        className="w-full rounded-[8px] bg-glass-inset px-3 py-2 text-[13px]"
+        className="w-full rounded-[8px] bg-glass-inset px-3 py-2 text-sm"
         placeholder="Bu güne özel not"
       />
     </div>
@@ -680,7 +680,7 @@ export function Settings() {
 
       <DangerZone />
 
-      <p className="px-4 pb-4 pt-2 text-[11px] text-ink-faint">
+      <p className="px-4 pb-4 pt-2 text-xs text-ink-faint">
         Kas figürü: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Kaynakları BodyParts3D, © The Database Center for
         Life Science, CC BY 4.0 ve Z-Anatomy, Gauthier Kervyn, CC BY-SA 4.0. Gruplanıp yeniden işlendi.
       </p>
