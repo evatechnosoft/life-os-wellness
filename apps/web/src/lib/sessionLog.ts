@@ -65,7 +65,7 @@ export function prefill(
         exercise_id: ex.id,
         set_no: i + 1,
         weight_kg: ref?.weight_kg ?? null,
-        reps: ref?.reps ?? null,
+        reps: ref?.reps ?? ex.reps ?? null,
         done_at: null,
       }
     })]
@@ -90,6 +90,15 @@ export function swapRows(
     ...prefill([entry], workouts, date, newId),
     ...rows.slice(last + 1),
   ]
+}
+
+/** Yazilan agirlik hareketin sonraki bos setlerine de gecer. */
+export function typeWeight(rows: LogRow[], at: number, kg: number | null): LogRow[] {
+  const row = rows[at]!
+  return rows.map((r, i) => {
+    const empty = i > at && r.exercise_id === row.exercise_id && !row.warmup && !r.warmup && r.done_at === null && r.weight_kg === null
+    return i === at || empty ? { ...r, weight_kg: kg } : r
+  })
 }
 
 export function bump(row: LogRow, field: 'weight_kg' | 'reps', dir: 1 | -1): LogRow {

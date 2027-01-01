@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 
+import { STORE } from './edition'
+
 export interface DailyLog {
   date: string
   weight_kg?: number | null
@@ -160,7 +162,7 @@ export interface Settings {
 }
 
 // IndexedDB is the source of truth while offline: every write lands here first.
-export const db = new Dexie('wellness') as Dexie & {
+export const db = new Dexie(STORE ? 'wellness-store' : 'wellness') as Dexie & {
   daily_log: EntityTable<DailyLog, 'date'>
   workout: EntityTable<Workout, 'id'>
   retro: EntityTable<Retro, 'date'>

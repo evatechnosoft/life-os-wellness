@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Workout } from './db'
-import { buildWorkout, bump, fromServer, musclesFor, prefill, swapRows, type LogRow } from './sessionLog'
+import { buildWorkout, bump, fromServer, musclesFor, prefill, swapRows, type LogRow, typeWeight } from './sessionLog'
 
 let n = 0
 const id = () => `id-${++n}`
@@ -163,4 +163,14 @@ it('swapRows keeps the ticked set and puts the new exercise in the same place', 
   expect(rows.map((r) => `${r.id}:${r.exercise_id}`)).toEqual(['a:x', 'new0:y', 'c:z'])
   const ramp: LogRow = { ...row('w', 'x', true), warmup: true }
   expect(swapRows([ramp, row('b', 'x', false)], 'x', { id: 'y', sets: 1 }, [], '2026-12-30', () => 'new').map((r) => r.id)).toEqual(['new'])
+})
+
+it('a typed weight also fills the next empty sets of that move, never a done or filled one', () => {
+  const row = (id: string, weight_kg: number | null, done_at: string | null = null, exercise_id = 'Leg_Press'): LogRow => ({ id, exercise_id, set_no: 1, weight_kg, reps: 12, done_at })
+  const rows = [row('a', null, 'x'), row('b', null), row('c', null), row('d', 30), row('e', null, null, 'Butterfly')]
+  expect(typeWeight(rows, 1, 50).map((r) => r.weight_kg)).toEqual([null, 50, 50, 30, null])
+})
+
+it('a first session starts from the plan reps', () => {
+  expect(prefill([{ id: 'Leg_Press', sets: 1, reps: 12 }], [], '2027-01-04', () => 'id')[0]).toMatchObject({ weight_kg: null, reps: 12 })
 })

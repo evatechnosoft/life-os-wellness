@@ -16,7 +16,7 @@ import {
   type SlotGap,
   type WeightTrend,
 } from './nutrition'
-import { askCloud, CLOUD_NOTE } from './cloudAi'
+import { askCloud, CLOUD_NOTE } from './cloudChat'
 import { askLocal, LOCAL_NOTE, localModelReady } from './localLlm'
 import { OFFLINE_NOTE, offlineReply } from './offline'
 import { productLines } from './products'

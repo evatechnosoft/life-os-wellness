@@ -3,13 +3,13 @@ import { useState } from 'react'
 
 import { db, type Workout } from '../lib/db'
 import { alternatives, find, variants } from '../lib/exercises'
-import { numText } from '../lib/num'
+import { numText, parseNum } from '../lib/num'
 import { swapRest } from '../lib/planEdit'
-import { buildWorkout, bump, fromServer, prefill, swapRows, type LogRow } from '../lib/sessionLog'
+import { buildWorkout, bump, fromServer, prefill, swapRows, type LogRow, typeWeight } from '../lib/sessionLog'
 import { upsertWorkout } from '../lib/store'
 import { saveDayExercises, useDayPlan } from '../lib/workoutPlan'
 import { Exercise } from './Exercise'
-import { Card } from './Field'
+import { Card, NumInput } from './Field'
 import { Sheet } from './Sheet'
 import { isPlaying, playExercise } from './videoDock'
 
@@ -44,18 +44,24 @@ export function SessionLog({ date, today }: { date: string; today: Workout[] }) 
       : prefill(day.exercises, history, date, () => crypto.randomUUID()),
   }
 
-  const save = async (rows: LogRow[], sync: boolean): Promise<void> => {
-    const next = { ...current, rows }
-    await db.settings.put({ key: key(date), value: next })
+  const save = async (change: (rows: LogRow[]) => LogRow[], sync: boolean): Promise<void> => {
+    // Kilo yazilip hemen ✓'ya dokununca ekran henuz yenilenmemis olur: degisiklik kayitli satirlara uygulanir.
+    const next = await db.transaction('rw', db.settings, async () => {
+      const saved = (await db.settings.get(key(date)))?.value as Stored | undefined
+      const same = saved?.rows.length === current.rows.length && saved.rows.every((r, j) => r.id === current.rows[j]!.id)
+      const value: Stored = { ...current, rows: change(same ? saved.rows : current.rows) }
+      await db.settings.put({ key: key(date), value })
+      return value
+    })
     if (!sync) return
     const existing = today.find((w) => w.id === next.workoutId) ?? base
     // ponytail: isareti geri alinan set sunucuda kalir (POST yalniz upsert eder);
     // salonda nadir, gerekirse exercise_set DELETE ucu eklenir.
-    await upsertWorkout(buildWorkout(next.workoutId, date, rows, existing))
+    await upsertWorkout(buildWorkout(next.workoutId, date, next.rows, existing))
   }
 
-  const update = (i: number, row: LogRow, sync: boolean) =>
-    void save(current.rows.map((r, j) => (j === i ? row : r)), sync)
+  const update = (i: number, change: (row: LogRow) => LogRow, sync: boolean) =>
+    void save((rows) => rows.map((r, j) => (j === i ? change(r) : r)), sync)
 
   // Kalan setler yeni harekete gecer; haftalik plan degismez, yalniz bu gun.
   const swap = async (from: string, to: string): Promise<void> => {
@@ -111,16 +117,16 @@ export function SessionLog({ date, today }: { date: string; today: Workout[] }) 
                   <span className="w-5 text-ink-faint" title={row.warmup ? 'Rampa seti, çalışma setine sayılmaz' : undefined}>
                     {row.warmup ? `R${row.set_no}` : row.set_no}
                   </span>
-                  <Step label="ağırlık azalt" onClick={() => update(i, bump(row, 'weight_kg', -1), row.done_at !== null)}>−</Step>
-                  <span className="w-14 text-center">{numText(row.weight_kg) || '–'} kg</span>
-                  <Step label="ağırlık artır" onClick={() => update(i, bump(row, 'weight_kg', 1), row.done_at !== null)}>+</Step>
-                  <Step label="tekrar azalt" onClick={() => update(i, bump(row, 'reps', -1), row.done_at !== null)}>−</Step>
+                  <Step label="ağırlık azalt" onClick={() => update(i, (r) => bump(r, 'weight_kg', -1), row.done_at !== null)}>−</Step>
+                  <Kg key={row.weight_kg} row={row} onType={(kg) => void save((rows) => typeWeight(rows, i, kg), row.done_at !== null)} />
+                  <Step label="ağırlık artır" onClick={() => update(i, (r) => bump(r, 'weight_kg', 1), row.done_at !== null)}>+</Step>
+                  <Step label="tekrar azalt" onClick={() => update(i, (r) => bump(r, 'reps', -1), row.done_at !== null)}>−</Step>
                   <span className="w-8 text-center">{row.reps ?? '–'}</span>
-                  <Step label="tekrar artır" onClick={() => update(i, bump(row, 'reps', 1), row.done_at !== null)}>+</Step>
+                  <Step label="tekrar artır" onClick={() => update(i, (r) => bump(r, 'reps', 1), row.done_at !== null)}>+</Step>
                   <button
                     type="button"
                     aria-label={row.done_at ? 'seti geri al' : 'set yapıldı'}
-                    onClick={() => update(i, { ...row, done_at: row.done_at ? null : new Date().toISOString() }, true)}
+                    onClick={() => update(i, (r) => ({ ...r, done_at: row.done_at ? null : new Date().toISOString() }), true)}
                     className={`ml-auto min-h-11 min-w-11 rounded-field ${row.done_at ? 'bg-work text-bg' : 'bg-glass-inset text-ink-faint'}`}
                   >
                     ✓
@@ -168,6 +174,24 @@ export function SessionLog({ date, today }: { date: string; today: Workout[] }) 
         )}
       </Sheet>
     </Card>
+  )
+}
+
+/** Kilo dokununca yazilir; +/− ince ayar. */
+function Kg({ row, onType }: { row: LogRow; onType: (kg: number | null) => void }) {
+  const [text, setText] = useState(numText(row.weight_kg))
+  const commit = () => {
+    const kg = parseNum(text)
+    if (kg === row.weight_kg) return
+    if ((kg === null && text !== '') || (kg !== null && kg > 999)) return setText(numText(row.weight_kg))
+    onType(kg)
+  }
+  return (
+    <label className="flex h-11 w-16 items-center justify-center gap-0.5">
+      <NumInput decimal value={text} onValue={setText} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        aria-label={`${row.set_no}. set ağırlığı`} placeholder="–" className="h-9 w-10 min-w-0 rounded-sm bg-transparent text-right outline-none focus:bg-glass-strong" />
+      kg
+    </label>
   )
 }
 
