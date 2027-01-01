@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 import { Figure, type Model, nearestId } from './model'
+import { type Outline, trace } from '../bodyCard'
 import type { Zoom } from '../figureZoom'
 import type { Prop, Tone } from './gear'
 import type { Move } from './moves'
@@ -28,6 +29,8 @@ export interface Orbit { around: number; above: number }
 const MARGIN = 0.1
 /** Parmak ince kasi tam tutturamaz: bu kadar pikselin icindeki kas da sayilir. */
 const REACH = 14
+/** Dis hat bu kadar piksele bir nokta okur (CSS pikseli). */
+const TRACE = 4
 /** Hale bulanik cizilir, kucuk goruntu yeter. */
 const HALO_WIDTH = 160
 
@@ -130,6 +133,7 @@ export class Stage {
   private readonly renderer: WebGLRenderer
   private readonly lights = new Group()
   private readonly props: Object3D[] = []
+  private tracing: CanvasRenderingContext2D | null = null
   /** Kadraja girmesi gereken noktalar. */
   private readonly points: Vector3[] = []
 
@@ -234,8 +238,18 @@ export class Stage {
     return this.model.head.muscles[nearestId(pixels, size) - 1] ?? null
   }
 
-  /** `orbit`: kameranin parmakla eklenen donusu ve yuksekligi (derece). `halo` verilirse yanan kaslar oraya duz renkle de cizilir. */
-  render(t: number, mirrored: boolean, orbit: Orbit, zoom: Zoom, width: number, height: number, halo: HTMLCanvasElement | null = null): void {
+  /** Figurun dis hatti; figur `render`da cizilmeden hemen once cagrilir, cizimi o siler. */
+  private outline(width: number, height: number): Outline {
+    const small = (this.tracing ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true })!)
+    small.canvas.width = Math.ceil(width / TRACE)
+    small.canvas.height = Math.ceil(height / TRACE)
+    this.only(2)
+    small.drawImage(this.renderer.domElement, 0, 0, width / TRACE, height / TRACE)
+    return trace(small.getImageData(0, 0, small.canvas.width, small.canvas.height).data, small.canvas.width, TRACE)
+  }
+
+  /** `orbit`: kameranin parmakla eklenen donusu ve yuksekligi (derece). `halo` verilirse yanan kaslar oraya duz renkle de cizilir. `traced` istenirse dis hatti alir. */
+  render(t: number, mirrored: boolean, orbit: Orbit, zoom: Zoom, width: number, height: number, halo: HTMLCanvasElement | null = null, traced?: (outline: Outline) => void): void {
     const pose = this.move.pose(t)
     const grips = this.figure.pose(mirrored ? flip(pose) : pose)
     if (this.move.props) this.place(this.move.props(t, grips))
@@ -273,6 +287,7 @@ export class Stage {
       this.only(1)
       halo.getContext('2d')!.drawImage(canvas, 0, 0, halo.width, halo.height)
     }
+    traced?.(this.outline(width, height))
     this.renderer.render(this.scene, this.camera)
   }
 

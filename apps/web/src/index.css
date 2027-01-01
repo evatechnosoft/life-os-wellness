@@ -153,8 +153,18 @@ body::before {
   backdrop-filter: blur(18px) saturate(1.5);
 }
 
+/* Vucuda gore kesilen kart (ui/MusclePopup.tsx): Chromium bulanikligi `clip-path`e uydurmuyor, egrinin disina tasiyor. */
+.glass-list[data-shaped] {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 45%),
+    color-mix(in srgb, var(--color-solid) 84%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 @media (prefers-reduced-transparency: reduce) {
-  .glass-list {
+  .glass-list,
+  .glass-list[data-shaped] {
     background: var(--color-solid);
   }
 }
