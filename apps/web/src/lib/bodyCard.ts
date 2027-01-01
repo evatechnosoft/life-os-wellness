@@ -9,9 +9,11 @@ const GAP = 6
 const LEAST = 118
 const RADIUS = 16
 /** Hat bu kadar satir yukari ve asagi yumusatilir. */
-const SOFT = 3
+const SOFT = 6
+/** Kenar yazidan vucuda dogru en cok bu kadar uzar; girintiyi doldurmaz. */
+const DEPTH = 14
 /** Egri hep ayni sayida nokta: iki bicim arasinda CSS gecisi calissin. */
-const POINTS = 22
+const POINTS = 40
 
 /** Kucuk bir cizimin saydamligindan dis hat. */
 export function trace(rgba: Uint8ClampedArray, width: number, step: number): Outline {
@@ -31,10 +33,15 @@ export function insets({ rows }: Outline, side: Side, x: number, width: number):
     const inside = side === 'right' ? r[1] + GAP - x : x + width - r[0] + GAP
     return Math.max(0, Math.min(width - LEAST, inside))
   })
-  const near = (list: number[], i: number): number[] => list.slice(Math.max(0, i - SOFT), i + SOFT + 1)
-  // Once cevredeki en genis yer, sonra ortalama: yumusar ama vucuda binmez.
-  const wide = need.map((_, i) => Math.max(...near(need, i)))
-  return wide.map((_, i) => { const n = near(wide, i); return n.reduce((a, b) => a + b, 0) / n.length })
+  const near = (list: number[], i: number, by: number): number[] => list.slice(Math.max(0, i - by), i + by + 1)
+  const mean = (list: number[]): number[] => list.map((_, i) => { const n = near(list, i, SOFT); return n.reduce((a, b) => a + b, 0) / n.length })
+  // Once cevredeki en genis yer, sonra iki kez ortalama: kosesiz yumusar ama vucuda binmez.
+  return mean(mean(need.map((_, i) => Math.max(...near(need, i, 2 * SOFT)))))
+}
+
+/** Sakin kenar: `most` (yazinin hizasi) cevresinde hatti izler, derin girintide `DEPTH`te yavasca durur. */
+export function calm(list: number[], most: number): number[] {
+  return list.map((v) => most - DEPTH * (1 - Math.exp(-Math.max(0, most - v) / DEPTH)))
 }
 
 /** `from`-`to` arasindaki en buyuk girinti. */
