@@ -141,8 +141,7 @@ export function Exercises({ from }: { from: string | null }) {
 
       {list.length === 0 ? (
         <p className="glass-card p-4 text-sm text-ink-dim">
-          Bu filtrede hareket yok. Kütüphane şu an salonundaki aletler kadar — eksik bir alet
-          varsa söyle, eklerim.
+          Bu filtrede hareket yok.
         </p>
       ) : view === 'grid' ? (
         <ul className="grid grid-cols-2 gap-2">
