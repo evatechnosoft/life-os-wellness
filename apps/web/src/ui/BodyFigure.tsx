@@ -17,7 +17,7 @@ const still = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)
 let shownAround = false
 
 /** Bugun'un kas figuru: hareket sayfasindaki 3D figur, ayakta. Dokunma `onTap`e gider: kas adi, bosluksa null. */
-export default function BodyFigure({ heat, picked, label, note, className, onTap, onOutline }: {
+export default function BodyFigure({ heat, picked, label, note, className, onTap, onOutline, onNear }: {
   heat: Heat
   picked: string | null
   label: string
@@ -26,6 +26,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
   className: string
   onTap: (muscle: string | null, x: number) => void
   onOutline?: (outline: Outline) => void
+  onNear: (near: boolean) => void
 }) {
   const colors = useMuscleColors()
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) === null)
@@ -52,6 +53,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
             halo
             onTap={onTap}
             onOutline={onOutline}
+            onNear={onNear}
             onReady={() => { shownAround = true }}
           >
             <MuscleFigure heat={heat} frame={0} picked={picked} className="mx-auto h-full scale-90" />

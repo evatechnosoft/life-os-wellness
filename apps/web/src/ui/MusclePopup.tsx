@@ -5,9 +5,12 @@ import { cardPath, insets, type Outline, type Side, widest } from '../lib/bodyCa
 import type { TodoList } from '../lib/muscleTodo'
 import { MoveList } from './MoveList'
 
+/** Kartin `p-1.5` ic boslugu: girintiden dusulur. */
+const PAD = 6
+
 /**
  * Dokunulan kasin hareketleri: figurun alt kosesinde, dokunulan yerin ters tarafinda yuzer.
- * Vucuda bakan kenari ve satirlari figurun dis hattini izler (`follow`); 3D figur yoksa duz kart kalir.
+ * Vucuda bakan kenari figurun dis hattini izler (`follow`), yazilar duz hizada kalir; 3D figur yoksa duz kart kalir.
  * Figur cevrilirken acik kalir; figurun (`[data-figure]`) disina dokununca, geri tusuyla ya da carpiyla kapanir.
  */
 export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
@@ -22,7 +25,7 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
   const close = useRef(onClose)
   close.current = onClose
   useBack(true, onClose)
-  const scroller = useRef<HTMLDivElement>(null)
+  const text = useRef<HTMLDivElement>(null)
   const edge = useRef<SVGPathElement>(null)
   const outline = useRef<Outline | null>(null)
 
@@ -30,18 +33,11 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
     const o = outline.current
     if (o === null) return
     const card = ref.current!
-    const body = scroller.current!
     const list = insets(o, side, card.offsetLeft + (card.offsetParent as HTMLElement).offsetLeft, card.offsetWidth)
-    const rows = card.querySelectorAll<HTMLElement>('[data-row], li')
-    // Satir daralinca kart uzar ve yukari kayar; ikinci tur yeni yerine gore duzeltir.
-    // Satirin kendi ic boslugu zaten var, kaydirma alaninin payi dusulur.
-    const inner = body.offsetLeft + Number.parseFloat(getComputedStyle(body).paddingLeft)
+    // Yazi daralinca kart uzar ve yukari kayar; ikinci tur yeni yerine gore duzeltir.
     for (let turn = 0; turn < 2; turn++) {
-      const top = card.offsetTop - body.scrollTop
-      for (const row of rows) {
-        const y = top + row.offsetTop
-        row.style[side === 'right' ? 'paddingLeft' : 'paddingRight'] = `${Math.max(0, widest(list, o.step, y, y + row.offsetHeight) - inner)}px`
-      }
+      const most = widest(list, o.step, card.offsetTop, card.offsetTop + card.offsetHeight)
+      text.current!.style[side === 'right' ? 'paddingLeft' : 'paddingRight'] = `${Math.max(0, most - PAD)}px`
     }
     const path = `path("${cardPath(list, o.step, card.offsetTop, card.offsetWidth, card.offsetHeight, side)}")`
     card.style.clipPath = path
@@ -74,8 +70,9 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
       <svg aria-hidden className="pointer-events-none absolute -inset-px size-[calc(100%+2px)]">
         <path ref={edge} className="fill-none stroke-edge stroke-2 transition-[d] duration-100 ease-linear motion-reduce:transition-none" />
       </svg>
-      <div ref={scroller} onScroll={shape} className="overflow-y-auto p-1.5">
-      <div data-row className="flex items-center justify-between">
+      <div className="overflow-y-auto p-1.5">
+      <div ref={text}>
+      <div className="flex items-center justify-between">
         <p className="min-w-0 pl-2">
           <span className="block text-sm font-semibold">{title}</span>
           <span className="block text-xs text-ink-dim">{list.when}</span>
@@ -85,6 +82,7 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
         </button>
       </div>
       <MoveList items={list.items} onPick={onPick} />
+      </div>
       </div>
     </div>
   )

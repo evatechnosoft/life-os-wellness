@@ -17,6 +17,8 @@ const DRAG_FROM = 6
 const HOLD_MS = 420
 /** Dis hat figur donerken en cok bu kadar sik okunur. */
 const TRACE_MS = 80
+/** Bu buyutmeden sonra "yakin" sayilir; cimdikteki ufak oynama saymaz. */
+const NEAR = 1.1
 
 /** Kameranin gidecegi yer. `gliding`: parmak degil dugme ya da acilis donusu; yavas gider. */
 export interface Camera { orbit: Orbit; zoom: Zoom; gliding: boolean }
@@ -37,7 +39,7 @@ const spread = ([a, b]: Point[]): number => Math.max(1, Math.hypot(a!.x - b!.x, 
  * 3D figur: parmakla etrafinda dolasilir, cimdikle ya da basili tutunca yaklasir, dokununca kasi soyler.
  * Yalniz bir sey degisince cizer. Model gelene kadar ve gelmezse `children` gorunur.
  */
-export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onOutline, onReady, onFail, children }: {
+export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onOutline, onNear, onReady, onFail, children }: {
   move: Move
   /** Her karede cagrilir; `passed` onceki kareden beri gecen sure (sn). */
   shot: (passed: number) => Shot
@@ -52,6 +54,8 @@ export default function StageView({ move, shot, view, label, className, start = 
   onTap?: (muscle: string | null, x: number, y: number) => void
   /** Verildigi surece figurun dis hatti degistikce cagrilir. */
   onOutline?: (outline: Outline) => void
+  /** Figur yaklasinca true, butun gorunuse donunce false. */
+  onNear?: (near: boolean) => void
   onReady?: () => void
   onFail?: () => void
   children?: ReactNode
@@ -62,8 +66,8 @@ export default function StageView({ move, shot, view, label, className, start = 
   const [ready, setReady] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // Cizim dongusu React'i beklemeden okur.
-  const live = useRef({ shot, look, onOutline, onReady, onFail })
-  live.current = { shot, look, onOutline, onReady, onFail }
+  const live = useRef({ shot, look, onOutline, onNear, onReady, onFail })
+  live.current = { shot, look, onOutline, onNear, onReady, onFail }
   const shown = useRef({ around: start, above: 0, scale: 1, y: 0 })
   const fingers = useRef(new Map<number, Point>())
   const from = useRef<Gesture | null>(null)
@@ -83,6 +87,7 @@ export default function StageView({ move, shot, view, label, className, start = 
     let last = 0
     let drawn = ''
     let traced = { key: '', at: 0 }
+    let near = false
 
     const follow = (passed: number): void => {
       const v = view.current
@@ -104,6 +109,8 @@ export default function StageView({ move, shot, view, label, className, start = 
       const s = stage.current!
       const l = live.current
       follow(passed)
+      const close = view.current.zoom.scale > NEAR
+      if (close !== near) { near = close; l.onNear?.(close) }
       const { around, above, scale, y } = shown.current
       const { t, mirrored, tints } = l.shot(passed)
       const { clientWidth: width, clientHeight: height } = box
