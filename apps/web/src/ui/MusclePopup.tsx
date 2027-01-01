@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react'
 
 import { useBack } from '../lib/back'
-import { cardPath, insets, type Outline, type Side, widest } from '../lib/bodyCard'
+import { calm, cardPath, insets, type Outline, type Side, widest } from '../lib/bodyCard'
 import type { TodoList } from '../lib/muscleTodo'
 import { MoveList } from './MoveList'
 
@@ -35,11 +35,12 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
     const card = ref.current!
     const list = insets(o, side, card.offsetLeft + (card.offsetParent as HTMLElement).offsetLeft, card.offsetWidth)
     // Yazi daralinca kart uzar ve yukari kayar; ikinci tur yeni yerine gore duzeltir.
+    let most = 0
     for (let turn = 0; turn < 2; turn++) {
-      const most = widest(list, o.step, card.offsetTop, card.offsetTop + card.offsetHeight)
+      most = widest(list, o.step, card.offsetTop, card.offsetTop + card.offsetHeight)
       text.current!.style[side === 'right' ? 'paddingLeft' : 'paddingRight'] = `${Math.max(0, most - PAD)}px`
     }
-    const path = `path("${cardPath(list, o.step, card.offsetTop, card.offsetWidth, card.offsetHeight, side)}")`
+    const path = `path("${cardPath(calm(list, most), o.step, card.offsetTop, card.offsetWidth, card.offsetHeight, side)}")`
     card.style.clipPath = path
     card.dataset.shaped = ''
     edge.current!.style.setProperty('d', path)
@@ -65,10 +66,10 @@ export function MusclePopup({ title, list, side, follow, onPick, onClose }: {
       ref={ref}
       role="dialog"
       aria-label={title}
-      className={`pointer-events-auto absolute bottom-13 flex max-h-[46%] w-42 flex-col glass-list text-ink transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none ${side === 'left' ? '-left-2' : '-right-2'}`}
+      className={`pointer-events-auto absolute bottom-13 flex max-h-[46%] w-42 flex-col glass-list text-ink transition-[clip-path] duration-200 ease-out motion-reduce:transition-none ${side === 'left' ? '-left-2' : '-right-2'}`}
     >
       <svg aria-hidden className="pointer-events-none absolute -inset-px size-[calc(100%+2px)]">
-        <path ref={edge} className="fill-none stroke-edge stroke-2 transition-[d] duration-100 ease-linear motion-reduce:transition-none" />
+        <path ref={edge} className="fill-none stroke-edge stroke-2 transition-[d] duration-200 ease-out motion-reduce:transition-none" />
       </svg>
       <div className="overflow-y-auto p-1.5">
       <div ref={text}>
