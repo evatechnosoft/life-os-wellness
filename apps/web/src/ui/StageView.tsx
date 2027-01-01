@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { Color } from 'three'
 
+import type { Outline } from '../lib/bodyCard'
 import { loadModel } from '../lib/figure/model'
 import type { Move } from '../lib/figure/moves'
 import { type Orbit, Stage } from '../lib/figure/stage'
@@ -14,6 +15,8 @@ const FOLLOW = 14
 const SPIN = 110
 const DRAG_FROM = 6
 const HOLD_MS = 420
+/** Dis hat figur donerken en cok bu kadar sik okunur. */
+const TRACE_MS = 80
 
 /** Kameranin gidecegi yer. `gliding`: parmak degil dugme ya da acilis donusu; yavas gider. */
 export interface Camera { orbit: Orbit; zoom: Zoom; gliding: boolean }
@@ -34,7 +37,7 @@ const spread = ([a, b]: Point[]): number => Math.max(1, Math.hypot(a!.x - b!.x, 
  * 3D figur: parmakla etrafinda dolasilir, cimdikle ya da basili tutunca yaklasir, dokununca kasi soyler.
  * Yalniz bir sey degisince cizer. Model gelene kadar ve gelmezse `children` gorunur.
  */
-export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onReady, onFail, children }: {
+export default function StageView({ move, shot, view, label, className, start = 0, halo = false, onTap, onOutline, onReady, onFail, children }: {
   move: Move
   /** Her karede cagrilir; `passed` onceki kareden beri gecen sure (sn). */
   shot: (passed: number) => Shot
@@ -47,6 +50,8 @@ export default function StageView({ move, shot, view, label, className, start = 
   halo?: boolean
   /** Dokunulan kas; bosluk ya da klavye ise null. */
   onTap?: (muscle: string | null, x: number, y: number) => void
+  /** Verildigi surece figurun dis hatti degistikce cagrilir. */
+  onOutline?: (outline: Outline) => void
   onReady?: () => void
   onFail?: () => void
   children?: ReactNode
@@ -57,8 +62,8 @@ export default function StageView({ move, shot, view, label, className, start = 
   const [ready, setReady] = useState(false)
   const [attempt, setAttempt] = useState(0)
   // Cizim dongusu React'i beklemeden okur.
-  const live = useRef({ shot, look, onReady, onFail })
-  live.current = { shot, look, onReady, onFail }
+  const live = useRef({ shot, look, onOutline, onReady, onFail })
+  live.current = { shot, look, onOutline, onReady, onFail }
   const shown = useRef({ around: start, above: 0, scale: 1, y: 0 })
   const fingers = useRef(new Map<number, Point>())
   const from = useRef<Gesture | null>(null)
@@ -77,6 +82,7 @@ export default function StageView({ move, shot, view, label, className, start = 
     let alive = true
     let last = 0
     let drawn = ''
+    let traced = { key: '', at: 0 }
 
     const follow = (passed: number): void => {
       const v = view.current
@@ -103,12 +109,15 @@ export default function StageView({ move, shot, view, label, className, start = 
       const { clientWidth: width, clientHeight: height } = box
       if (width === 0) return
       const key = JSON.stringify([t, mirrored, tints, l.look, around.toFixed(1), above.toFixed(1), scale.toFixed(3), y.toFixed(1), width, height])
-      if (key === drawn) return
+      if (l.onOutline === undefined) traced = { key: '', at: 0 }
+      const trace = l.onOutline !== undefined && traced.key !== key && now - traced.at > TRACE_MS
+      if (key === drawn && !trace) return
+      if (trace) traced = { key, at: now }
       drawn = key
       s.figure.clear()
       for (const [muscle, hex, amount] of tints) s.figure.tint(muscle, color.set(hex), amount)
       s.figure.setLook(l.look.opacity, l.look.glass)
-      s.render(t, mirrored, { around, above }, { scale, y }, width, height, light && l.look.glow > 0 ? light : null)
+      s.render(t, mirrored, { around, above }, { scale, y }, width, height, light && l.look.glow > 0 ? light : null, trace ? l.onOutline : undefined)
       if (light) light.style.opacity = String(l.look.glow)
     }
 

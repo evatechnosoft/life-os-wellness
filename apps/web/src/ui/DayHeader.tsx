@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 
+import type { Outline } from '../lib/bodyCard'
 import { lastDates } from '../lib/date'
 import { db } from '../lib/db'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
@@ -59,6 +60,8 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
   const show = (muscle: string | null, x: number): void =>
     // Liste acikken bosluga dokunmak kapatir.
     setTap((now) => (muscle === null && now !== null ? null : { muscle, side: x < window.innerWidth / 2 ? 'right' : 'left' }))
+  /** Acik liste figurun dis hattini buradan alir; her karede yeniden cizim gerekmez. */
+  const follow = useRef<(outline: Outline) => void>(() => {})
   const goals = useGoals()
   const split = useSplit()
   const splitNotes = useSplitNotes()
@@ -118,6 +121,7 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
               note={showDay ? undefined : 'Son 7 gün'}
               className={FIGURE}
               onTap={show}
+              onOutline={tap ? (o) => follow.current(o) : undefined}
             />
           </Suspense>
           <MuscleCorners
@@ -130,9 +134,10 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
           {tap && (
             <div className={`pointer-events-none absolute inset-x-3 top-0 z-10 ${FIGURE}`}>
               <MusclePopup
-                title={tap.muscle ? muscleTitle(tap.muscle) : 'Bütün hareketler'}
+                title={tap.muscle ? muscleTitle(tap.muscle) : 'Hepsi'}
                 list={muscleTodo(tap.muscle, date, exercises, weekPlan, workouts)}
                 side={tap.side}
+                follow={follow}
                 onPick={onExercise}
                 onClose={() => setTap(null)}
               />

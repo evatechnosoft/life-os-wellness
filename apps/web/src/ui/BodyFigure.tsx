@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 
+import type { Outline } from '../lib/bodyCard'
 import { STANDING } from '../lib/figure/moves'
 import { FIT, pinch } from '../lib/figureZoom'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
@@ -16,7 +17,7 @@ const still = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)
 let shownAround = false
 
 /** Bugun'un kas figuru: hareket sayfasindaki 3D figur, ayakta. Dokunma `onTap`e gider: kas adi, bosluksa null. */
-export default function BodyFigure({ heat, picked, label, note, className, onTap }: {
+export default function BodyFigure({ heat, picked, label, note, className, onTap, onOutline }: {
   heat: Heat
   picked: string | null
   label: string
@@ -24,6 +25,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
   note?: string
   className: string
   onTap: (muscle: string | null, x: number) => void
+  onOutline?: (outline: Outline) => void
 }) {
   const colors = useMuscleColors()
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) === null)
@@ -49,6 +51,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
             start={start}
             halo
             onTap={onTap}
+            onOutline={onOutline}
             onReady={() => { shownAround = true }}
           >
             <MuscleFigure heat={heat} frame={0} picked={picked} className="mx-auto h-full scale-90" />
