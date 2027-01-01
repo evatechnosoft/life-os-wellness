@@ -88,7 +88,7 @@ export const DOT: Record<Tone, string> = {
 export function MuscleKey({ tone, label, names }: { tone: Tone; label: string; names?: string[] }) {
   if (names?.length === 0) return null
   return (
-    <p className="flex items-baseline gap-2 text-[12px] leading-snug text-ink-dim">
+    <p className="flex items-baseline gap-2 text-xs leading-snug text-ink-dim">
       <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[tone]}`} />
       <span>
         <span className="text-ink">{label}</span>

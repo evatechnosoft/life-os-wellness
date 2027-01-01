@@ -175,7 +175,7 @@ function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: 
           ),
         )}
         {ex.focus[at] !== undefined && <Tint spots={ex.focus[at]!} regions={regions} />}
-        <span className="absolute bottom-2 left-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-[10px] uppercase tracking-wider backdrop-blur">
+        <span className="absolute bottom-2 left-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-xs uppercase tracking-wider backdrop-blur">
           {frameLabel(at, total)}
           {total > 2 && <span className="ml-1 text-ink-faint">{at + 1}/{total}</span>}
         </span>

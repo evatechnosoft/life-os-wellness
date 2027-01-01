@@ -14,13 +14,13 @@ export function MoveList({ items, onPick }: { items: Todo[]; onPick: (exerciseId
                 className="flex min-h-12 w-full items-center gap-3 rounded-field px-2 py-1.5 text-left active:bg-glass-strong">
                 {/* Oneride isaretlenecek set yok. */}
                 {want > 0 && (
-                  <span aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] ${finished ? 'bg-work text-solid' : 'border border-edge'}`}>
+                  <span aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${finished ? 'bg-work text-solid' : 'border border-edge'}`}>
                     {finished && '✓'}
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm leading-tight ${finished ? 'text-ink-dim' : ''}`}>{ex.name}</span>
-                  <span className="block text-[12px] text-ink-dim tabular-nums">
+                  <span className="block text-xs text-ink-dim tabular-nums">
                     {want > 0 ? (done > 0 ? `${done}/${want} set` : `${want} set`) : ex.equipment_tr}
                     {assist && ' · yardımcı'}
                   </span>

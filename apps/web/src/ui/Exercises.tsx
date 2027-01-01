@@ -54,7 +54,7 @@ function Swaps({ ex }: { ex: ExerciseData }) {
     .slice(0, 2)
   if (swaps.length === 0) return null
   return (
-    <span className="block truncate text-[10px] text-ink-faint/70">
+    <span className="block truncate text-xs text-ink-faint/70">
       yerine: {swaps.map((a) => a.name).join(' · ')}
     </span>
   )
@@ -126,7 +126,7 @@ export function Exercises({ from }: { from: string | null }) {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-[11px] text-ink-faint">
+        <p className="text-xs text-ink-faint">
           {list.length} hareket{list.length !== EXERCISES.length && ` · ${EXERCISES.length} içinden`}
         </p>
         <div className="flex gap-1" role="group" aria-label="Görünüm">
@@ -153,8 +153,8 @@ export function Exercises({ from }: { from: string | null }) {
                 <Thumb e={e} className="aspect-square w-full" />
                 <span className="flex flex-col gap-0.5 p-2">
                   <span className="line-clamp-2 text-sm leading-tight text-ink">{e.name}</span>
-                  <span className="truncate text-[11px] text-ink-faint">{e.equipment_tr} · {e.primary_tr[0]}</span>
-                  {e.cue !== '' && <span className="line-clamp-2 text-[11px] text-ink-dim">{e.cue}</span>}
+                  <span className="truncate text-xs text-ink-faint">{e.equipment_tr} · {e.primary_tr[0]}</span>
+                  {e.cue !== '' && <span className="line-clamp-2 text-xs text-ink-dim">{e.cue}</span>}
                 </span>
               </button>
             </li>
@@ -172,7 +172,7 @@ export function Exercises({ from }: { from: string | null }) {
                 <Thumb e={e} className="size-14 shrink-0 rounded-field" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">{e.name}</span>
-                  <span className="block truncate text-[11px] text-ink-faint">
+                  <span className="block truncate text-xs text-ink-faint">
                     {e.equipment_tr} · {e.primary_tr.join(' · ')}
                   </span>
                   {/* Salonda sorulan soru karta girmeden cevaplansin: makine doluysa

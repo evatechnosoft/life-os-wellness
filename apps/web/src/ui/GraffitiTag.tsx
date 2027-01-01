@@ -19,7 +19,7 @@ const DRIPS: [dx: number, h: number][] = [[-26, 26], [-15, 16], [24, 20]]
 export function GraffitiTag({ word }: { word: string }) {
   return (
     <div aria-hidden className="graffiti-tag">
-      <svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 size-full">
+      <svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 size-full overflow-visible">
         <defs>
           {([1, 2, 3] as const).map((n) => (
             <radialGradient key={n} id={`spray-${n}`}>
@@ -37,7 +37,7 @@ export function GraffitiTag({ word }: { word: string }) {
         ))}
       </svg>
       {SIDES.map(({ at, tilt, from, to, drip }) => (
-        <svg key={at} viewBox="0 0 110 100" className={`absolute top-11 h-[92px] ${at}`}>
+        <svg key={at} viewBox="0 0 110 100" className={`absolute top-0 h-[92px] ${at}`}>
           <linearGradient id={`tag-${from}-${to}`} gradientUnits="userSpaceOnUse" x1="10" y1="40" x2="100" y2="70">
             <stop offset="0%" stopColor={`var(--color-a${from})`} />
             <stop offset="100%" stopColor={`var(--color-a${to})`} />

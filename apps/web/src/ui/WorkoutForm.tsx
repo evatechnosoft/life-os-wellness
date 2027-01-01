@@ -124,7 +124,7 @@ function Stat({ label, value, decimal = false, onChange }: {
 }) {
   return (
     <label className="flex flex-col items-center gap-1">
-      <span className="text-[11px] uppercase tracking-wide text-ink-faint">{label}</span>
+      <span className="text-xs uppercase tracking-wide text-ink-faint">{label}</span>
       <NumInput
         decimal={decimal}
         placeholder="—"

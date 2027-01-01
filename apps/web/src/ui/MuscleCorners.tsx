@@ -34,10 +34,10 @@ export function MuscleCorners({ heat, left, right, className, onPick }: {
         return (
           <div key={side} data-corner className="pointer-events-auto relative">
             {open === side && (
-              <div className={`absolute bottom-full mb-2 max-h-[52svh] w-44 overflow-y-auto rounded-field border border-edge bg-solid p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.6)] ${side === 'left' ? 'left-0' : 'right-0'}`}>
+              <div className={`absolute bottom-full mb-2 max-h-[52svh] w-44 overflow-y-auto glass-list p-1.5 ${side === 'left' ? 'left-0' : 'right-0'}`}>
                 {groups.map((g) => (
                   <section key={g.tone} aria-label={g.label}>
-                    {groups.length > 1 && <p className="px-2 pt-1 text-[12px] text-ink-dim">{g.label}</p>}
+                    {groups.length > 1 && <p className="px-2 pt-1 text-xs text-ink-dim">{g.label}</p>}
                     <ul>
                       {g.muscles.map((m) => (
                         <li key={m}>
@@ -54,7 +54,7 @@ export function MuscleCorners({ heat, left, right, className, onPick }: {
               </div>
             )}
             <button type="button" aria-expanded={open === side} onClick={() => setOpen(open === side ? null : side)}
-              className="glass-nav flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[12px] text-ink">
+              className="glass-nav flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-ink">
               {groups.map((g) => (
                 <span key={g.tone} className="flex items-center gap-1.5">
                   <span aria-hidden className={`size-2 rounded-full ${DOT[g.tone]}`} />

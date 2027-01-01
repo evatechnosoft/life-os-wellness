@@ -49,13 +49,13 @@ interface TileProps {
 function Tile({ label, value, unit, sub, delta, deltaUnit = ' kg', downIsGood, noise }: TileProps) {
   return (
     <div className="rounded-field bg-glass-inset px-3 py-2.5">
-      <div className="text-[10px] uppercase tracking-wide text-ink-faint">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-ink-faint">{label}</div>
       <div className="mt-0.5 flex items-baseline gap-1">
         <span className="text-lg font-bold tabular-nums">{fmt(value)}</span>
-        {unit && value != null && <span className="text-[11px] text-ink-faint">{unit}</span>}
-        {sub && <span className="ml-auto text-[11px] tabular-nums text-ink-faint">{sub}</span>}
+        {unit && value != null && <span className="text-xs text-ink-faint">{unit}</span>}
+        {sub && <span className="ml-auto text-xs tabular-nums text-ink-faint">{sub}</span>}
       </div>
-      <div className={`text-[11px] tabular-nums ${tone(delta, downIsGood, noise)}`}>
+      <div className={`text-xs tabular-nums ${tone(delta, downIsGood, noise)}`}>
         {delta == null ? '—' : `${signed(delta)}${deltaUnit}`}
       </div>
     </div>
@@ -123,7 +123,7 @@ function ScaleEntry({ initialDate, onDone }: { initialDate: string; onDone: () =
       <div className="mt-2 grid grid-cols-3 gap-2">
         {SCALE_FIELDS.map((f) => (
           <label key={f.metric}>
-            <span className="block text-[10px] text-ink-faint">{f.label}{f.unit ? ` ${f.unit}` : ''}</span>
+            <span className="block text-xs text-ink-faint">{f.label}{f.unit ? ` ${f.unit}` : ''}</span>
             <input
               type="text"
               inputMode="decimal"
@@ -196,7 +196,7 @@ export function BodyReport() {
         <>
           {entryBlock}
           <p className="mt-3 text-sm text-ink">{bodyText(s)}</p>
-          <p className="mt-0.5 text-[11px] tabular-nums text-ink-faint">
+          <p className="mt-0.5 text-xs tabular-nums text-ink-faint">
             Son tartı {shortDate(s.latest.date)}
             {s.latest.weight != null && ` · ${fmt(s.latest.weight)} kg`}
             {s.change && ` · ${shortDate(s.base.date)} ile kıyas`}
@@ -217,13 +217,13 @@ export function BodyReport() {
             <Tile label="Viseral yağ" value={s.latest.visceral} delta={s.change?.visceral ?? null} deltaUnit="" downIsGood noise={0.5} />
           </div>
 
-          <h3 className="mt-4 text-[10px] uppercase tracking-wide text-ink-faint">Yağ · kg</h3>
+          <h3 className="mt-4 text-xs uppercase tracking-wide text-ink-faint">Yağ · kg</h3>
           <Sparkline points={line('fat_kg')} label="Yağ kütlesi eğrisi" color="var(--color-a2)" />
-          <h3 className="mt-3 text-[10px] uppercase tracking-wide text-ink-faint">Yağsız kütle · kg</h3>
+          <h3 className="mt-3 text-xs uppercase tracking-wide text-ink-faint">Yağsız kütle · kg</h3>
           <Sparkline points={line('lean_kg')} label="Yağsız kütle eğrisi" />
 
-          <table className="mt-4 w-full text-[11px] tabular-nums">
-            <thead className="text-[10px] uppercase tracking-wide text-ink-faint">
+          <table className="mt-4 w-full text-xs tabular-nums">
+            <thead className="text-xs uppercase tracking-wide text-ink-faint">
               <tr>
                 <th className="py-1 text-left font-normal">Tarih</th>
                 <th className="py-1 text-right font-normal">Kilo</th>

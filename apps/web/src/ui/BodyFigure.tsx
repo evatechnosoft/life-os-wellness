@@ -54,7 +54,7 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
             <MuscleFigure heat={heat} frame={0} picked={picked} className="mx-auto h-full scale-90" />
           </StageView>
       </div>
-      {(note ?? hint) && <span className="mt-1 text-[12px] text-ink-dim">{note ?? 'Çevir ya da basılı tut, yaklaşsın'}</span>}
+      {(note ?? hint) && <span className="mt-1 text-xs text-ink-dim">{note ?? 'Çevir ya da basılı tut, yaklaşsın'}</span>}
       <div className="relative z-10 mt-1 flex items-center gap-2">
         <button type="button" aria-label="Figürü küçült" onClick={() => zoom(1 / STEP)} className={`${control} text-lg`}>−</button>
         <Joystick view={view} />

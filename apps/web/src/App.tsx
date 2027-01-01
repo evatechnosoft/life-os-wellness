@@ -219,8 +219,8 @@ export function App() {
             <button type="button" aria-label="Önceki gün" onClick={() => goTo(shiftDate(date, -1))}
               className="flex size-9 items-center justify-center rounded-field text-ink-dim active:bg-glass">‹</button>
             <h1 className="min-w-20 text-center">
-              <span className="day-title block text-xl leading-tight font-semibold tracking-tight">{shortDate(date)}</span>
-              <span className="block text-[11px] leading-tight text-ink-dim">{dayName(date)}</span>
+              <span className="day-title block text-lg leading-tight font-semibold tracking-tight">{shortDate(date)}</span>
+              <span className="block text-xs leading-tight text-ink-dim">{dayName(date)}</span>
             </h1>
             <button type="button" aria-label="Sonraki gün" disabled={date >= today} onClick={() => goTo(shiftDate(date, 1))}
               className="flex size-9 items-center justify-center rounded-field text-ink-dim active:bg-glass disabled:opacity-30">›</button>

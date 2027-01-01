@@ -68,7 +68,7 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
         >
           <p className="absolute inset-0 grid place-items-center text-xs text-ink-faint">Figür hazırlanıyor…</p>
         </StageView>
-        {!turned && <span className="pointer-events-none absolute bottom-2 right-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-[10px] uppercase tracking-wider text-ink-dim backdrop-blur">Parmağınla çevir</span>}
+        {!turned && <span className="pointer-events-none absolute bottom-2 right-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-xs uppercase tracking-wider text-ink-dim backdrop-blur">Parmağınla çevir</span>}
       </div>
       <div className="mt-2 flex items-start gap-2">
         <button

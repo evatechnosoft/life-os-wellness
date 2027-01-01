@@ -39,7 +39,7 @@ export function Drawer({
           const cls = 'flex flex-col items-start rounded-field px-3 py-3 text-left active:bg-glass'
           const body = (
             <>
-              <span className="text-[15px] text-ink">{page.label}{page.href && ' ↗'}</span>
+              <span className="text-sm text-ink">{page.label}{page.href && ' ↗'}</span>
               {page.hint && <span className="text-xs text-ink-faint">{page.hint}</span>}
             </>
           )
