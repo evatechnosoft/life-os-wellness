@@ -63,13 +63,15 @@ function Swaps({ ex }: { ex: ExerciseData }) {
 /**
  * Hareket kutuphanesi (PLAN-COACH S2). Katalog derlemeye gomulu, gorseller
  * ilk gosterimde inip IndexedDB'de kaliyor - ikinci acilis cevrimdisi calisir.
+ * `onOpen`: hareketi burada acmak yerine cagirana birakir.
  * `from`: baska ekrandan secilen hareket; onun sayfasiyla acilir, telefonun geri tusu o ekrana doner.
  */
-export function Exercises({ from }: { from: string | null }) {
+export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id: string) => void }) {
   const [query, setQuery] = useState('')
   const [equipment, setEquipment] = useState<(typeof EQUIPMENT)[number]['id']>('all')
   const [muscle, setMuscle] = useState<(typeof MUSCLE)[number]['id']>('all')
   const [open, setOpen] = useState<string | null>(from)
+  const show = onOpen ?? setOpen
   const [view, setView] = useState<View>(readView)
   const pickView = (v: View) => {
     setView(v)
@@ -147,7 +149,7 @@ export function Exercises({ from }: { from: string | null }) {
         <ul className="grid grid-cols-2 gap-2">
           {list.map((e) => (
             <li key={e.id}>
-              <button type="button" onClick={() => setOpen(e.id)}
+              <button type="button" onClick={() => show(e.id)}
                 className="glass-card flex w-full flex-col overflow-hidden text-left active:scale-[0.98]">
                 <Thumb e={e} className="aspect-square w-full" />
                 <span className="flex flex-col gap-0.5 p-2">
@@ -165,7 +167,7 @@ export function Exercises({ from }: { from: string | null }) {
             <li key={e.id}>
               <button
                 type="button"
-                onClick={() => setOpen(e.id)}
+                onClick={() => show(e.id)}
                 className="glass-card flex w-full items-center gap-3 p-2.5 text-left active:scale-[0.99]"
               >
                 <Thumb e={e} className="size-14 shrink-0 rounded-field" />

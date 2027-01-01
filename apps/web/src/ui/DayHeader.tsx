@@ -4,7 +4,6 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import type { Outline } from '../lib/bodyCard'
 import { lastDates } from '../lib/date'
 import { db } from '../lib/db'
-import { STORE } from '../lib/edition'
 import { dayAverage, movingAverage, weightDelta } from '../lib/metrics'
 import { hasTraining, type Heat, muscleHeat, muscleTitle, setProgress, weekHeat } from '../lib/muscleHeat'
 import { muscleTodo } from '../lib/muscleTodo'
@@ -164,10 +163,10 @@ export function DayHeader({ date, onExercise }: { date: string; onExercise: (id:
             hint={delta != null ? `${delta > 0 ? '+' : ''}${nf1.format(delta)} kg/hf` : undefined}
             hintTone={delta != null && delta < 0 ? 'text-work' : 'text-ink-faint'}
           />
-          {!STORE && <Stat label="Protein" value={`${protein} g`} hint={`hedef ${goals.protein_g}`} pct={(protein / goals.protein_g) * 100} />}
+          <Stat label="Protein" value={`${protein} g`} hint={`hedef ${goals.protein_g}`} pct={(protein / goals.protein_g) * 100} />
           {total > 0 && <Stat label="Set" value={`${done}/${total}`} pct={(done / total) * 100} />}
-          {!STORE && <Stat label="Uyku" value={sleep != null ? `${Math.floor(sleep / 60)}s ${Math.round(sleep % 60)}d` : '—'} />}
-          {!STORE && <Stat label="Adım" value={log?.steps != null ? log.steps.toLocaleString('tr-TR') : '—'} />}
+          <Stat label="Uyku" value={sleep != null ? `${Math.floor(sleep / 60)}s ${Math.round(sleep % 60)}d` : '—'} />
+          <Stat label="Adım" value={log?.steps != null ? log.steps.toLocaleString('tr-TR') : '—'} />
           {hr != null && <Stat label="Nabız" value={`${Math.round(hr)}`} />}
           {veg != null && <Stat label="Sebze" value={`${veg}/5`} />}
         </div>

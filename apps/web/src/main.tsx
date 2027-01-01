@@ -8,7 +8,7 @@ import { loadCatalog } from './lib/catalog'
 import { applyColors } from './lib/muscleColors'
 import { applyTheme } from './lib/theme'
 import { restoreToken } from './lib/tokenFile'
-import { StoreApp } from './ui/StoreApp'
+import { Guide } from './ui/Guide'
 import './index.css'
 
 applyTheme()
@@ -32,7 +32,7 @@ if (!root) throw new Error('#root is missing from index.html')
 void Promise.allSettled(STORE ? [] : [loadCatalog(), restoreToken()]).finally(() => {
   createRoot(root).render(
     <StrictMode>
-      {STORE ? <StoreApp /> : <App />}
+      {STORE ? <Guide /> : <App />}
     </StrictMode>,
   )
 })

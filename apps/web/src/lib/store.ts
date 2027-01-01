@@ -10,7 +10,6 @@ import {
   type Workout,
   wearableId,
 } from './db'
-import { STORE } from './edition'
 import { groupsTr } from './groups'
 import { dailyPatch } from './measurements'
 
@@ -18,7 +17,7 @@ const now = () => new Date().toISOString()
 
 /** True when a server is configured. Without a token the app is standalone: IndexedDB is the only store. */
 export function hasServer(): boolean {
-  return !STORE && getToken() !== ''
+  return getToken() !== ''
 }
 
 /** Every write lands in IndexedDB first, then queues for the server. Never awaits the network. */
@@ -59,7 +58,6 @@ export async function queueProfile(profile: object): Promise<void> {
  * Dinamik import: reminders -> health -> store dongusunu modul grafiginde acmamak icin.
  */
 function refreshReminders(): void {
-  if (STORE) return // bildirimler bu surumde yok, izin de istenmez
   void import('./reminders').then((m) => m.refreshNotifications()).catch(() => {})
 }
 

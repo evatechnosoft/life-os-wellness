@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Fragment, useEffect, useState } from 'react'
 
 import { getApiBase, getToken, setToken } from '../lib/api'
+import { toLocalDate } from '../lib/date'
 import { db } from '../lib/db'
 import {
   downloadLocalModel,
@@ -28,10 +29,44 @@ import {
   type PhoneUpdate,
 } from '../lib/watch'
 import { isNative, scheduleBackgroundSync, syncHealth } from '../lib/health'
+import { Credits } from './Credits'
 import { Card, NumberField } from './Field'
 import { MuscleColorPicker } from './MuscleColorPicker'
 import { ProfileCard } from './Profile'
-import { Credits, DangerZone, exportJson, Segmented, type SegmentedOption } from './SettingsParts'
+
+interface SegmentedOption<T extends string> {
+  value: T
+  label: string
+}
+
+/** 2-4 secenekli tercih icin `select` yerine tek bakista secenek (PLAN-UI S11-5). */
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T
+  options: readonly SegmentedOption<T>[]
+  onChange: (value: T) => void
+}) {
+  return (
+    <div role="group" className="inline-flex rounded-pill bg-glass-inset p-0.5">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={`min-h-10 rounded-pill px-3 text-xs ${
+            option.value === value ? 'bg-glass-strong text-ink' : 'text-ink-faint'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 function NoteHistory() {
   const notes = useLiveQuery(() => db.note_log.orderBy('id').reverse().limit(40).toArray(), []) ?? []
@@ -360,6 +395,36 @@ const NUDGE_OPTIONS = [
   { value: 'push', label: 'İtici' },
 ] as const satisfies readonly SegmentedOption<'adaptive' | 'soft' | 'push'>[]
 
+/**
+ * Yikici islem tek basina, en altta ve iki adimli onayla (PLAN-UI S3).
+ * `db.delete()` YALNIZ bu cihazi temizler; sunucu baglıysa acilista `pullRange`
+ * son 30 gunu geri ceker. Etiket bu yuzden "tum veri" demiyor - yalan olurdu.
+ */
+function DangerZone() {
+  const [armed, setArmed] = useState(false)
+
+  const click = () => {
+    if (!armed) {
+      setArmed(true)
+      return
+    }
+    void db.delete().then(() => location.reload())
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={click}
+      onBlur={() => setArmed(false)}
+      className="mt-6 min-h-11 w-full rounded-field bg-glass-inset px-4 py-3 text-sm text-a3"
+    >
+      {armed
+        ? 'Emin misin? Bu cihazdaki kayıtlar gider — silmek için tekrar dokun'
+        : 'Bu cihazdaki veriyi sil'}
+    </button>
+  )
+}
+
 export function Settings() {
   const goals = useGoals()
   const reminders = useReminderSettings()
@@ -381,6 +446,30 @@ export function Settings() {
   }, [])
   const [status, setStatus] = useState('')
   const [theme, setTheme] = useState<Theme>(getTheme)
+
+  const exportJson = async () => {
+    const [daily_log, workout, retro, notes, wearable, meal, chat] = await Promise.all([
+      db.daily_log.toArray(),
+      db.workout.toArray(),
+      db.retro.toArray(),
+      db.note_log.toArray(),
+      db.wearable.toArray(),
+      db.meal.toArray(),
+      db.chat.toArray(),
+    ])
+    // Fotograflar Blob; JSON'a giremez, yerine boyutu yaziliyor.
+    const meals = meal.map(({ photo, ...rest }) => ({ ...rest, photo_bytes: photo instanceof Blob ? photo.size : 0 }))
+    const blob = new Blob(
+      [JSON.stringify({ exported_at: new Date().toISOString(), daily_log, workout, retro, notes, wearable, meals, chat }, null, 2)],
+      { type: 'application/json' },
+    )
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `wellness-${toLocalDate()}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   // Bolum ozetleri gercek ayardan turer: acmadan ne oldugu okunur (PLAN-UI S3).
   const dailySummary = `protein ${goals.protein_g} g · %${goals.weekly_loss_pct.toLocaleString('tr-TR')}`
