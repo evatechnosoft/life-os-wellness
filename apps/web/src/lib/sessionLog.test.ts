@@ -170,7 +170,3 @@ it('a typed weight also fills the next empty sets of that move, never a done or 
   const rows = [row('a', null, 'x'), row('b', null), row('c', null), row('d', 30), row('e', null, null, 'Butterfly')]
   expect(typeWeight(rows, 1, 50).map((r) => r.weight_kg)).toEqual([null, 50, 50, 30, null])
 })
-
-it('a first session starts from the plan reps', () => {
-  expect(prefill([{ id: 'Leg_Press', sets: 1, reps: 12 }], [], '2027-01-04', () => 'id')[0]).toMatchObject({ weight_kg: null, reps: 12 })
-})

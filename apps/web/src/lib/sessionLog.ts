@@ -65,7 +65,7 @@ export function prefill(
         exercise_id: ex.id,
         set_no: i + 1,
         weight_kg: ref?.weight_kg ?? null,
-        reps: ref?.reps ?? ex.reps ?? null,
+        reps: ref?.reps ?? null,
         done_at: null,
       }
     })]

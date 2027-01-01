@@ -2,15 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 
 import { api } from './api'
 import { db } from './db'
-import { phased, phaseOf, type ProgramState, weekOf } from './programBuild'
 import { hasServer, queueWorkoutPlan } from './store'
 
 /** Gun tipi. Program (docs/PROGRAM-2026-09.md S5) uc tip taniyor. */
 export type DayType = 'lift' | 'swim' | 'rest'
 
 /** `warmup`: calisma setlerinden once rampa seti sayisi (bacak 2, ust govde bilesik 1, izolasyon 0). */
-/** `reps`: hareket ilk kez yapiliyorsa satirlara yazilan hedef tekrar. */
-export type PlanExercise = { id: string; sets?: number; warmup?: number; reps?: number; slot?: string | null }
+export type PlanExercise = { id: string; sets?: number; warmup?: number; slot?: string | null }
 
 export type PlanDay = {
   weekday: number
@@ -57,7 +55,7 @@ export async function pullWorkoutPlan(): Promise<void> {
   await db.settings.put({ key: 'workout_plan', value: plan })
 }
 
-export const dayKey = (date: string) => `day_plan:${date}`
+const dayKey = (date: string) => `day_plan:${date}`
 
 /** Yalniz o gunun hareket listesi (tutus/alet degisimi). Haftalik plan yerinde kalir. */
 export async function saveDayExercises(date: string, exercises: PlanExercise[]): Promise<void> {
@@ -68,22 +66,14 @@ export async function saveDayExercises(date: string, exercises: PlanExercise[]):
 export function useDayPlan(date: string): PlanDay | undefined {
   const day = planFor(useWorkoutPlan(), date)
   const own = useLiveQuery(() => db.settings.get(dayKey(date)), [date])?.value as PlanExercise[] | undefined
-  const program = useLiveQuery(() => db.settings.get('program'), [])?.value as ProgramState | undefined
-  return day && own ? { ...day, exercises: own } : inPhase(day, date, program)
+  return day && own ? { ...day, exercises: own } : day
 }
 
 /** useDayPlan'in ekran disi hali (saat ozeti). */
 export async function dayPlan(date: string): Promise<PlanDay | undefined> {
   const day = planFor(((await db.settings.get('workout_plan'))?.value as WorkoutPlan | undefined) ?? {}, date)
   const own = (await db.settings.get(dayKey(date)))?.value as PlanExercise[] | undefined
-  const program = (await db.settings.get('program'))?.value as ProgramState | undefined
-  return day && own ? { ...day, exercises: own } : inPhase(day, date, program)
-}
-
-/** Haftali program varsa (magaza surumu) setler o haftanin evresine gore degisir. */
-function inPhase(day: PlanDay | undefined, date: string, program: ProgramState | undefined): PlanDay | undefined {
-  const week = program && weekOf(program, date)
-  return day?.exercises && week ? { ...day, exercises: phased(day.exercises, phaseOf(week, program.answers.weeks)) } : day
+  return day && own ? { ...day, exercises: own } : day
 }
 
 /** O gunun plani. Plan kurulmamissa undefined - "Zar at" ekrani bunu gosterir. */
