@@ -2,6 +2,7 @@ import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
 import { type Exercise as Ex, mediaUrl, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
+import { t } from '../lib/i18n'
 import { muscleTitle } from '../lib/muscleHeat'
 import { useMuscleLook } from '../lib/muscleLook'
 import { nearMoves, nearMuscles } from '../lib/muscleTodo'
@@ -77,6 +78,8 @@ const REGION_LABEL: Record<string, string> = {
   kalca: 'kalça',
   baldir: 'baldır',
   boyun: 'boyun',
+  knees: 'diz',
+  ankles: 'ayak bileği',
 }
 
 const LEVEL: Record<string, string> = { beginner: 'başlangıç', intermediate: 'orta', expert: 'ileri' }
@@ -123,9 +126,9 @@ function Tint({ spots, regions }: { spots: Spot[]; regions: Regions }) {
  * pozisyondur, numarayla anilir - "orta" demek dorduncu karede yalan olurdu.
  */
 function frameLabel(index: number, total: number): string {
-  if (index === 0) return 'Başlangıç'
-  if (index === total - 1) return 'Bitiş'
-  return `Ara ${index}`
+  if (index === 0) return t('Başlangıç')
+  if (index === total - 1) return t('Bitiş')
+  return t('Ara {n}', { n: index })
 }
 
 function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: () => void }) {
@@ -150,13 +153,13 @@ function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: 
   }, [playing, total])
 
   const video = onVideo && (
-    <button type="button" onClick={onVideo} aria-label="Videoyu aç" className="grid size-11 place-items-center rounded-field bg-glass-strong"><VideoIcon /></button>
+    <button type="button" onClick={onVideo} aria-label={t('Videoyu aç')} className="grid size-11 place-items-center rounded-field bg-glass-strong"><VideoIcon /></button>
   )
   // Kare inmediyse resim yerine bosluk degil, aciklama gosterilir (offline-first).
   if (srcs[0] === null || srcs[0] === undefined) {
     return (
       <div className="flex items-center gap-2 rounded-field bg-glass-inset p-3 text-xs text-ink-faint">
-        <p className="flex-1">Görsel henüz inmedi. Ağ gelince bir kez iner, sonra çevrimdışı da açılır.</p>
+        <p className="flex-1">{t('Görsel henüz inmedi. Ağ gelince bir kez iner, sonra çevrimdışı da açılır.')}</p>
         {video}
       </div>
     )
@@ -193,14 +196,14 @@ function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: 
               aria-pressed={playing}
               className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
             >
-              {playing ? 'Duraklat' : 'Oynat'}
+              {t(playing ? 'Duraklat' : 'Oynat')}
             </button>
             <button
               type="button"
               onClick={() => setAt((v) => (v + 1) % total)}
               className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
             >
-              Kareyi değiştir
+              {t('Kareyi değiştir')}
             </button>
           </>
         )}
@@ -242,14 +245,14 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
             </Suspense>
           )}
           <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <MuscleKey tone="work" label="Çalışan" names={ex.primary_tr} />
-            <MuscleKey tone="assist" label="Etkilenen" names={ex.secondary_tr} />
-            <MuscleKey tone="load" label="Yük binen" names={regions.load.map((r) => REGION_LABEL[r] ?? r)} />
+            <MuscleKey tone="work" label={t('Çalışan')} names={ex.primary_tr} />
+            <MuscleKey tone="assist" label={t('Etkilenen')} names={ex.secondary_tr} />
+            <MuscleKey tone="load" label={t('Yük binen')} names={regions.load.map((r) => t(REGION_LABEL[r] ?? r))} />
           </div>
           {onPick && (
-            <section aria-label="Benzer ve yakın hareketler">
+            <section aria-label={t('Benzer ve yakın hareketler')}>
               <div className="flex flex-wrap gap-1.5">
-                {similar.length > 0 && <Chip label="Benzer" selected={area === null} onToggle={() => setArea(null)} />}
+                {similar.length > 0 && <Chip label={t('Benzer')} selected={area === null} onToggle={() => setArea(null)} />}
                 {near.map((m) => <Chip key={m} label={muscleTitle(m)} selected={area === m} onToggle={() => setArea(m)} />)}
               </div>
               <div className="-mx-2 mt-1"><MoveList items={area === null ? similar : nearMoves(ex, area)} onPick={onPick} /></div>
@@ -265,7 +268,7 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
 
         {ex.mistakes && (
           <section className="mt-4 text-sm text-ink-dim">
-            <h3 className="font-semibold text-ink">Sık yapılan hatalar</h3>
+            <h3 className="font-semibold text-ink">{t('Sık yapılan hatalar')}</h3>
             <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 marker:text-ink-faint">
               {ex.mistakes.map((line) => <li key={line}>{line}</li>)}
             </ul>
@@ -274,11 +277,11 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
 
         {ex.cue !== '' && (
           <p className="mt-4 border-l-2 border-load pl-3 text-sm text-ink-dim">
-            <b className="font-semibold text-ink">Dikkat:</b> {ex.cue}
+            <b className="font-semibold text-ink">{t('Dikkat:')}</b> {ex.cue}
           </p>
         )}
 
-        <p className="mt-4 text-xs text-ink-faint">{[ex.name_en, ex.equipment_tr, LEVEL[ex.level]].filter(Boolean).join(' · ')}</p>
+        <p className="mt-4 text-xs text-ink-faint">{[ex.name_en !== ex.name && ex.name_en, ex.equipment_tr, t(LEVEL[ex.level] ?? '')].filter(Boolean).join(' · ')}</p>
       </div>
     </article>
   )

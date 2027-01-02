@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 
 import { stickSpeed } from '../lib/figureZoom'
+import { t } from '../lib/i18n'
 import type { Camera } from './StageView'
 
 /** Topuzun ortadan en cok uzaklasmasi (px). */
@@ -32,7 +33,7 @@ export function Joystick({ view }: { view: RefObject<Camera> }) {
   return (
     <button
       type="button"
-      aria-label="Figürü çevir"
+      aria-label={t('Figürü çevir')}
       className="grid size-16 touch-none select-none place-items-center rounded-full border border-edge bg-glass"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)

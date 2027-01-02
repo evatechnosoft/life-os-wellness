@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useBack } from '../lib/back'
 import { alternatives, EXERCISES, type Exercise as ExerciseData, find, mediaUrl, search } from '../lib/exercises'
+import { t } from '../lib/i18n'
 import { useMuscleLook } from '../lib/muscleLook'
 import { Chip } from './Chip'
 import { Exercise } from './Exercise'
@@ -61,7 +62,7 @@ function Swaps({ ex }: { ex: ExerciseData }) {
   if (swaps.length === 0) return null
   return (
     <span className="block truncate text-xs text-ink-faint">
-      yerine: {swaps.map((a) => a.name).join(' · ')}
+      {t('yerine: {names}', { names: swaps.map((a) => a.name).join(' · ') })}
     </span>
   )
 }
@@ -111,38 +112,38 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Hareket, kas ya da alet ara"
-        aria-label="Hareket ara"
+        placeholder={t('Hareket, kas ya da alet ara')}
+        aria-label={t('Hareket ara')}
         className="min-h-11 rounded-pill bg-glass-inset px-4 text-sm text-ink outline-none focus:ring-2 focus:ring-a1"
       />
 
       {/* Iki filtre de yatay kaydirilan cip seridi: native select masaustu
           acilir menusu aciyordu, telefonda yabanci duruyor. Kenara tasarak
           (-mx-4) seridin devami oldugu gorunsun. */}
-      <div aria-label="Bölge" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div aria-label={t('Bölge')} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Object.keys(MUSCLE).map((m) => (
           <span key={m} className="shrink-0">
-            <Chip label={m} selected={muscle === m} onToggle={() => setMuscle(m)} />
+            <Chip label={t(m)} selected={muscle === m} onToggle={() => setMuscle(m)} />
           </span>
         ))}
       </div>
-      <div aria-label="Alet" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div aria-label={t('Alet')} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Object.keys(EQUIPMENT).map((o) => (
           <span key={o} className="shrink-0">
-            <Chip label={o} selected={equipment === o} onToggle={() => setEquipment(o)} />
+            <Chip label={t(o)} selected={equipment === o} onToggle={() => setEquipment(o)} />
           </span>
         ))}
       </div>
 
       <div className="flex items-center justify-between">
         <p className="text-xs text-ink-faint">
-          {list.length} hareket{list.length !== EXERCISES.length && ` · ${EXERCISES.length} içinden`}
+          {t(list.length === EXERCISES.length ? '{n} hareket' : '{n} hareket · {all} içinden', { n: list.length, all: EXERCISES.length })}
         </p>
-        <div className="flex gap-1" role="group" aria-label="Görünüm">
+        <div className="flex gap-1" role="group" aria-label={t('Görünüm')}>
           {(['bar', 'grid'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => pickView(v)}
               className={`min-h-9 rounded-pill px-3 text-xs ${view === v ? 'bg-a1 text-solid' : 'bg-glass text-ink-dim'}`}>
-              {v === 'bar' ? 'Liste' : 'Kart'}
+              {t(v === 'bar' ? 'Liste' : 'Kart')}
             </button>
           ))}
         </div>
@@ -150,7 +151,7 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
 
       {list.length === 0 ? (
         <p className="glass-card p-4 text-sm text-ink-dim">
-          Bu filtrede hareket yok.
+          {t('Bu filtrede hareket yok.')}
         </p>
       ) : view === 'grid' ? (
         <ul className="grid grid-cols-2 gap-2">

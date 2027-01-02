@@ -3,6 +3,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { useBack } from '../../web/src/lib/back'
 import { byMuscle, type Exercise as Ex, find } from '../../web/src/lib/exercises'
 import { toggleFavorite, useFavorites } from '../../web/src/lib/favorites'
+import { t } from '../../web/src/lib/i18n'
+import { currentLang, LANGS, saveLang } from '../../web/src/lib/langs'
 import { muscleTitle } from '../../web/src/lib/muscleHeat'
 import type { Todo } from '../../web/src/lib/muscleTodo'
 import { Credits } from '../../web/src/ui/Credits'
@@ -19,8 +21,9 @@ const BodyFigure = lazy(() => import('../../web/src/ui/BodyFigure').catch(() => 
 
 /** Acik hareket adreste durur (#Leg_Press): tarayicinin geri tusu calisir, baglanti paylasilir. */
 const fromHash = () => find(decodeURIComponent(location.hash.slice(1)))
-/** Sayfada acilan liste: kaydedilenler. Kas adlariyla karismaz. */
+/** Kas adi olmayan alt sayfalar: kaydedilenler ve dil. */
 const SAVED = '*'
+const LANG = '@'
 const row = (ex: Ex, assist = false): Todo => ({ ex, done: 0, want: 0, assist })
 
 const Star = ({ on }: { on: boolean }) => (
@@ -36,6 +39,7 @@ export function Guide() {
   const [move, setMove] = useState(fromHash)
   const [sheet, setSheet] = useState<string | null>(null)
   const favorites = useFavorites()
+  const lang = currentLang()
   /** Hareketten donunce liste kaldigi yerden devam eder. */
   const listAt = useRef(0)
   const moveId = move?.id ?? null
@@ -51,7 +55,7 @@ export function Guide() {
   useBack(move !== null, () => history.back())
 
   const saved = favorites.flatMap((id) => find(id) ?? []).map((ex) => row(ex))
-  const muscle = sheet === SAVED ? null : sheet
+  const muscle = sheet === SAVED || sheet === LANG ? null : sheet
   const items = muscle === null ? saved : byMuscle(muscle, { includeSecondary: true })
     .map((ex) => row(ex, !ex.primary.includes(muscle)))
     .sort((a, b) => Number(a.assist) - Number(b.assist))
@@ -61,8 +65,8 @@ export function Guide() {
       {move !== null && (
         <>
           <div className="flex items-center justify-between">
-            <a href="#" className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-field px-2 text-sm text-ink-dim active:bg-glass"><span aria-hidden className="text-lg">‹</span>Tüm hareketler</a>
-            <button type="button" aria-label="Hareketi kaydet" aria-pressed={favorites.includes(move.id)} onClick={() => toggleFavorite(move.id)} className="-mr-2 grid size-11 place-items-center rounded-field active:bg-glass"><Star on={favorites.includes(move.id)} /></button>
+            <a href="#" className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-field px-2 text-sm text-ink-dim active:bg-glass"><span aria-hidden className="text-lg">‹</span>{t('Tüm hareketler')}</a>
+            <button type="button" aria-label={t('Hareketi kaydet')} aria-pressed={favorites.includes(move.id)} onClick={() => toggleFavorite(move.id)} className="-mr-2 grid size-11 place-items-center rounded-field active:bg-glass"><Star on={favorites.includes(move.id)} /></button>
           </div>
           <Exercise ex={move} onPick={open} />
         </>
@@ -70,31 +74,40 @@ export function Guide() {
       {/* Gizli kalir, kapanmaz: arama ve suzgecler donuste durur. */}
       <div hidden={move !== null}>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Hareket kılavuzu</h1>
-          {saved.length > 0 && <button type="button" onClick={() => setSheet(SAVED)} aria-label={`Kaydettiklerim, ${saved.length} hareket`} className="-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-field px-2 text-sm tabular-nums active:bg-glass"><Star on />{saved.length}</button>}
+          <h1 className="text-2xl font-semibold tracking-tight">{t('Hareket kılavuzu')}</h1>
+          <div className="-mr-2 flex items-center">
+            {saved.length > 0 && <button type="button" onClick={() => setSheet(SAVED)} aria-label={t('Kaydettiklerim, {n} hareket', { n: saved.length })} className="inline-flex min-h-11 items-center gap-1.5 rounded-field px-2 text-sm tabular-nums active:bg-glass"><Star on />{saved.length}</button>}
+            <button type="button" onClick={() => setSheet(LANG)} aria-label={t('Dil')} className="min-h-11 min-w-11 rounded-field px-2 text-sm uppercase text-ink-dim active:bg-glass">{lang}</button>
+          </div>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-ink-dim">Bir kasa dokun ya da listeden seç.</p>
+          <p className="text-sm text-ink-dim">{t('Bir kasa dokun ya da listeden seç.')}</p>
           <FigureBodyPicker />
         </div>
         {move === null && (
           <Suspense fallback={<Still />}>
-            <BodyFigure heat={{}} picked={muscle} label="Kas figürü. Kasa dokun, hareketleri açılsın" className={FIGURE} onTap={setSheet} onNear={() => {}} />
+            <BodyFigure heat={{}} picked={muscle} label={t('Kas figürü. Kasa dokun, hareketleri açılsın')} className={FIGURE} onTap={setSheet} onNear={() => {}} />
           </Suspense>
         )}
         <Exercises from={null} onOpen={open} />
       </div>
       <footer className="pt-6">
-        <p className="px-4 text-xs text-ink-dim">Genel bilgidir. Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez, önlemez. Ağrın ya da bir sağlık sorunun varsa başlamadan önce hekimine danış.</p>
+        <p className="px-4 text-xs text-ink-dim">{t('Genel bilgidir. Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez, önlemez. Ağrın ya da bir sağlık sorunun varsa başlamadan önce hekimine danış.')}</p>
         <Credits />
         <nav className="flex gap-2 px-2 text-xs text-ink-dim">
-          <a href="gizlilik.html" className="inline-flex min-h-11 items-center px-2 underline">Gizlilik</a>
-          <a href="mailto:support@evaitec.com?subject=Evaitec%20Fit" className="inline-flex min-h-11 items-center px-2 underline">Görüş bildir</a>
+          <a href={t('gizlilik.html')} className="inline-flex min-h-11 items-center px-2 underline">{t('Gizlilik')}</a>
+          <a href="mailto:support@evaitec.com?subject=Evaitec%20Fit" className="inline-flex min-h-11 items-center px-2 underline">{t('Görüş bildir')}</a>
         </nav>
       </footer>
 
-      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={muscle === null ? 'Kaydettiklerim' : muscleTitle(muscle)}>
-        <MoveList items={items} onPick={open} />
+      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={muscle !== null ? muscleTitle(muscle) : t(sheet === LANG ? 'Dil' : 'Kaydettiklerim')}>
+        {sheet === LANG ? (
+          <ul>
+            {Object.entries(LANGS).map(([code, { label }]) => (
+              <li key={code}><button type="button" lang={code} aria-pressed={code === lang} onClick={() => saveLang(code)} className={`min-h-11 w-full rounded-field px-2 text-left text-sm active:bg-glass-strong ${code === lang ? 'text-a1' : ''}`}>{label}</button></li>
+            ))}
+          </ul>
+        ) : <MoveList items={items} onPick={open} />}
       </Sheet>
     </div>
   )

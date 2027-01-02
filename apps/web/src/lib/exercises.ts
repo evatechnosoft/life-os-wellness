@@ -49,6 +49,8 @@ export interface Exercise {
   video?: string
   /** Ayni hareketin tutus / alet secenegi (genis-dar-ters). `family` ayni olanlar birbirinin yerine gecer. */
   variant?: { family: string; label: string }
+  /** Dar listedeki ad; yalniz cevrilmis kilavuzda dolu, yoksa `shortNames.ts`. */
+  short?: [name: string, detail: string]
   /** Sik yapilan hatalar; yalniz kilavuz surumunde dolu. */
   mistakes?: string[]
   /** Aramada taninan baska adlar; ekranda yazmaz. */

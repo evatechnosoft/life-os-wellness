@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import type { Outline } from '../lib/bodyCard'
 import { STANDING } from '../lib/figure/moves'
 import { FIT, pinch } from '../lib/figureZoom'
+import { t } from '../lib/i18n'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
 import { type Heat, strength, toneOf } from '../lib/muscleHeat'
 import { Joystick } from './Joystick'
@@ -59,11 +60,11 @@ export default function BodyFigure({ heat, picked, label, note, className, onTap
             <MuscleFigure heat={heat} frame={0} picked={picked} className="mx-auto h-full scale-90" />
           </StageView>
       </div>
-      {(note ?? hint) && <span className="mt-1 text-xs text-ink-dim">{note ?? 'Çevir ya da basılı tut, yaklaşsın'}</span>}
+      {(note ?? hint) && <span className="mt-1 text-xs text-ink-dim">{note ?? t('Çevir ya da basılı tut, yaklaşsın')}</span>}
       <div className="relative z-10 mt-1 flex items-center gap-2">
-        <button type="button" aria-label="Figürü küçült" onClick={() => zoom(1 / STEP)} className={`${control} text-lg`}>−</button>
+        <button type="button" aria-label={t('Figürü küçült')} onClick={() => zoom(1 / STEP)} className={`${control} text-lg`}>−</button>
         <Joystick view={view} />
-        <button type="button" aria-label="Figürü büyüt" onClick={() => zoom(STEP)} className={`${control} text-lg`}>+</button>
+        <button type="button" aria-label={t('Figürü büyüt')} onClick={() => zoom(STEP)} className={`${control} text-lg`}>+</button>
       </div>
     </div>
   )
