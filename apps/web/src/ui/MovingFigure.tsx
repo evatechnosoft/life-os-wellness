@@ -2,6 +2,7 @@ import { type ReactNode, useRef, useState } from 'react'
 
 import { VideoIcon } from './VideoPanel'
 import type { Exercise } from '../lib/exercises'
+import { MORE_MOVES } from '../lib/figure/moreMoves'
 import { DEFAULT_GLOW, MOVES } from '../lib/figure/moves'
 import { clockAt, repAt } from '../lib/figure/rep'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
@@ -24,7 +25,7 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
   picked?: string | null
   onMuscle?: (muscle: string | null) => void
 }) {
-  const move = MOVES[ex.id]
+  const move = MOVES[ex.id] ?? MORE_MOVES[ex.id]
   const colors = useMuscleColors()
   const [failed, setFailed] = useState(false)
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)

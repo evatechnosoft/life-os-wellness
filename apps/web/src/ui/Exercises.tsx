@@ -1,32 +1,37 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { useBack } from '../lib/back'
-import { alternatives, EXERCISES, type Exercise as ExerciseData, find, search } from '../lib/exercises'
+import { alternatives, EXERCISES, type Exercise as ExerciseData, find, mediaUrl, search } from '../lib/exercises'
+import { useMuscleLook } from '../lib/muscleLook'
 import { Chip } from './Chip'
 import { Exercise } from './Exercise'
 
 /** Salonda sorulan gercek soru: "hangi aletle?" Liste once ona gore daralir. */
-const EQUIPMENT = [
-  { id: 'all', label: 'Hepsi' },
-  { id: 'machine', label: 'Makine' },
-  { id: 'dumbbell', label: 'Dambıl' },
-  { id: 'cable', label: 'Kablo' },
-  { id: 'barbell', label: 'Barbell' },
-  { id: 'body only', label: 'Vücut' },
-] as const
+export const EQUIPMENT: Record<string, string[] | null> = {
+  Hepsi: null,
+  Makine: ['machine'],
+  Dambıl: ['dumbbell', 'kettlebells'],
+  Kablo: ['cable'],
+  Bar: ['barbell', 'e-z curl bar'],
+  Vücut: ['body only'],
+  Lastik: ['bands'],
+}
 
-const MUSCLE = [
-  { id: 'all', label: 'Hepsi' },
-  { id: 'chest', label: 'Göğüs' },
-  { id: 'lats', label: 'Sırt' },
-  { id: 'quadriceps', label: 'Ön bacak' },
-  { id: 'hamstrings', label: 'Arka bacak' },
-  { id: 'glutes', label: 'Kalça' },
-  { id: 'shoulders', label: 'Omuz' },
-  { id: 'abdominals', label: 'Karın' },
-  { id: 'biceps', label: 'Biseps' },
-  { id: 'triceps', label: 'Triseps' },
-] as const
+export const MUSCLE: Record<string, string[] | null> = {
+  Hepsi: null,
+  Göğüs: ['chest'],
+  Sırt: ['lats', 'middle back', 'traps'],
+  Bel: ['lower back'],
+  Omuz: ['shoulders'],
+  Biseps: ['biceps'],
+  Triseps: ['triceps'],
+  Önkol: ['forearms'],
+  Karın: ['abdominals'],
+  Kalça: ['glutes', 'abductors', 'adductors', 'hip flexors'],
+  'Ön bacak': ['quadriceps'],
+  'Arka bacak': ['hamstrings'],
+  Baldır: ['calves'],
+}
 
 type View = 'bar' | 'grid'
 const VIEW_KEY = 'exercises.view'
@@ -40,10 +45,11 @@ function readView(): View {
 }
 
 function Thumb({ e, className }: { e: ExerciseData; className: string }) {
+  const { body } = useMuscleLook()
   return e.media[0] === undefined ? (
     <span className={`bg-glass-inset ${className}`} />
   ) : (
-    <img src={e.media[0].url} alt="" loading="lazy" decoding="async" className={`bg-bg-deep object-cover ${className}`} />
+    <img src={mediaUrl(e.media[0], body)} alt="" loading="lazy" decoding="async" className={`bg-bg-deep object-cover ${className}`} />
   )
 }
 
@@ -54,7 +60,7 @@ function Swaps({ ex }: { ex: ExerciseData }) {
     .slice(0, 2)
   if (swaps.length === 0) return null
   return (
-    <span className="block truncate text-xs text-ink-faint/70">
+    <span className="block truncate text-xs text-ink-faint">
       yerine: {swaps.map((a) => a.name).join(' · ')}
     </span>
   )
@@ -68,8 +74,8 @@ function Swaps({ ex }: { ex: ExerciseData }) {
  */
 export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id: string) => void }) {
   const [query, setQuery] = useState('')
-  const [equipment, setEquipment] = useState<(typeof EQUIPMENT)[number]['id']>('all')
-  const [muscle, setMuscle] = useState<(typeof MUSCLE)[number]['id']>('all')
+  const [equipment, setEquipment] = useState('Hepsi')
+  const [muscle, setMuscle] = useState('Hepsi')
   const [open, setOpen] = useState<string | null>(from)
   const show = onOpen ?? setOpen
   const [view, setView] = useState<View>(readView)
@@ -85,8 +91,8 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
   const list = useMemo(
     () =>
       search(query)
-        .filter((e) => equipment === 'all' || e.equipment === equipment)
-        .filter((e) => muscle === 'all' || e.primary.includes(muscle)),
+        .filter((e) => EQUIPMENT[equipment]?.includes(e.equipment) ?? true)
+        .filter((e) => MUSCLE[muscle] == null || e.primary.some((m) => MUSCLE[muscle]!.includes(m))),
     [query, equipment, muscle],
   )
 
@@ -105,7 +111,8 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Hareket ara"
+        placeholder="Hareket, kas ya da alet ara"
+        aria-label="Hareket ara"
         className="min-h-11 rounded-pill bg-glass-inset px-4 text-sm text-ink outline-none focus:ring-2 focus:ring-a1"
       />
 
@@ -113,16 +120,16 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
           acilir menusu aciyordu, telefonda yabanci duruyor. Kenara tasarak
           (-mx-4) seridin devami oldugu gorunsun. */}
       <div aria-label="Bölge" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {MUSCLE.map((m) => (
-          <span key={m.id} className="shrink-0">
-            <Chip label={m.label} selected={muscle === m.id} onToggle={() => setMuscle(m.id)} />
+        {Object.keys(MUSCLE).map((m) => (
+          <span key={m} className="shrink-0">
+            <Chip label={m} selected={muscle === m} onToggle={() => setMuscle(m)} />
           </span>
         ))}
       </div>
       <div aria-label="Alet" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {EQUIPMENT.map((o) => (
-          <span key={o.id} className="shrink-0">
-            <Chip label={o.label} selected={equipment === o.id} onToggle={() => setEquipment(o.id)} />
+        {Object.keys(EQUIPMENT).map((o) => (
+          <span key={o} className="shrink-0">
+            <Chip label={o} selected={equipment === o} onToggle={() => setEquipment(o)} />
           </span>
         ))}
       </div>

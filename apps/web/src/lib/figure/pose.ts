@@ -36,6 +36,8 @@ export interface Pose {
   /** Govdenin one egimi; -90 sirtustu (bas -z yonunde), 90 yuzustu. */
   tilt?: number
   turn?: number
+  /** Yana yatis; -90 sol yan uzerinde. */
+  roll?: number
   /** Belden one bukulme, yana egilme, donme. */
   spine?: V3
   /** Basin one egimi ve donusu. */
@@ -106,7 +108,7 @@ export function solve(pose: Pose, joints: Joints): { bones: Bones; grips: Grips 
   const hang = (parent: string, name: string): Vector3 =>
     J(name).sub(spot[parent]!.rest).applyQuaternion(spot[parent]!.q).add(spot[parent]!.p)
 
-  put('pelvis', vec(pose.at), turnBy(Y, pose.turn ?? 0).multiply(turnBy(X, pose.tilt ?? 0)), J('pelvis'))
+  put('pelvis', vec(pose.at), turnBy(Y, pose.turn ?? 0).multiply(turnBy(X, pose.tilt ?? 0)).multiply(turnBy(Z, pose.roll ?? 0)), J('pelvis'))
   const [flex, side, twist] = pose.spine ?? [0, 0, 0]
   let last = 'pelvis'
   const chain = (name: string, f: number, s: number, t: number): void => {
@@ -231,6 +233,7 @@ export function flip(pose: Pose): Pose {
     ...pose,
     at: mirror(pose.at),
     turn: -(pose.turn ?? 0),
+    roll: -(pose.roll ?? 0),
     spine: pose.spine && [pose.spine[0], -pose.spine[1], -pose.spine[2]],
     head: pose.head && [pose.head[0], -pose.head[1]],
     hand: pose.right?.hand ? flipHand(pose.right.hand) : pose.hand,

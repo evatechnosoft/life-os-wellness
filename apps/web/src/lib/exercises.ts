@@ -49,6 +49,10 @@ export interface Exercise {
   video?: string
   /** Ayni hareketin tutus / alet secenegi (genis-dar-ters). `family` ayni olanlar birbirinin yerine gecer. */
   variant?: { family: string; label: string }
+  /** Sik yapilan hatalar; yalniz kilavuz surumunde dolu. */
+  mistakes?: string[]
+  /** Aramada taninan baska adlar; ekranda yazmaz. */
+  aka?: string
   /** Dean'e onerilmez (bel agrisi, bas donmesi); kutuphanede durur. */
   avoid?: boolean
   /** Kare basina vurgu noktalari. Bos = o kareye henuz bakilmadi, ekran figure duser. */
@@ -123,7 +127,7 @@ export function byMuscle(muscle: string, opts: { includeSecondary?: boolean } = 
   // Ikincil kas varsayilan olarak sayilmaz: bench press'i "omuz hareketi" saymak
   // haftalik set sayimini sisirir ve coach.ts yanlis uyari verir.
   return EXERCISES.filter(
-    (e) => e.primary.includes(muscle) || (opts.includeSecondary === true && e.secondary_tr.includes(muscle)),
+    (e) => e.primary.includes(muscle) || (opts.includeSecondary === true && e.secondary.includes(muscle)),
   )
 }
 
@@ -193,8 +197,16 @@ export function regionsFor(ex: Exercise): Regions {
 export function search(query: string): Exercise[] {
   const q = fold(query.trim())
   if (q === '') return EXERCISES
-  return EXERCISES.filter((e) => fold(e.name).includes(q) || fold(e.name_en).includes(q))
+  const words = q.split(/\s+/)
+  const named = (e: Exercise): boolean => fold(e.name).includes(q) || fold(e.name_en).includes(q)
+  return EXERCISES.filter((e) => {
+    const text = fold([e.name, e.name_en, e.equipment_tr, ...e.primary_tr, e.aka ?? ''].join(' '))
+    return words.every((w) => text.includes(w))
+  }).sort((a, b) => Number(named(b)) - Number(named(a)))
 }
+
+/** `{body}` tasiyan resim adresi secili figure gore tamamlanir; digerleri aynen kalir. */
+export const mediaUrl = (media: Media, body: string): string => media.url.replace('{body}', body)
 
 /** Bolgenin karttaki rolu: vurgunun rengini bu belirler. */
 export function roleOf(region: string, r: Regions): 'work' | 'assist' | 'load' | null {

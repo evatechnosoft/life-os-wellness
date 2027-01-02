@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import catalog from '../../data/exercises.json'
 import { type Model, nearestId, parseModel } from './model'
+import { MORE_MOVES } from './moreMoves'
 import { MOVES } from './moves'
 import { flip, type Pose, solve, type V3 } from './pose'
 import { clockAt, repAt } from './rep'
@@ -80,7 +81,7 @@ describe('model', () => {
   })
 
   it('zone yalniz modelde olan kasi gosterir', () => {
-    for (const { zone } of Object.values(MOVES)) if (zone) expect(model.head.muscles).toContain(zone[0])
+    for (const { zone } of Object.values({ ...MOVES, ...MORE_MOVES })) if (zone) expect(model.head.muscles).toContain(zone[0])
   })
 
   it('calisan ve yardimci her kas modelde var', () => {
@@ -95,7 +96,7 @@ describe('hareketler', () => {
   })
 
   const bodies = [['erkek', joints], ['kadin', woman.head.joints]] as const
-  it.each(Object.entries(MOVES).flatMap(([id, move]) => bodies.map(([who, own]) => [id, who, move, own] as const)))('%s, %s: eller yerine yetisir, aletler sayidir, ayak yere batmaz', (_, __, move, own) => {
+  it.each(Object.entries({ ...MOVES, ...MORE_MOVES }).flatMap(([id, move]) => bodies.map(([who, own]) => [id, who, move, own] as const)))('%s, %s: eller yerine yetisir, aletler sayidir, ayak yere batmaz', (_, __, move, own) => {
     for (const t of TIMES) {
       const pose = move.pose(t)
       const { bones, grips } = solve(pose, own)
@@ -121,7 +122,7 @@ describe('hareketler', () => {
   })
 
   it('dongu basladigi durusta biter', () => {
-    for (const move of Object.values(MOVES).filter((m) => m.loop)) {
+    for (const move of Object.values({ ...MOVES, ...MORE_MOVES }).filter((m) => m.loop)) {
       const [a, b] = [solve(move.pose(0), joints), solve(move.pose(1), joints)]
       expect(gap(a.grips.L, b.grips.L)).toBeLessThan(1e-6)
       expect(b.bones.footL!.elements[13]).toBeCloseTo(a.bones.footL!.elements[13]!, 6)

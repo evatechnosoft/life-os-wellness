@@ -1,8 +1,9 @@
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 
 import { db } from '../lib/db'
-import { type Exercise as Ex, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
+import { type Exercise as Ex, mediaUrl, regionsFor, type Regions, roleOf, type Spot } from '../lib/exercises'
 import { muscleTitle } from '../lib/muscleHeat'
+import { useMuscleLook } from '../lib/muscleLook'
 import { nearMoves, nearMuscles } from '../lib/muscleTodo'
 import { Chip } from './Chip'
 import { MoveList } from './MoveList'
@@ -78,6 +79,8 @@ const REGION_LABEL: Record<string, string> = {
   boyun: 'boyun',
 }
 
+const LEVEL: Record<string, string> = { beginner: 'başlangıç', intermediate: 'orta', expert: 'ileri' }
+
 const TINT: Record<'work' | 'assist' | 'load', string> = {
   work: 'var(--color-muscle-work)',
   assist: 'var(--color-muscle-assist)',
@@ -128,7 +131,8 @@ function frameLabel(index: number, total: number): string {
 function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: () => void }) {
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const urls = ex.media.map((m) => m.url)
+  const { body } = useMuscleLook()
+  const urls = ex.media.map((m) => mediaUrl(m, body))
   const srcs = useCachedImages(urls)
   const total = urls.length
 
@@ -181,21 +185,25 @@ function Frames({ ex, regions, onVideo }: { ex: Ex; regions: Regions; onVideo?: 
         </span>
       </div>
       <div className="mt-2 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setPlaying((v) => !v)}
-          aria-pressed={playing}
-          className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
-        >
-          {playing ? 'Duraklat' : 'Oynat'}
-        </button>
-        <button
-          type="button"
-          onClick={() => setAt((v) => (v + 1) % total)}
-          className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
-        >
-          Kareyi değiştir
-        </button>
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => setPlaying((v) => !v)}
+              aria-pressed={playing}
+              className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
+            >
+              {playing ? 'Duraklat' : 'Oynat'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAt((v) => (v + 1) % total)}
+              className="min-h-11 rounded-field bg-glass-strong px-4 text-sm"
+            >
+              Kareyi değiştir
+            </button>
+          </>
+        )}
         {video}
       </div>
     </div>
@@ -255,13 +263,22 @@ export function Exercise({ ex, onPick }: { ex: Ex; onPick?: (id: string) => void
           ))}
         </ol>
 
+        {ex.mistakes && (
+          <section className="mt-4 text-sm text-ink-dim">
+            <h3 className="font-semibold text-ink">Sık yapılan hatalar</h3>
+            <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 marker:text-ink-faint">
+              {ex.mistakes.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </section>
+        )}
+
         {ex.cue !== '' && (
           <p className="mt-4 border-l-2 border-load pl-3 text-sm text-ink-dim">
             <b className="font-semibold text-ink">Dikkat:</b> {ex.cue}
           </p>
         )}
 
-        <p className="mt-4 text-xs text-ink-faint">{ex.name_en} · {ex.equipment_tr}</p>
+        <p className="mt-4 text-xs text-ink-faint">{[ex.name_en, ex.equipment_tr, LEVEL[ex.level]].filter(Boolean).join(' · ')}</p>
       </div>
     </article>
   )
