@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Eva Hareket Kılavuzu</string>
-    <string name="title_activity_main">Eva Hareket Kılavuzu</string>
+    <string name="app_name">Evaitec Fit</string>
+    <string name="title_activity_main">Evaitec Fit</string>
     <string name="package_name">com.evaitec.moveguide</string>
     <string name="custom_url_scheme">com.evaitec.moveguide</string>
 </resources>

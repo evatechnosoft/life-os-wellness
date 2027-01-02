@@ -1,6 +1,6 @@
 # Play mağaza metni
 
-- **Ad (en çok 30):** Eva Hareket Kılavuzu
+- **Ad (en çok 30):** Evaitec Fit: Hareket Kılavuzu
 - **Kısa açıklama (en çok 80):** Kasa dokun, hareketi gör: 3B figürle salon hareketleri kılavuzu.
 - **Kategori:** Sağlık ve Fitness
 - **Gizlilik adresi:** https://fit.evaitec.com/plan/sade/gizlilik.html

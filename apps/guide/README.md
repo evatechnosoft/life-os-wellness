@@ -1,4 +1,4 @@
-# Eva Hareket Kılavuzu
+# Evaitec Fit: Hareket Kılavuzu
 
 Ana uygulamadan ayrı derlenen, yalnız hareketleri gösteren sürüm (`com.evaitec.moveguide`). Ekranlar `apps/web/src`'den gelir; hesap, kayıt, sağlık izni yok. Fotoğraf ve videolar internetten.
 
