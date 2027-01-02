@@ -1,4 +1,4 @@
-package com.evaitec.moveguide;
+package com.evaitec.fit;
 
 import android.os.Bundle;
 
