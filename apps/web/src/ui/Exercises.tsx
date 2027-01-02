@@ -25,7 +25,7 @@ export const MUSCLE: Record<string, string[] | null> = {
   Omuz: ['shoulders'],
   Biseps: ['biceps'],
   Triseps: ['triceps'],
-  Önkol: ['forearms'],
+  Bilek: ['forearms'],
   Karın: ['abdominals'],
   Kalça: ['glutes', 'abductors', 'adductors', 'hip flexors'],
   'Ön bacak': ['quadriceps'],
