@@ -1,0 +1,3 @@
+@import "../../web/src/index.css";
+/* Ekranlar apps/web'den geliyor; siniflari orada da aransin. */
+@source "../../web/src";
