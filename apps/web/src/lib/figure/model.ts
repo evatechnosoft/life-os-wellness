@@ -2,9 +2,12 @@ import {
   Bone, BufferAttribute, BufferGeometry, type Color, DataTexture, FloatType, Matrix4, MeshStandardMaterial, RGBAFormat, Skeleton, SkinnedMesh, Vector2, Vector3, Vector4,
 } from 'three'
 
+import bodyWomanUrl from '../../assets/figure/body-woman.bin?url'
 import bodyUrl from '../../assets/figure/body.bin?url'
+import figureWomanUrl from '../../assets/figure/figure-woman.bin?url'
 import figureUrl from '../../assets/figure/figure.bin?url'
 import { EDGE } from '../muscleFrame'
+import type { FigureBody } from '../muscleLook'
 import { type Grips, type Pose, solve, type V3 } from './pose'
 
 /** `export_rig.py` / `export_body.py` cikisinin basligi. `bones` bossa model durur, bukulmez. */
@@ -90,16 +93,20 @@ function markCores(kind: Uint8Array, position: Float32Array, n: number): void {
 
 /** `figure` hareket eder; `body` Bugun'de duran figur: kaslari tek puruzsuz yuzey, kemigi yok. */
 export type ModelName = 'figure' | 'body'
-const URLS: Record<ModelName, string> = { figure: figureUrl, body: bodyUrl }
-const loading = new Map<ModelName, Promise<Model>>()
-export function loadModel(name: ModelName): Promise<Model> {
-  const model = loading.get(name) ?? fetch(URLS[name]).then(async (r) => {
+const URLS: Record<FigureBody, Record<ModelName, string>> = {
+  man: { figure: figureUrl, body: bodyUrl },
+  woman: { figure: figureWomanUrl, body: bodyWomanUrl },
+}
+const loading = new Map<string, Promise<Model>>()
+export function loadModel(name: ModelName, body: FigureBody): Promise<Model> {
+  const url = URLS[body][name]
+  const model = loading.get(url) ?? fetch(url).then(async (r) => {
     if (!r.ok) throw new Error(`figure ${r.status}`)
     return parseModel(await r.arrayBuffer())
   })
-  loading.set(name, model)
+  loading.set(url, model)
   // Inmeyen model bir sonraki acilista yeniden denensin.
-  model.catch(() => loading.delete(name))
+  model.catch(() => loading.delete(url))
   return model
 }
 

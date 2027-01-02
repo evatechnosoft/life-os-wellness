@@ -6,6 +6,7 @@ import { muscleTitle } from '../../web/src/lib/muscleHeat'
 import { Credits } from '../../web/src/ui/Credits'
 import { Exercise } from '../../web/src/ui/Exercise'
 import { Exercises } from '../../web/src/ui/Exercises'
+import { FigureBodyPicker } from '../../web/src/ui/FigureBodyPicker'
 import { MoveList } from '../../web/src/ui/MoveList'
 import { MuscleFigure } from '../../web/src/ui/MuscleFigure'
 import { Sheet } from '../../web/src/ui/Sheet'
@@ -51,7 +52,10 @@ export function Guide() {
       {/* Gizli kalir, kapanmaz: arama ve suzgecler donuste durur. */}
       <div hidden={move !== null}>
         <h1 className="text-2xl font-semibold tracking-tight">Hareket kılavuzu</h1>
-        <p className="mt-1 text-sm text-ink-dim">Bir kasa dokun ya da listeden seç.</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-ink-dim">Bir kasa dokun ya da listeden seç.</p>
+          <FigureBodyPicker />
+        </div>
         {move === null && (
           <Suspense fallback={<Still />}>
             <BodyFigure heat={{}} picked={muscle} label="Kas figürü. Kasa dokun, hareketleri açılsın" className={FIGURE} onTap={setMuscle} onNear={() => {}} />
