@@ -6,10 +6,10 @@ def key = new Properties()
 if (keyFile.exists()) keyFile.withReader('UTF-8') { key.load(it) }
 
 android {
-    namespace = "com.evaitec.moveguide"
+    namespace = "com.evaitec.fit"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.evaitec.moveguide"
+        applicationId "com.evaitec.fit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 4
