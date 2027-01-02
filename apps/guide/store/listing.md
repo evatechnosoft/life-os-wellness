@@ -4,7 +4,7 @@
 - **Kısa açıklama (en çok 80):** Kasa dokun, hareketi gör: 3B figürle salon hareketleri kılavuzu.
 - **Kategori:** Sağlık ve Fitness
 - **Gizlilik adresi:** https://fit.evaitec.com/plan/sade/gizlilik.html
-- **Simge:** `icon-512.png` · **Tanıtım görseli:** `feature-1024x500.png` · **Telefon:** `phone-1..5.png`
+- **Simge:** `icon-512.png` · **Tanıtım görseli:** `feature-1024x500.png` · **Telefon:** `phone-1..6.png`
 
 ## Tam açıklama
 
