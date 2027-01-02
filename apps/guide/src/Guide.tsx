@@ -21,9 +21,11 @@ const BodyFigure = lazy(() => import('../../web/src/ui/BodyFigure').catch(() => 
 
 /** Acik hareket adreste durur (#Leg_Press): tarayicinin geri tusu calisir, baglanti paylasilir. */
 const fromHash = () => find(decodeURIComponent(location.hash.slice(1)))
-/** Kas adi olmayan alt sayfalar: kaydedilenler ve dil. */
+/** Kas adi olmayan alt sayfalar: kaydedilenler, dil, lisanslar. */
 const SAVED = '*'
 const LANG = '@'
+const ABOUT = '?'
+const TITLES: Record<string, string> = { [SAVED]: 'Kaydettiklerim', [LANG]: 'Dil', [ABOUT]: 'Hakkında ve lisanslar' }
 const row = (ex: Ex, assist = false): Todo => ({ ex, done: 0, want: 0, assist })
 
 const Star = ({ on }: { on: boolean }) => (
@@ -55,7 +57,7 @@ export function Guide() {
   useBack(move !== null, () => history.back())
 
   const saved = favorites.flatMap((id) => find(id) ?? []).map((ex) => row(ex))
-  const muscle = sheet === SAVED || sheet === LANG ? null : sheet
+  const muscle = sheet === null || sheet in TITLES ? null : sheet
   const items = muscle === null ? saved : byMuscle(muscle, { includeSecondary: true })
     .map((ex) => row(ex, !ex.primary.includes(muscle)))
     .sort((a, b) => Number(a.assist) - Number(b.assist))
@@ -90,18 +92,23 @@ export function Guide() {
           </Suspense>
         )}
         <Exercises from={null} onOpen={open} />
+        <footer className="pt-6 text-xs text-ink-dim">
+          <p className="px-2">{t('Genel bilgidir, hekim önerisinin yerine geçmez.')}</p>
+          <nav className="flex flex-wrap">
+            <button type="button" onClick={() => setSheet(ABOUT)} className="min-h-11 px-2 underline">{t('Hakkında ve lisanslar')}</button>
+            <a href={t('gizlilik.html')} className="inline-flex min-h-11 items-center px-2 underline">{t('Gizlilik')}</a>
+            <a href="mailto:support@evaitec.com?subject=Evaitec%20Fit" className="inline-flex min-h-11 items-center px-2 underline">{t('Görüş bildir')}</a>
+          </nav>
+        </footer>
       </div>
-      <footer className="pt-6">
-        <p className="px-4 text-xs text-ink-dim">{t('Genel bilgidir. Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez, önlemez. Ağrın ya da bir sağlık sorunun varsa başlamadan önce hekimine danış.')}</p>
-        <Credits />
-        <nav className="flex gap-2 px-2 text-xs text-ink-dim">
-          <a href={t('gizlilik.html')} className="inline-flex min-h-11 items-center px-2 underline">{t('Gizlilik')}</a>
-          <a href="mailto:support@evaitec.com?subject=Evaitec%20Fit" className="inline-flex min-h-11 items-center px-2 underline">{t('Görüş bildir')}</a>
-        </nav>
-      </footer>
 
-      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={muscle !== null ? muscleTitle(muscle) : t(sheet === LANG ? 'Dil' : 'Kaydettiklerim')}>
-        {sheet === LANG ? (
+      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={muscle !== null ? muscleTitle(muscle) : t(TITLES[sheet ?? SAVED]!)}>
+        {sheet === ABOUT ? (
+          <>
+            <p className="px-4 text-sm text-ink-dim">{t('Genel bilgidir. Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez, önlemez. Ağrın ya da bir sağlık sorunun varsa başlamadan önce hekimine danış.')}</p>
+            <Credits />
+          </>
+        ) : sheet === LANG ? (
           <ul>
             {Object.entries(LANGS).map(([code, { label }]) => (
               <li key={code}><button type="button" lang={code} aria-pressed={code === lang} onClick={() => saveLang(code)} className={`min-h-11 w-full rounded-field px-2 text-left text-sm active:bg-glass-strong ${code === lang ? 'text-a1' : ''}`}>{label}</button></li>

@@ -178,7 +178,7 @@ export function Exercises({ from, onOpen }: { from: string | null; onOpen?: (id:
                 onClick={() => show(e.id)}
                 className="glass-card flex w-full items-center gap-3 p-2.5 text-left active:scale-[0.99]"
               >
-                <Thumb e={e} className="size-14 shrink-0 rounded-field" />
+                <Thumb e={e} className="size-18 shrink-0 rounded-field" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">{e.name}</span>
                   <span className="block truncate text-xs text-ink-faint">
