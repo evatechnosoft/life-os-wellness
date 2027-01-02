@@ -1,6 +1,7 @@
 import '../vendor/evaVideo.js'
 
 import type { Exercise } from '../lib/exercises'
+import { t } from '../lib/i18n'
 
 /** Eva'nin video modulunun buradan kullanilan yuzu (vendor/evaVideo.js). */
 interface Player {
@@ -12,7 +13,7 @@ interface EvaVideoApi {
   youtubePlayer(frame: HTMLIFrameElement): Player
   makeDock(el: HTMLElement, opts: { onClose: () => void }): { mount(player: Player, caption: string): void; readonly player: Player | null }
 }
-const { youtubeFrame, youtubePlayer, makeDock } = (globalThis as unknown as { EvaVideo: EvaVideoApi }).EvaVideo
+const { STRINGS, youtubeFrame, youtubePlayer, makeDock } = (globalThis as unknown as { EvaVideo: EvaVideoApi }).EvaVideo
 
 let host: HTMLElement | null = null
 let dock: ReturnType<EvaVideoApi['makeDock']> | null = null
@@ -29,6 +30,7 @@ export function playExercise(ex: Exercise | null): void {
   const frame = ex && videoFrame(ex)
   if (!frame) return
   if (host === null || dock === null) {
+    for (const [name, text] of Object.entries(STRINGS)) STRINGS[name] = t(text)
     host = document.body.appendChild(document.createElement('div'))
     dock = makeDock(host, {
       onClose: () => {

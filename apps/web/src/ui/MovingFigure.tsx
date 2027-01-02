@@ -5,6 +5,7 @@ import type { Exercise } from '../lib/exercises'
 import { MORE_MOVES } from '../lib/figure/moreMoves'
 import { DEFAULT_GLOW, MOVES } from '../lib/figure/moves'
 import { clockAt, repAt } from '../lib/figure/rep'
+import { t } from '../lib/i18n'
 import { NEON, useMuscleColors } from '../lib/muscleColors'
 import StageView, { camera, type Shot, type Tint } from './StageView'
 
@@ -62,14 +63,14 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
           move={move}
           shot={shot}
           view={view}
-          label={`${ex.name}: hareketi yapan figür`}
+          label={t('{name}: hareketi yapan figür', { name: ex.name })}
           className="aspect-square rounded-field border border-edge-soft bg-bg-deep"
           onTap={onMuscle}
           onFail={() => setFailed(true)}
         >
-          <p className="absolute inset-0 grid place-items-center text-xs text-ink-faint">Figür hazırlanıyor…</p>
+          <p className="absolute inset-0 grid place-items-center text-xs text-ink-faint">{t('Figür hazırlanıyor…')}</p>
         </StageView>
-        {!turned && <span className="pointer-events-none absolute bottom-2 right-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-xs uppercase tracking-wider text-ink-dim backdrop-blur">Parmağınla çevir</span>}
+        {!turned && <span className="pointer-events-none absolute bottom-2 right-2 rounded-pill border border-edge bg-bg-deep/70 px-2.5 py-1 text-xs uppercase tracking-wider text-ink-dim backdrop-blur">{t('Parmağınla çevir')}</span>}
       </div>
       <div className="mt-2 flex items-start gap-2">
         <button
@@ -80,7 +81,7 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
             if (!playing) l.clock = clockAt(l.t, l.clock, move)
             setPlaying(!playing)
           }}
-          aria-label={playing ? 'Duraklat' : 'Oynat'}
+          aria-label={t(playing ? 'Duraklat' : 'Oynat')}
           className="grid size-11 shrink-0 place-items-center rounded-field bg-glass-strong"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="currentColor">
@@ -97,7 +98,7 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
               max={1}
               step="any"
               defaultValue={0}
-              aria-label="Hareketi ileri geri sar"
+              aria-label={t('Hareketi ileri geri sar')}
               className="block h-11 w-full accent-[var(--color-muscle-work)]"
               onInput={(e) => {
                 live.current.t = Number(e.currentTarget.value)
@@ -108,7 +109,7 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
             {ends && (
               <div className="-mt-2 flex justify-between text-xs text-ink-dim">
                 {STOPS.map((name, i) => (
-                  <button key={name} type="button" className="min-h-9 px-1" onClick={() => { live.current.target = i / 2; setPlaying(false) }}>{name}</button>
+                  <button key={name} type="button" className="min-h-9 px-1" onClick={() => { live.current.target = i / 2; setPlaying(false) }}>{t(name)}</button>
                 ))}
               </div>
             )}
@@ -118,13 +119,13 @@ export default function MovingFigure({ ex, fallback, onVideo, picked, onMuscle }
           type="button"
           onClick={() => setSlow((v) => !v)}
           aria-pressed={slow}
-          aria-label="Yavaş çekim"
+          aria-label={t('Yavaş çekim')}
           className={`min-h-11 min-w-12 shrink-0 rounded-field px-2 text-sm tabular-nums ${slow ? 'bg-ink text-bg-deep' : 'bg-glass-strong'}`}
         >
-          {slow ? '0,5×' : '1×'}
+          {slow ? t('0,5×') : '1×'}
         </button>
         {onVideo && (
-          <button type="button" onClick={onVideo} aria-label="Videoyu aç" className="grid size-11 shrink-0 place-items-center rounded-field bg-glass-strong">
+          <button type="button" onClick={onVideo} aria-label={t('Videoyu aç')} className="grid size-11 shrink-0 place-items-center rounded-field bg-glass-strong">
             <VideoIcon />
           </button>
         )}

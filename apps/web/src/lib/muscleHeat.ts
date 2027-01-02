@@ -1,5 +1,6 @@
 import type { Workout } from './db'
 import { find } from './exercises'
+import { langCode, t } from './i18n'
 import type { PlanExercise } from './workoutPlan'
 
 /** `work`: hareketin ana kasi. `assist`: yalniz yardim eden kas - calismis sayilmaz, ayri renkte durur. */
@@ -128,10 +129,10 @@ export function musclesOf(heat: Heat, tone: Tone): string[] {
   return Object.keys(NAMES).filter((m) => heat[m] && toneOf(heat[m]) === tone)
 }
 
-/** Kasin Turkce adi, basligin ilk harfi buyuk. */
+/** Kasin secili dildeki adi, basligin ilk harfi buyuk. */
 export function muscleTitle(muscle: string): string {
-  const name = NAMES[muscle] ?? muscle
-  return name.charAt(0).toLocaleUpperCase('tr') + name.slice(1)
+  const name = t(NAMES[muscle] ?? muscle)
+  return name.charAt(0).toLocaleUpperCase(langCode()) + name.slice(1)
 }
 
 export function hasTraining(workouts: Workout[]): boolean {

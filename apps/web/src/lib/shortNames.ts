@@ -103,4 +103,4 @@ const SHORT: Record<string, [name: string, detail: string]> = {
 }
 
 /** Tabloda olmayan (sunucudan gelen) hareket tam adiyla yazilir. */
-export const shortName = ({ id, name, equipment_tr }: Exercise): [name: string, detail: string] => SHORT[id] ?? [name, equipment_tr]
+export const shortName = ({ id, name, equipment_tr, short }: Exercise): [name: string, detail: string] => short ?? SHORT[id] ?? [name, equipment_tr]

@@ -6,6 +6,7 @@ import { loadModel } from '../lib/figure/model'
 import type { Move } from '../lib/figure/moves'
 import { type Orbit, Stage } from '../lib/figure/stage'
 import { FIT, MAX_ZOOM, pan, pinch, type Zoom } from '../lib/figureZoom'
+import { t } from '../lib/i18n'
 import { useMuscleLook } from '../lib/muscleLook'
 
 /** Figur genisligi kadar surukleme kac derece cevirir. */
@@ -214,7 +215,7 @@ export default function StageView({ move, shot, view, label, className, start = 
       ref={host}
       role={onTap ? 'button' : 'img'}
       tabIndex={0}
-      aria-label={`${label}. Ok tuşlarıyla etrafında dolaşılır`}
+      aria-label={`${label}. ${t('Ok tuşlarıyla etrafında dolaşılır')}`}
       className={`relative touch-pan-y select-none overflow-hidden ${className}`}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)

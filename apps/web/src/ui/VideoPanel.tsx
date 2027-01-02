@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { Exercise } from '../lib/exercises'
+import { t } from '../lib/i18n'
 import { videoFrame } from './videoDock'
 
 export const VideoIcon = () => (
@@ -31,11 +32,11 @@ export function VideoPanel({ ex, onClose, onSmall }: { ex: Exercise; onClose: ()
   return (
     <div>
       <div ref={box} className="aspect-square overflow-hidden rounded-field border border-edge-soft bg-black">
-        {!online && <p className="grid size-full place-items-center p-4 text-center text-sm text-ink-dim">Video için internet gerekir. Bağlantı gelince kendiliğinden açılır.</p>}
+        {!online && <p className="grid size-full place-items-center p-4 text-center text-sm text-ink-dim">{t('Video için internet gerekir. Bağlantı gelince kendiliğinden açılır.')}</p>}
       </div>
       <div className="mt-2 flex gap-2">
-        <button type="button" onClick={onClose} className={button}>Harekete dön</button>
-        <button type="button" onClick={onSmall} className={button}>Küçük pencere</button>
+        <button type="button" onClick={onClose} className={button}>{t('Harekete dön')}</button>
+        <button type="button" onClick={onSmall} className={button}>{t('Küçük pencere')}</button>
       </div>
     </div>
   )
