@@ -4,7 +4,6 @@
 node_modules/
 dist/
 dev-dist/
-dist-store/
 *.db
 *.log
 *_logs.txt
@@ -41,7 +40,7 @@ apps/web/android/debug.keystore
 # Secici gorselleri: upstream CDN de duruyor, build.mjs indirir.
 tools/secici/img/
 
-# Magaza surumunun deneme kopyasi (apps/web build:store ciktisi)
+# Magaza surumunun deneme kopyasi (apps/guide ciktisi)
 tools/secici/sade/
 
 # Gunluk pg_dump ciktisi (compose backup servisi, ZimaOS)

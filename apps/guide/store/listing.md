@@ -1,0 +1,21 @@
+# Play mağaza metni
+
+- **Ad (en çok 30):** Eva Hareket Kılavuzu
+- **Kısa açıklama (en çok 80):** Kasa dokun, hareketi gör: 3B figürle salon hareketleri kılavuzu.
+- **Kategori:** Sağlık ve Fitness
+- **Gizlilik adresi:** https://fit.evaitec.com/plan/sade/gizlilik.html
+- **Simge:** `icon-512.png`
+
+## Tam açıklama
+
+Salonda hangi hareket hangi kası çalıştırıyor? 3B figürde bir kasa dokun, o kasın hareketleri açılsın.
+
+- 59 hareket: makine, dambıl, kablo, bar ve vücut ağırlığı
+- Hareketi yapan 3B figür: parmağınla çevir, yavaşlat, ileri geri oynat
+- Çalışan, etkilenen ve yük binen kaslar ayrı renkte
+- Adım adım yapılış, benzer hareketler, fotoğraf ve video
+- Arama, kas ve alet süzgeci
+
+Hesap yok, reklam yok. Fotoğraf ve videolar için internet gerekir.
+
+Genel bilgidir, hekim önerisinin yerine geçmez.

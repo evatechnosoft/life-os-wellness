@@ -1,18 +1,18 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { useBack } from '../lib/back'
-import { byMuscle, find } from '../lib/exercises'
-import { muscleTitle } from '../lib/muscleHeat'
-import { Credits } from './Credits'
-import { Exercise } from './Exercise'
-import { Exercises } from './Exercises'
-import { MoveList } from './MoveList'
-import { MuscleFigure } from './MuscleFigure'
-import { Sheet } from './Sheet'
+import { useBack } from '../../web/src/lib/back'
+import { byMuscle, find } from '../../web/src/lib/exercises'
+import { muscleTitle } from '../../web/src/lib/muscleHeat'
+import { Credits } from '../../web/src/ui/Credits'
+import { Exercise } from '../../web/src/ui/Exercise'
+import { Exercises } from '../../web/src/ui/Exercises'
+import { MoveList } from '../../web/src/ui/MoveList'
+import { MuscleFigure } from '../../web/src/ui/MuscleFigure'
+import { Sheet } from '../../web/src/ui/Sheet'
 
 const FIGURE = 'h-[56svh] max-h-[640px] min-h-[340px]'
 const Still = () => <MuscleFigure heat={{}} frame={0} className={`mx-auto mb-11 scale-90 ${FIGURE}`} />
-const BodyFigure = lazy(() => import('./BodyFigure').catch(() => ({ default: Still })))
+const BodyFigure = lazy(() => import('../../web/src/ui/BodyFigure').catch(() => ({ default: Still })))
 
 /** Acik hareket adreste durur (#Leg_Press): tarayicinin geri tusu calisir, baglanti paylasilir. */
 const fromHash = () => find(decodeURIComponent(location.hash.slice(1)))
@@ -62,6 +62,7 @@ export function Guide() {
       <footer className="pt-6">
         <p className="px-4 text-xs text-ink-dim">Genel bilgidir, hekim önerisinin yerine geçmez.</p>
         <Credits />
+        <a href="gizlilik.html" className="inline-flex min-h-11 items-center px-4 text-xs text-ink-dim underline">Gizlilik</a>
       </footer>
 
       <Sheet open={muscle !== null} onClose={() => setMuscle(null)} title={muscle === null ? '' : muscleTitle(muscle)}>
