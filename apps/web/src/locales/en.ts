@@ -12,6 +12,8 @@ const words = {
   'Kas figürü. Kasa dokun, hareketleri açılsın': 'Muscle figure. Tap a muscle to see its exercises',
   'Genel bilgidir. Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, iyileştirmez, önlemez. Ağrın ya da bir sağlık sorunun varsa başlamadan önce hekimine danış.':
     'General information only. This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. If you have pain or a health condition, talk to a healthcare professional before you start.',
+  'Genel bilgidir, hekim önerisinin yerine geçmez.': 'General information only, not medical advice.',
+  'Hakkında ve lisanslar': 'About and licenses',
   'Gizlilik': 'Privacy',
   'gizlilik.html': 'privacy.html',
   'Görüş bildir': 'Send feedback',
@@ -38,6 +40,7 @@ const words = {
   'Bitiş': 'End',
   'Kas figürü: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Kaynakları BodyParts3D, © The Database Center for Life Science, CC BY 4.0 ve Z-Anatomy, Gauthier Kervyn, CC BY-SA 4.0. Gruplanıp yeniden işlendi.':
     'Muscle figure: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy, Gauthier Kervyn, CC BY-SA 4.0. Regrouped and reworked.',
+  'Bu uyarlama da CC BY-SA 4.0 lisanslıdır.': 'This adaptation is also licensed under CC BY-SA 4.0.',
   // Video
   'Videoyu aç': 'Open video',
   'Harekete dön': 'Back to figure',
