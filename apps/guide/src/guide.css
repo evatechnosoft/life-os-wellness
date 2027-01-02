@@ -9,8 +9,8 @@
 button.rounded-pill { min-width: 3rem; min-height: 3rem; }
 
 /* YouTube oynaticisi 200 pikselden kucuk olamaz, ustune bir sey binemez. */
-.vdock { width: min(380px, 72vw); }
-.vdock iframe { aspect-ratio: auto; height: max(200px, 40vw); }
-.vdock.big iframe { height: max(200px, 56vw); }
+.vdock { bottom: clamp(8px, 100dvh - 330px, 150px); width: min(380px, 72vw); }
+.vdock iframe { aspect-ratio: auto; height: max(200px, min(40vw, 36vh)); }
+.vdock.big iframe { height: max(200px, min(56vw, 55vh)); }
 .vdock button, .vdock button.grip { min-width: 3rem; min-height: 3rem; }
 .vdock button.grip { top: -3rem; }
