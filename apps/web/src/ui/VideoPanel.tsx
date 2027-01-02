@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { Exercise } from '../lib/exercises'
 import { videoFrame } from './videoDock'
@@ -10,20 +10,29 @@ export const VideoIcon = () => (
   </svg>
 )
 
+const watchNet = (notify: () => void): (() => void) => {
+  for (const e of ['online', 'offline']) window.addEventListener(e, notify)
+  return () => { for (const e of ['online', 'offline']) window.removeEventListener(e, notify) }
+}
+
 /** Hareketin videosu, figurun yerinde ve ayni boyda; istenirse kosedeki kucuk pencereye gecer. */
 export function VideoPanel({ ex, onClose, onSmall }: { ex: Exercise; onClose: () => void; onSmall: () => void }) {
   const box = useRef<HTMLDivElement>(null)
+  const online = useSyncExternalStore(watchNet, () => navigator.onLine)
   useEffect(() => {
+    if (!online) return
     const frame = videoFrame(ex)
     if (frame === null) return
     frame.className = 'size-full'
     box.current!.append(frame)
     return () => frame.remove()
-  }, [ex])
+  }, [ex, online])
   const button = 'min-h-11 flex-1 rounded-field bg-glass-strong px-3 text-sm'
   return (
     <div>
-      <div ref={box} className="aspect-square overflow-hidden rounded-field border border-edge-soft bg-black" />
+      <div ref={box} className="aspect-square overflow-hidden rounded-field border border-edge-soft bg-black">
+        {!online && <p className="grid size-full place-items-center p-4 text-center text-sm text-ink-dim">Video için internet gerekir. Bağlantı gelince kendiliğinden açılır.</p>}
+      </div>
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={onClose} className={button}>Harekete dön</button>
         <button type="button" onClick={onSmall} className={button}>Küçük pencere</button>

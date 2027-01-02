@@ -29,39 +29,39 @@ export type Glow = [start: number, end: number]
 export const DEFAULT_GLOW: Record<'work' | 'assist' | 'load', Glow> = { work: [0.35, 1], assist: [0.2, 0.75], load: [0.5, 0.5] }
 
 // ---- olcu yardimcilari
-const RAD = Math.PI / 180
-const FORWARD: V3 = [0, 0, 1]
-const BACK: V3 = [0, 0, -1]
-const UP: V3 = [0, 1, 0]
-const DOWN: V3 = [0, -1, 0]
+export const RAD = Math.PI / 180
+export const FORWARD: V3 = [0, 0, 1]
+export const BACK: V3 = [0, 0, -1]
+export const UP: V3 = [0, 1, 0]
+export const DOWN: V3 = [0, -1, 0]
 /** Basparmak yonleri (sol el): avuc asagi/one, avuc yukari/kendine. */
-const OVER: V3 = [-1, 0, 0]
-const UNDER: V3 = [1, 0, 0]
+export const OVER: V3 = [-1, 0, 0]
+export const UNDER: V3 = [1, 0, 0]
 /** Avuclar birbirine bakar; `degrees` on kolun yonu. */
-const neutral = (degrees: number): V3 => dir(degrees + 90)
+export const neutral = (degrees: number): V3 => dir(degrees + 90)
 
 const SHIN = 0.38
-const FOREARM = 0.315
+export const FOREARM = 0.315
 /** Diz sabit, baldir doner: `degrees` baldirin yonu, `point` ayak ucunun uzanmasi. */
-const shank = (knee: V3, degrees: number, point = 0): Pick<Foot, 'at' | 'toe' | 'up'> => ({
+export const shank = (knee: V3, degrees: number, point = 0): Pick<Foot, 'at' | 'toe' | 'up'> => ({
   at: polar(knee, SHIN, degrees), toe: dir(degrees + 90 - point), up: dir(degrees + 180 - point),
 })
-const flat = (x: number, z: number, y = ANKLE): Foot => ({ at: [x, y, z], knee: [x, 0.2, 1], toe: [x * 0.8, 0, 1] })
+export const flat = (x: number, z: number, y = ANKLE): Foot => ({ at: [x, y, z], knee: [x, 0.2, 1], toe: [x * 0.8, 0, 1] })
 /** Ayak ucu `ball`da sabit, topuk kalkar (`rise` derece; eksi: topuk asagi). */
-const onToes = (ball: V3, rise: number): Foot => ({
+export const onToes = (ball: V3, rise: number): Foot => ({
   at: [ball[0] - 0.035, ball[1] + 0.1 * Math.sin(rise * RAD) + 0.055 * Math.cos(rise * RAD), ball[2] - 0.095 * Math.cos(rise * RAD) + 0.055 * Math.sin(rise * RAD)],
   knee: FORWARD, toe: dir(-rise), up: dir(90 - rise), toes: Math.max(0, rise),
 })
-const AT_SIDE: Hand = { at: [0.27, 0.84, 0.05], elbow: BACK, thumb: FORWARD, curl: 0.35 }
-const STAND: V3 = [0, 0.93, 0]
-const FEET = flat(0.11, 0)
+export const AT_SIDE: Hand = { at: [0.27, 0.84, 0.05], elbow: BACK, thumb: FORWARD, curl: 0.35 }
+export const STAND: V3 = [0, 0.93, 0]
+export const FEET = flat(0.11, 0)
 /** Bugun sayfasinda duran figur; durusu modelin kendisinden gelir. */
 export const STANDING: Move = { view: [0, 3], hold: true, model: 'body', pose: () => ({ at: STAND, foot: FEET, hand: AT_SIDE }) }
 
 // ---- ayni kalibi paylasan hareketler
-const SEAT = 0.475
-const SIT: V3 = [0, 0.62, 0]
-const SITTING = flat(0.13, 0.4)
+export const SEAT = 0.475
+export const SIT: V3 = [0, 0.62, 0]
+export const SITTING = flat(0.13, 0.4)
 const THIGH = 0.4342
 /** Uyluk pedde yatarken dizin yeri: kalcadan olculur, yoksa bacak uzaninca diz havaya kalkar. */
 const seatedKnee = (lean: number): V3 => {
@@ -69,7 +69,7 @@ const seatedKnee = (lean: number): V3 => {
   return [0.083, y, z + THIGH]
 }
 /** Oturan figurun omuz yeri. */
-const seatedShoulder = (lean: number): V3 => onBody(SIT, -lean, 0.165, 0.455, 0.012)
+export const seatedShoulder = (lean: number): V3 => onBody(SIT, -lean, 0.165, 0.455, 0.012)
 
 const pulldown = (grip: number, thumb: V3, elbow: V3, low: V3): Move => ({
   view: [146, 10],
@@ -87,7 +87,7 @@ const pulldown = (grip: number, thumb: V3, elbow: V3, low: V3): Move => ({
 })
 
 /** Sirtustu ya da egimli sehpada itis; `lean` 90 duz sehpa. */
-const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[], from = 0.4, elbow: V3 = [1, -0.9, 0.45]): Move => {
+export const benchPress = (lean: number, narrowEnd: number, tools: (g: Grips) => Prop[], from = 0.4, elbow: V3 = [1, -0.9, 0.45]): Move => {
   const at: V3 = lean === 90 ? [0, 0.555, 0] : [0, 0.6, 0]
   const shoulder = onBody(at, -lean, 0.165, 0.455, 0.012)
   // Genis tutusta kol yana acildigi icin bar daha alcakta biter.
@@ -161,7 +161,7 @@ const pushdown = (rope: boolean): Move => ({
   },
 })
 
-const curl = (thumb: (a: number) => V3, tools: (g: Grips, a: number) => Prop[]): Move => ({
+export const curl = (thumb: (a: number) => V3, tools: (g: Grips, a: number) => Prop[]): Move => ({
   view: [44, 6],
   pose: (t) => {
     const a = mix(-82, 58, t)

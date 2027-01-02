@@ -10,13 +10,14 @@
 
 Salonda hangi hareket hangi kası çalıştırıyor? 3B figürde bir kasa dokun, o kasın hareketleri açılsın.
 
-- 59 hareket: makine, dambıl, kablo, bar ve vücut ağırlığı
+- 96 hareket: makine, dambıl, kablo, bar ve vücut ağırlığı; evde yapılanlar da var
 - Kadın ya da erkek figür: istediğini seç
 - Hareketi yapan 3B figür: parmağınla çevir, yavaşlat, ileri geri oynat
 - Çalışan, etkilenen ve yük binen kaslar ayrı renkte
-- Adım adım yapılış, benzer hareketler, fotoğraf ve video
-- Arama, kas ve alet süzgeci
+- Adım adım yapılış, sık yapılan hatalar ve benzer hareketler
+- Kas, alet ya da hareket adıyla arama; beğendiğini kaydetme
+- 49 harekette kısa video
 
-Hesap yok, reklam yok. Fotoğraf ve videolar için internet gerekir.
+Hesap yok, reklam yok. İnternet olmadan da çalışır; yalnız videolar için internet gerekir.
 
-Genel bilgidir, hekim önerisinin yerine geçmez.
+Evaitec Fit genel bilgi verir. Tıbbi cihaz değildir; herhangi bir hastalığı teşhis etmez, tedavi etmez, iyileştirmez ya da önlemez. Ağrınız ya da bir sağlık sorununuz varsa egzersize başlamadan önce hekiminize danışın.

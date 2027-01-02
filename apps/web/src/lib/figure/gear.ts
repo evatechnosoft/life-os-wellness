@@ -55,7 +55,7 @@ export const ezBar = (y: number, z: number, grip: number, half = 0.46): Prop[] =
     rod([s * (half - 0.09), y, z], [s * (half - 0.01), y, z], 0.085, 'iron'),
   ]),
 ]
-const dumbbell = (at: V3, axis: V3): Prop[] => {
+export const dumbbell = (at: V3, axis: V3): Prop[] => {
   const l = Math.hypot(...axis)
   const p = (k: number): V3 => [at[0] + (axis[0] / l) * k, at[1] + (axis[1] / l) * k, at[2] + (axis[2] / l) * k]
   return [rod(p(-0.09), p(0.09), 0.014, 'steel'), ...both((s) => [rod(p(s * 0.07), p(s * 0.14), 0.056, 'iron'), rod(p(s * 0.14), p(s * 0.146), 0.03, 'steel')])]
