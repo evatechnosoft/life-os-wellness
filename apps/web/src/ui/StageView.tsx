@@ -133,7 +133,7 @@ export default function StageView({ move, shot, view, label, className, start = 
       cancelAnimationFrame(frame)
       if (entry!.isIntersecting && stage.current !== null) { last = performance.now(); frame = requestAnimationFrame(draw) }
     })
-    loadModel(move.model ?? 'figure').then((model) => {
+    loadModel(move.model ?? 'figure', look.body).then((model) => {
       if (!alive) return
       stage.current = new Stage(canvas, model, move)
       box.prepend(...(light ? [light, canvas] : [canvas]))
@@ -160,7 +160,7 @@ export default function StageView({ move, shot, view, label, className, start = 
       light?.remove()
       setReady(false)
     }
-  }, [move, attempt, halo, view])
+  }, [move, attempt, halo, view, look.body])
 
   const begin = (): void => {
     const now = [...fingers.current.values()]

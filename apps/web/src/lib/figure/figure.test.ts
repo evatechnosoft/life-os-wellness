@@ -14,6 +14,8 @@ const read = (name: string): Model => {
 }
 const model = read('figure')
 const body = read('body')
+const woman = read('figure-woman')
+const bodyWoman = read('body-woman')
 const joints = model.head.joints
 const TIMES = [0, 0.25, 0.5, 0.75, 1]
 const gap = (a: V3, b: V3): number => new Vector3(...a).distanceTo(new Vector3(...b))
@@ -26,7 +28,7 @@ describe('model', () => {
     expect(geometry.attributes.skinIndex!.array.every((b) => b < head.bones.length)).toBe(true)
   })
 
-  it.each([['hareketli', model], ['duran', body]])('%s figurde her kasin lifleri var ve sirasi tabloda', (_, { geometry, head }) => {
+  it.each([['hareketli', model], ['duran', body], ['hareketli kadin', woman], ['duran kadin', bodyWoman]])('%s figurde her kasin lifleri var ve sirasi tabloda', (_, { geometry, head }) => {
     const kind = geometry.attributes.aKind!.array
     const mix = geometry.attributes.aMix!.array
     const striped = head.muscles.map(() => 0)
@@ -68,6 +70,15 @@ describe('model', () => {
     expect(Math.max(...(geometry.index!.array as Uint16Array).slice(-60000))).toBe(head.verts - 1)
   })
 
+  it('kadin figuru ayni kemik ve kaslari tasir; kol, bacak ve boy ayni uzunlukta, omuz dar', () => {
+    expect(woman.head.bones).toEqual(model.head.bones)
+    expect([woman.head.muscles, bodyWoman.head.muscles]).toEqual([model.head.muscles, model.head.muscles])
+    expect(bodyWoman.head.max[1]).toBeCloseTo(body.head.max[1], 2)
+    const [w, m] = [woman.head.joints, joints]
+    for (const [a, b] of [['armL', 'foreL'], ['foreL', 'wristL'], ['thighL', 'shinL'], ['shinL', 'footL']] as const) expect(gap(w[a]!, w[b]!)).toBeCloseTo(gap(m[a]!, m[b]!), 2)
+    expect(w.armL![0]).toBeLessThan(m.armL![0])
+  })
+
   it('zone yalniz modelde olan kasi gosterir', () => {
     for (const { zone } of Object.values(MOVES)) if (zone) expect(model.head.muscles).toContain(zone[0])
   })
@@ -83,15 +94,16 @@ describe('hareketler', () => {
     expect(Object.keys(MOVES).sort()).toEqual(catalog.exercises.map((e) => e.id).sort())
   })
 
-  it.each(Object.entries(MOVES))('%s: eller yerine yetisir, aletler sayidir, ayak yere batmaz', (_, move) => {
+  const bodies = [['erkek', joints], ['kadin', woman.head.joints]] as const
+  it.each(Object.entries(MOVES).flatMap(([id, move]) => bodies.map(([who, own]) => [id, who, move, own] as const)))('%s, %s: eller yerine yetisir, aletler sayidir, ayak yere batmaz', (_, __, move, own) => {
     for (const t of TIMES) {
       const pose = move.pose(t)
-      const { bones, grips } = solve(pose, joints)
+      const { bones, grips } = solve(pose, own)
       for (const m of Object.values(bones)) expect(m.elements.every(Number.isFinite)).toBe(true)
       // Goguse bagli ve yere dayanan elin yeri baska olcude verilir.
       if (!pose.hand.onChest && pose.hand.wrist === undefined) expect(gap(grips.L, pose.hand.at)).toBeLessThan(0.06)
       for (const side of ['L', 'R']) {
-        const ankle = new Vector3(...joints[`foot${side}`]!).applyMatrix4(bones[`foot${side}`]!)
+        const ankle = new Vector3(...own[`foot${side}`]!).applyMatrix4(bones[`foot${side}`]!)
         expect(ankle.y).toBeGreaterThan(0.03)
       }
       expect(JSON.stringify(move.props?.(t, grips) ?? [])).not.toContain('null')

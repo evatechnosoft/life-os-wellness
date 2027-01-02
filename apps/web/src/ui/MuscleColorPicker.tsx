@@ -2,6 +2,7 @@ import { COLOR_ROLES, NEON, type Neon, saveColors, useMuscleColors, withColor } 
 import { BACK } from '../lib/muscleFrame'
 import type { Heat } from '../lib/muscleHeat'
 import { MIN_OPACITY, saveLook, useMuscleLook } from '../lib/muscleLook'
+import { FigureBodyPicker } from './FigureBodyPicker'
 import { MuscleFigure } from './MuscleFigure'
 
 /** Her renkten en az bir kas, iki yuzde de. */
@@ -24,6 +25,10 @@ export function MuscleColorPicker() {
       <div className="flex justify-center gap-4 py-2">
         <MuscleFigure heat={SAMPLE} frame={0} picked="abdominals" className="h-44" />
         <MuscleFigure heat={SAMPLE} frame={BACK} className="h-44" />
+      </div>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <span className="text-sm text-ink-dim">Figür</span>
+        <FigureBodyPicker />
       </div>
       <label className="flex min-h-11 items-center justify-between gap-3">
         <span className="text-sm text-ink-dim">Cam figür</span>

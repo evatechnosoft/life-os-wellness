@@ -11,6 +11,7 @@
 Salonda hangi hareket hangi kası çalıştırıyor? 3B figürde bir kasa dokun, o kasın hareketleri açılsın.
 
 - 59 hareket: makine, dambıl, kablo, bar ve vücut ağırlığı
+- Kadın ya da erkek figür: istediğini seç
 - Hareketi yapan 3B figür: parmağınla çevir, yavaşlat, ileri geri oynat
 - Çalışan, etkilenen ve yük binen kaslar ayrı renkte
 - Adım adım yapılış, benzer hareketler, fotoğraf ve video

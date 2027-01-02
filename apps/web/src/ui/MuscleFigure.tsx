@@ -63,7 +63,7 @@ export function MuscleFigure({ heat, frame, picked = null, className = '' }: {
 
   useEffect(() => {
     const turn = ++asked.current
-    figureFrame(frame).then(
+    figureFrame(look.body, frame).then(
       (f) => {
         // Hizli cevirmede gec cozulen eski aci, yenisinin ustune cizilmesin.
         if (canvas.current === null || turn < drawn.current) return

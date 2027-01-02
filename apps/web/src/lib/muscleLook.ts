@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 
-/** Kas renginin gorunusu. `opacity` ve `glow` 0..1; `glass` figuru saydam cam yapar. */
-export interface MuscleLook { opacity: number; glow: number; glass: boolean }
+export type FigureBody = 'man' | 'woman'
+/** Figurun gorunusu. `opacity` ve `glow` (kas rengi) 0..1; `glass` figuru saydam cam yapar. */
+export interface MuscleLook { opacity: number; glow: number; glass: boolean; body: FigureBody }
 
-const DEFAULTS: MuscleLook = { opacity: 1, glow: 0.5, glass: false }
+const DEFAULTS: MuscleLook = { opacity: 1, glow: 0.5, glass: false, body: 'man' }
 /** Bundan soluk renk figurde secilmez. */
 export const MIN_OPACITY = 0.3
 const KEY = 'wellness.muscle_look'
@@ -18,6 +19,7 @@ export function parseLook(raw: string | null): MuscleLook {
       opacity: within(saved?.opacity, MIN_OPACITY, DEFAULTS.opacity),
       glow: within(saved?.glow, 0, DEFAULTS.glow),
       glass: saved?.glass === true,
+      body: saved?.body === 'woman' ? 'woman' : 'man',
     }
   } catch {
     return DEFAULTS

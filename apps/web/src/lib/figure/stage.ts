@@ -1,6 +1,6 @@
 import {
   Box3, type BufferGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  NeutralToneMapping, type Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SphereGeometry, Vector3, WebGLRenderer,
+  NeutralToneMapping, type Object3D, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, Quaternion, Scene, Shape, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -141,6 +141,8 @@ export class Stage {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.toneMappingExposure = 1.1
+    // Yerde yatanin sacinin zeminin altinda kalan kismi gorunmez.
+    this.renderer.clippingPlanes = [new Plane(UP, 0.02)]
     const room = new PMREMGenerator(this.renderer)
     this.scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture
     room.dispose()
